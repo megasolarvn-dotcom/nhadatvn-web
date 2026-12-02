@@ -106,13 +106,16 @@ final class NDVN_Broker_Assist {
   $t=get_term($tid,'nd_location');$c=['buyers'=>(int)$b->found_posts,'listings'=>($t&&!is_wp_error($t))?(int)$t->count:0,'name'=>($t&&!is_wp_error($t))?$t->name:''];set_transient($k,$c,6*HOUR_IN_SECONDS);return $c;}
  static function message($name,$area='',$follow=false){
   $uid=get_current_user_id()?:(self::admins_first());$link=class_exists('NDVN_Invite')?NDVN_Invite::url($uid):home_url('/dang-ky/');
-  $st=self::area_stats(self::area_term($area));$where=$st['name']?:trim($area);
-  $hook=$st['buyers']>0?"\nHiện trên web đang có ".$st['buyers'].' khách đăng nhu cầu tìm mua'.($where?' ở '.$where:'').' – tin của anh/chị đăng lên sẽ được gửi báo ngay cho họ.':($where?"\nKhu ".$where.' bên em đang cần thêm tin, ít tin cạnh tranh nên tin của anh/chị sẽ dễ được khách thấy.':'');
-  if($follow)return 'Chào '.($name?:'anh/chị').', em bên NHADATVN.VN nhắn lại chút ạ. Web vẫn cho đăng tin MIỄN PHÍ không giới hạn, tin không hết hạn; anh/chị chỉ cần dán bài đang có (Zalo/Facebook) là tự điền xong, khoảng 30 giây/tin.'.$hook
-   ."\nNếu bận, anh/chị gửi bài qua Zalo này, em đăng hộ đứng tên và số của anh/chị.\n👉 ".$link."\n(Nếu không muốn nhận tin nhắn này nữa anh/chị cứ báo, em sẽ không làm phiền ạ.)";
-  return 'Chào '.($name?:'anh/chị').', em bên NHADATVN.VN – web nhà đất mới ở khu vực mình. Hiện web cho môi giới đăng tin MIỄN PHÍ, không giới hạn số tin, tin không hết hạn, duyệt tự động vài giây; dán bài từ Zalo/Facebook là tự điền giá, diện tích, vị trí.'.$hook
-   ."\nNếu anh/chị bận, có thể gửi bài qua Zalo để bên em đăng hộ lên tài khoản của anh/chị (đứng tên và số điện thoại của anh/chị)."
-   ."\n👉 Đăng ký: ".$link."\n👉 Đồng ý cho đăng hộ: ".home_url('/dang-ho/');
+  $st=self::area_stats(self::area_term($area));$where=$st['name']?:trim($area);$hi='Chào '.($name?:'anh/chị');
+  $need=$st['buyers']>0?'Bên em đang có '.$st['buyers'].' khách tìm mua'.($where?' ở '.$where:'').' nên cần thêm hàng.':($where?'Bên em đang cần thêm hàng khu '.$where.'.':'Bên em đang cần thêm hàng để giới thiệu cho khách.');
+  if($follow)return $hi.', em bên NHADATVN.VN nhắn lại vụ hợp tác ạ. '.$need
+   ."\nAnh/chị có căn nào đang giữ thì gửi em thông tin (hoặc link tin đã đăng), em đăng lên web + Fanpage và dẫn khách xem. Chốt được thì phí môi giới 2% chia đôi, mỗi bên 1%, anh/chị không tốn chi phí gì trước."
+   ."\n(Nếu không muốn nhận tin nhắn này nữa anh/chị cứ báo, em sẽ không làm phiền ạ.)";
+  return $hi.', em bên NHADATVN.VN – sàn nhà đất ở khu vực mình. '.$need
+   ."\nEm muốn hợp tác ký gửi với anh/chị: anh/chị gửi em các căn đang giữ, em đăng lên web NHADATVN.VN + Fanpage, tự trực khách và dẫn khách đi xem."
+   ."\n🤝 Bán được: phí môi giới 2%, chia mỗi bên 1%. Không phí đăng, không thu trước."
+   ."\n📝 Mỗi căn em gửi anh/chị bản thỏa thuận ngắn qua Zalo để hai bên xác nhận."
+   ."\nAnh/chị cũng có thể tự đăng tin miễn phí, không giới hạn trên web: ".$link;
  }
  static function admins_first(){$a=get_users(['role'=>'administrator','fields'=>'ID','number'=>1]);return $a?(int)$a[0]:0;}
  const PER_DAY=10;
@@ -163,7 +166,7 @@ final class NDVN_Broker_Assist {
     .'<form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_invite"><input type="hidden" name="id" value="'.esc_attr($x['id']).'">'.$nf.($reg?'':'<button name="do" value="sent">'.(($x['status']??'')==='sent'?'Đã nhắc':'Đã mời').'</button><button name="do" value="no">Không QT</button>').'<button name="do" value="del" aria-label="Xóa">×</button></form></div>';};
   echo '<div class="nd-ops-panel" id="moi"><h3>📨 Trợ lý mời môi giới</h3>';
   $td=self::today();
-  if($td){echo '<div class="ndas-today"><h4>Hôm nay mời ('.count($td).')</h4><p class="ndas-sub">Trợ lý đã chọn người và soạn lời mời riêng (theo khu vực, số khách đang tìm mua ở đó). Bấm <b>Gửi Zalo</b> → lời mời được chép sẵn → dán & gửi → bấm <b>Đã mời</b>. Ai chưa trả lời sau 3 ngày sẽ được nhắc lại <b>1 lần</b> rồi thôi.</p><ul class="ndas-list">';
+  if($td){echo '<div class="ndas-today"><h4>Hôm nay mời ('.count($td).')</h4><p class="ndas-sub">Trợ lý đã chọn người và soạn lời mời <b>hợp tác ký gửi 1%/1%</b> riêng cho từng người (theo khu vực, số khách đang tìm mua ở đó). Ai đồng ý: nhập tin ở <b>Nhập tin nhanh</b>, chọn “Ký gửi qua môi giới”. Bấm <b>Gửi Zalo</b> → lời mời được chép sẵn → dán & gửi → bấm <b>Đã mời</b>. Ai chưa trả lời sau 3 ngày sẽ được nhắc lại <b>1 lần</b> rồi thôi.</p><ul class="ndas-list">';
    foreach($td as $x){$f=$x['kind']==='follow';$msg=self::message($x['name'],$x['area']??'',$f);
     echo '<li><div><b>'.esc_html($x['name']?:'(chưa có tên)').'</b> <span class="ndas-tag'.($f?' is-f':'').'">'.($f?'Nhắc lại':'Mời mới').'</span><small>'.esc_html($x['phone']).(!empty($x['area'])?' · '.esc_html($x['area']):'').'</small><details><summary>Xem lời mời</summary><pre class="ndas-pre">'.esc_html($msg).'</pre></details></div>'.$acts($x,$msg,false).'</li>';}
    echo '</ul></div>';}

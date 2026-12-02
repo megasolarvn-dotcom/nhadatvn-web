@@ -45,6 +45,7 @@ final class NhaDep_AI_Accounts_V16 {
   return '<div class="nd-auth-layout"><aside class="nd-auth-aside"><span class="nd-auth-tag">NHADATVN.VN · TÀI KHOẢN</span><h2>Chào mừng trở lại</h2><p>Một tài khoản để tìm nhà, đăng bán, cho thuê và quản lý khách hàng.</p><ul><li>Quản lý tin nhà đất của bạn</li><li>Lưu bất động sản yêu thích</li><li>Nhận thông báo và chăm sóc khách hàng</li></ul></aside><section class="nd-auth-card"><div class="nd-auth-logo"><img src="'.esc_url(get_template_directory_uri().'/nhadatvn-logo.png').'" alt="NHADATVN.VN" width="200" height="39" style="height:auto;max-width:200px"></div><h2>Đăng nhập</h2><p class="nd-auth-sub">Truy cập tài khoản bất động sản của bạn</p>'.$alert.$form.'<div class="nd-auth-links"><a href="'.$lost.'">Quên mật khẩu?</a><span>Chưa có tài khoản? <a href="'.$register.'">Đăng ký miễn phí</a></span></div></section></div>';
  }
  static function login_fail($code){
+  if(in_array($code,['invalid','slow'],true))do_action('ndvn_login_failed',$code);
   $raw=isset($_POST['nd_return'])&&is_scalar($_POST['nd_return'])?wp_unslash($_POST['nd_return']):'';
   $return=ndvn_safe_return_url($raw);
   $url=home_url('/dang-nhap/');if($return)$url=add_query_arg('nd_return',rawurlencode($return),$url);

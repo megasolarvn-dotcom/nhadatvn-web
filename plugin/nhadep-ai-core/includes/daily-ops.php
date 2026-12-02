@@ -21,6 +21,10 @@ final class NDVN_Daily_Ops {
   add_action('init',[__CLASS__,'schedule']);
   add_action(self::HOOK,[__CLASS__,'run']);
   add_action(self::DIGEST,[__CLASS__,'digest']);
+  // security counters
+  add_action('wp_login_failed',[__CLASS__,'count_fail']);
+  add_action('ndvn_login_failed',[__CLASS__,'count_fail']);
+  add_action('user_register',function($uid){if(!empty($_SERVER['REMOTE_ADDR']))update_user_meta($uid,'_ndvn_reg_ip',md5(sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])).wp_salt()));});
   // IndexNow
   add_action('init',[__CLASS__,'indexnow_key_file'],1);
   add_action('transition_post_status',[__CLASS__,'indexnow_queue'],50,3);
@@ -43,6 +47,8 @@ final class NDVN_Daily_Ops {
   $r['leads']=self::unanswered_leads();
   $r['tips']=self::quality_tips();
   $r['renew']=self::renew_reminders();
+  if(wp_date('N')==='1')$r['buyers']=self::buyers_for_brokers();   // Monday
+  if(wp_date('j')==='1')$r['newsletter']=self::market_newsletter(); // 1st of month
   update_option(self::LAST,$r,false);
   return $r;
  }
@@ -81,6 +87,49 @@ final class NDVN_Daily_Ops {
   return $n;
  }
 
+
+ /* ---------- weekly: "khách đang tìm" for brokers ---------- */
+ static function buyers_for_brokers(){
+  if(!post_type_exists('ndvn_buyer_request'))return 0;
+  $reqs=get_posts(['post_type'=>'ndvn_buyer_request','post_status'=>'publish','posts_per_page'=>500,'fields'=>'ids','no_found_rows'=>true,'meta_query'=>[['key'=>'_ndvn_req_status','value'=>'active']]]);if(!$reqs)return 0;
+  $R=[];foreach($reqs as $q)$R[]=['ward'=>(int)get_post_meta($q,'_ndvn_req_ward',true),'prov'=>(int)get_post_meta($q,'_ndvn_req_province',true),'type'=>(int)get_post_meta($q,'_ndvn_req_type',true),'author'=>(int)get_post_field('post_author',$q)];
+  $lst=get_posts(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>2000,'fields'=>'ids','no_found_rows'=>true,'date_query'=>[['after'=>gmdate('Y-m-d H:i:s',time()-120*DAY_IN_SECONDS),'column'=>'post_modified_gmt']]]);
+  $by=[];foreach($lst as $id){$a=(int)get_post_field('post_author',$id);$locs=wp_get_post_terms($id,'nd_location',['fields'=>'ids']);$ty=wp_get_post_terms($id,'nd_type',['fields'=>'ids']);
+   foreach($R as $i=>$q){if($q['author']===$a)continue;$okl=$q['ward']?in_array($q['ward'],(array)$locs,true):($q['prov']&&in_array($q['prov'],(array)$locs,true));$okt=!$q['type']||in_array($q['type'],(array)$ty,true);if($okl&&$okt)$by[$a][$i]=1;}}
+  $n=0;foreach($by as $a=>$set){$c=count($set);if(!$c||user_can($a,'manage_options'))continue;$n++;
+   self::notify($a,'crm','👥 '.$c.' khách đang tìm loại nhà bạn có','Có '.$c.' nhu cầu mua/thuê đang mở phù hợp khu vực và loại nhà trong tin của bạn. Xem và gửi đề xuất ngay.',home_url('/khach-dang-tim/'));}
+  return $n;
+ }
+ /* ---------- monthly market newsletter for posters ---------- */
+ static function median($a){sort($a);$n=count($a);if(!$n)return 0;return $n%2?$a[intdiv($n,2)]:($a[$n/2-1]+$a[$n/2])/2;}
+ static function ward_stats($ward,$from,$to){
+  $ids=get_posts(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>1000,'fields'=>'ids','no_found_rows'=>true,'tax_query'=>[['taxonomy'=>'nd_location','field'=>'term_id','terms'=>[$ward]],['taxonomy'=>'nd_transaction','field'=>'slug','terms'=>['ban']]],'date_query'=>[['after'=>gmdate('Y-m-d H:i:s',$from),'before'=>gmdate('Y-m-d H:i:s',$to+60),'column'=>'post_date_gmt']]]);
+  $u=[];foreach($ids as $id){$p=(float)get_post_meta($id,'_nd_price',true);$a=(float)get_post_meta($id,'_nd_area',true);if($p>0&&$a>=12)$u[]=$p/$a;}
+  return ['n'=>count($ids),'median'=>self::median($u),'k'=>count($u)];
+ }
+ static function market_newsletter(){
+  $lst=get_posts(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>3000,'fields'=>'ids','no_found_rows'=>true]);$main=[];
+  foreach($lst as $id){$a=(int)get_post_field('post_author',$id);foreach((array)wp_get_post_terms($id,'nd_location',['fields'=>'all']) as $t){if(is_object($t)&&$t->parent){$main[$a][$t->term_id]=($main[$a][$t->term_id]??0)+1;}}}
+  $cache=[];$n=0;$now=time();
+  foreach($main as $a=>$w){if(user_can($a,'manage_options'))continue;arsort($w);$ward=(int)array_key_first($w);if(!$ward)continue;
+   if(!isset($cache[$ward]))$cache[$ward]=[self::ward_stats($ward,$now-30*DAY_IN_SECONDS,$now),self::ward_stats($ward,$now-60*DAY_IN_SECONDS,$now-30*DAY_IN_SECONDS)];
+   [$cur,$prev]=$cache[$ward];$t=get_term($ward,'nd_location');$name=$t&&!is_wp_error($t)?$t->name:'khu vực của bạn';
+   $msg=$cur['n'].' tin bán mới tại '.$name.' trong 30 ngày qua'.($prev['n']?' (tháng trước '.$prev['n'].')':'').'.';
+   if($cur['k']>=3){$msg.=' Giá chào trung vị khoảng '.round($cur['median']/1e6,1).' triệu/m²';if($prev['k']>=3&&$prev['median']>0){$d=($cur['median']/$prev['median']-1)*100;$msg.=' ('.($d>=0?'+':'').round($d).'% so với tháng trước)';}$msg.='.';}
+   $msg.=' Giá rao trên NHADATVN, không phải giá giao dịch.';
+   self::notify($a,'crm','📰 Bản tin thị trường tháng '.wp_date('m/Y'),$msg,add_query_arg(['nd_m_ward'=>$ward],home_url('/thi-truong-bat-dong-san/')));$n++;}
+  return $n;
+ }
+ /* ---------- security counters ---------- */
+ static function count_fail(){$k='ndvn_fail_'.wp_date('Ymd');set_transient($k,(int)get_transient($k)+1,2*DAY_IN_SECONDS);}
+ static function security(){
+  $since=gmdate('Y-m-d H:i:s',time()-DAY_IN_SECONDS);$o=['failed'=>(int)get_transient('ndvn_fail_'.wp_date('Ymd',time()-DAY_IN_SECONDS))+(int)get_transient('ndvn_fail_'.wp_date('Ymd'))];
+  $new=get_users(['date_query'=>[['after'=>$since,'column'=>'user_registered']],'fields'=>'ID','number'=>2000]);$ips=[];foreach($new as $u){$ip=(string)get_user_meta($u,'_ndvn_reg_ip',true);if($ip)$ips[$ip]=($ips[$ip]??0)+1;}
+  $o['same_ip']=$ips?max($ips):0;
+  $o['flood']=0;foreach($new as $u){$c=(new WP_Query(['post_type'=>'nd_property','author'=>$u,'post_status'=>'any','posts_per_page'=>1,'fields'=>'ids']))->found_posts;if($c>=10)$o['flood']++;}
+  $o['risky_photos']=0;if(class_exists('NDVN_Photo_Redact'))foreach(get_posts(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>200,'fields'=>'ids','no_found_rows'=>true,'date_query'=>[['after'=>$since,'column'=>'post_modified_gmt']]]) as $id){foreach(NDVN_Photo_Redact::images($id) as $a)if(NDVN_Photo_Redact::risky($a)){$o['risky_photos']++;break;}}
+  return $o;
+ }
  /* ---------- 06:30 digest ---------- */
  static function count_posts($type,$args=[]){$q=new WP_Query(array_merge(['post_type'=>$type,'post_status'=>'any','posts_per_page'=>1,'fields'=>'ids'],$args));return (int)$q->found_posts;}
  static function data(){
@@ -101,6 +150,7 @@ final class NDVN_Daily_Ops {
   $up=get_site_transient('update_plugins');$d['plugin_updates']=is_object($up)&&!empty($up->response)?count($up->response):0;
   $core=get_site_transient('update_core');$d['core_update']=is_object($core)&&!empty($core->updates)&&isset($core->updates[0]->response)&&$core->updates[0]->response==='upgrade';
   $d['ssl_days']=self::ssl_days();
+  $d['security']=self::security();
   $d['jobs']=get_option(self::LAST,[]);
   return $d;
  }
@@ -127,6 +177,7 @@ final class NDVN_Daily_Ops {
   if($todo)$L[]='Cần làm: '.implode(' · ',$todo).'.';
   if($d['consign']['active'])$L[]='Ký gửi: '.$d['consign']['active'].' căn · HH dự kiến '.(class_exists('NDVN_Consign')?NDVN_Consign::money($d['consign']['expected']):'').'.';
   $warn=[];if($d['new_admins'])$warn[]='⚠️ '.$d['new_admins'].' tài khoản quản trị MỚI – kiểm tra ngay';if($d['plugin_updates'])$warn[]=$d['plugin_updates'].' plugin cần cập nhật';if($d['core_update'])$warn[]='WordPress có bản mới';if($d['ssl_days']!==null&&$d['ssl_days']<21)$warn[]='chứng chỉ https còn '.$d['ssl_days'].' ngày';
+  $sec=$d['security']??[];if(($sec['failed']??0)>=20)$warn[]=$sec['failed'].' lần đăng nhập sai (có thể bị dò mật khẩu)';if(($sec['same_ip']??0)>=4)$warn[]=$sec['same_ip'].' tài khoản mới cùng một nơi đăng ký (nghi tài khoản ảo)';if(($sec['flood']??0))$warn[]=$sec['flood'].' tài khoản mới đăng ≥10 tin trong ngày';if(($sec['risky_photos']??0))$warn[]=$sec['risky_photos'].' tin có ảnh giống giấy tờ chưa che thông tin';
   if($warn)$L[]='Kỹ thuật: '.implode(' · ',$warn).'.';
   return implode(' ',$L);
  }

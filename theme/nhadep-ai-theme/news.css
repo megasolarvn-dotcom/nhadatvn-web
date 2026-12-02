@@ -20,3 +20,23 @@
 .ndvn-side-more{display:block;text-align:center;margin-top:12px}
 .ndvn-home-news{margin:28px auto}.ndvn-home-news-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ndvn-home-news-head h2{margin:0 0 12px}.ndvn-home-news-head a{color:#0f766e;font-weight:600;text-decoration:none}
 @media(max-width:900px){.ndvn-article-wrap{grid-template-columns:1fr}.ndvn-article-side{position:static}.ndvn-news-card.is-lead{flex-direction:column}.ndvn-news-card.is-lead h2{font-size:20px}}
+/* 3.2.2 – ảnh bìa không bị cắt; dạng danh sách gọn trên điện thoại */
+.ndvn-news-img{flex:none}
+.ndvn-news-body h2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ndvn-news-body p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:901px){.ndvn-news-card.is-lead .ndvn-news-img{flex:0 0 55%;width:55%;align-self:flex-start}}
+@media(max-width:900px){.ndvn-news-card.is-lead .ndvn-news-img{width:100%}}
+@media(max-width:640px){
+ .ndvn-news{padding:16px 12px 28px}.ndvn-news-head h1{font-size:24px}.ndvn-news-head p{font-size:14px;margin-bottom:12px}
+ .ndvn-news-grid{grid-template-columns:1fr;gap:10px}
+ .ndvn-news-card{border-radius:12px}
+ .ndvn-news-card:not(.is-lead){flex-direction:row;align-items:flex-start}
+ .ndvn-news-card:not(.is-lead) .ndvn-news-img{width:132px;margin:10px 0 10px 10px;border-radius:8px}
+ .ndvn-news-card:not(.is-lead) .ndvn-news-body{padding:9px 12px 9px 10px;min-width:0}
+ .ndvn-news-card:not(.is-lead) .ndvn-news-body h2{font-size:15px;line-height:1.35;margin:2px 0 0}
+ .ndvn-news-card:not(.is-lead) .ndvn-news-body p{display:none}
+ .ndvn-news-body time{font-size:12px}
+ .ndvn-news-card.is-lead .ndvn-news-body{padding:10px 12px 12px}.ndvn-news-card.is-lead h2{font-size:18px}
+ .ndvn-news-card.is-lead .ndvn-news-body p{-webkit-line-clamp:2;font-size:14px}
+ .ndvn-home-news .ndvn-news-card:first-child{flex-direction:column}.ndvn-home-news .ndvn-news-card:first-child .ndvn-news-img{width:100%;margin:0;border-radius:0}
+}

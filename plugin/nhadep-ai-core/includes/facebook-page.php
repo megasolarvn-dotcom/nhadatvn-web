@@ -37,7 +37,7 @@ final class NDVN_FB_Page {
   $o['auto']=!empty($_POST['auto'])?1:0;$o['per_day']=max(1,min(5,(int)($_POST['per_day']??3)));self::put($o);self::back('saved');}
  static function act_connect(){self::guard('ndvn_fb_connect');$o=self::o();if(!$o['app_id']||!$o['secret'])self::back('noapp');
   $st=wp_generate_password(20,false);set_transient('ndvn_fb_state_'.get_current_user_id(),$st,15*MINUTE_IN_SECONDS);
-  wp_redirect(add_query_arg(['client_id'=>$o['app_id'],'redirect_uri'=>rawurlencode(self::cb()),'state'=>$st,'scope'=>'pages_show_list,pages_read_engagement,pages_manage_posts','response_type'=>'code'],'https://www.facebook.com/v21.0/dialog/oauth'));exit;}
+  wp_redirect(add_query_arg(['client_id'=>$o['app_id'],'redirect_uri'=>rawurlencode(self::cb()),'state'=>$st,'scope'=>'pages_show_list,pages_read_engagement,pages_manage_posts,business_management','response_type'=>'code'],'https://www.facebook.com/v21.0/dialog/oauth'));exit;}
  static function act_callback(){
   if(!current_user_can('manage_options'))wp_die('Không có quyền.',403);
   $st=get_transient('ndvn_fb_state_'.get_current_user_id());delete_transient('ndvn_fb_state_'.get_current_user_id());
@@ -46,7 +46,13 @@ final class NDVN_FB_Page {
   if(is_wp_error($t))self::back('err:'.$t->get_error_message());
   $l=self::api('GET','/oauth/access_token',['grant_type'=>'fb_exchange_token','client_id'=>$o['app_id'],'client_secret'=>$o['secret'],'fb_exchange_token'=>$t['access_token']]); // long-lived user token
   $o['user_token']=is_wp_error($l)?$t['access_token']:$l['access_token'];self::put($o);self::back('pick');}
- static function pages(){$o=self::o();if(!$o['user_token'])return [];$r=self::api('GET','/me/accounts',['access_token'=>$o['user_token'],'fields'=>'id,name,access_token,tasks','limit'=>50]);return is_wp_error($r)?$r:($r['data']??[]);}
+ static function pages(){$o=self::o();if(!$o['user_token'])return [];$t=$o['user_token'];
+  $r=self::api('GET','/me/accounts',['access_token'=>$t,'fields'=>'id,name,access_token,tasks','limit'=>50]);if(is_wp_error($r))return $r;$out=[];foreach(($r['data']??[]) as $x)$out[$x['id']]=$x;
+  // Pages owned through a Business portfolio are not listed by /me/accounts.
+  $bz=self::api('GET','/me/businesses',['access_token'=>$t,'fields'=>'id,name','limit'=>25]);
+  if(!is_wp_error($bz))foreach(($bz['data']??[]) as $b)foreach(['owned_pages','client_pages'] as $edge){$pg=self::api('GET','/'.$b['id'].'/'.$edge,['access_token'=>$t,'fields'=>'id,name,access_token','limit'=>50]);if(!is_wp_error($pg))foreach(($pg['data']??[]) as $x)if(!empty($x['access_token'])&&!isset($out[$x['id']]))$out[$x['id']]=$x;}
+  return array_values($out);}
+ static function perms(){$o=self::o();if(!$o['user_token'])return [];$r=self::api('GET','/me/permissions',['access_token'=>$o['user_token']]);if(is_wp_error($r))return [];$m=[];foreach(($r['data']??[]) as $x)$m[$x['permission']]=$x['status'];return $m;}
  static function act_page(){self::guard('ndvn_fb_page');$id=preg_replace('/\D/','',(string)wp_unslash($_POST['page_id']??''));$p=self::pages();if(is_wp_error($p))self::back('err:'.$p->get_error_message());
   foreach($p as $x)if($x['id']===$id){$o=self::o();$o['page_id']=$id;$o['page_name']=$x['name'];$o['token']=$x['access_token'];$o['user_token']='';self::put($o);self::back('connected');}
   self::back('nopage');}
@@ -87,7 +93,9 @@ final class NDVN_FB_Page {
   echo '<div class="nd-ops-panel ndfb"><h3>📘 Đăng tin lên Fanpage</h3>'.($msg?'<p class="ndfb-flash">'.esc_html($msg).'</p>':'');
   echo '<p class="ndfb-sub">Mỗi ngày ~10:05 web tự đăng '.(int)$o['per_day'].' tin mới đẹp nhất (có ảnh, có giá; ưu tiên tin ký gửi & thành viên) lên Fanpage <b>của bạn</b> qua API chính thức của Facebook. Mỗi tin chỉ đăng 1 lần; số điện thoại trong mô tả được bỏ đi, khách bấm link để xem & liên hệ trên web.</p>';
   if($o['token']){echo '<p>Fanpage: <b>'.esc_html($o['page_name']).'</b> ✓</p><div class="ndfb-row"><form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_fb_test">'.$nf('ndvn_fb_test').'<button class="ndvn-app-primary">Đăng thử 1 tin ngay</button></form><form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_fb_off">'.$nf('ndvn_fb_off').'<button onclick="return confirm(\'Ngắt kết nối Fanpage?\')">Ngắt kết nối</button></form></div>';}
-  elseif($o['user_token']){$p=self::pages();if(is_wp_error($p))echo '<p class="ndfb-flash">'.esc_html($p->get_error_message()).'</p>';elseif(!$p)echo '<p class="ndfb-flash">Tài khoản này chưa quản lý Fanpage nào, hoặc chưa chọn Fanpage khi cấp quyền.</p>';
+  elseif($o['user_token']){$p=self::pages();if(is_wp_error($p))echo '<p class="ndfb-flash">'.esc_html($p->get_error_message()).'</p>';elseif(!$p){$pm=self::perms();$need=['pages_show_list'=>'Xem danh sách Trang','pages_manage_posts'=>'Đăng bài lên Trang','pages_read_engagement'=>'Đọc nội dung Trang','business_management'=>'Trang thuộc Business'];$miss=[];foreach($need as $k=>$l)if(($pm[$k]??'')!=='granted')$miss[]=$l.' ('.$k.')';
+    echo '<p class="ndfb-flash">Facebook chưa trả về Fanpage nào. '.($miss?'Quyền chưa được cấp: <b>'.esc_html(implode(', ',$miss)).'</b>. Bấm “Kết nối Facebook” lại, ở bước chọn Trang hãy <b>tích Fanpage NHADATVN</b> và bật đủ các quyền.':'Đủ quyền nhưng không thấy Trang – kiểm tra tài khoản Facebook này có đúng là quản trị viên Fanpage không.').'</p>';
+    echo '<form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_fb_connect">'.$nf('ndvn_fb_connect').'<button class="ndvn-app-primary ndfb-connect">Kết nối Facebook lại</button></form>';}
    else{echo '<form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_fb_page">'.$nf('ndvn_fb_page').'<label>Chọn Fanpage<select name="page_id">';foreach($p as $x)echo '<option value="'.esc_attr($x['id']).'">'.esc_html($x['name']).'</option>';echo '</select></label><button class="ndvn-app-primary">Dùng Fanpage này</button></form>';}}
   echo '<form class="ndfb-form" method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_fb_save">'.$nf('ndvn_fb_save').'<label>App ID<input name="app_id" inputmode="numeric" value="'.esc_attr($o['app_id']).'"></label><label>App Secret<input name="secret" type="password" autocomplete="off" placeholder="'.($o['secret']?'•••••••• (đã lưu – để trống nếu không đổi)':'Dán App Secret').'"></label>'
    .'<label class="ndfb-chk"><input type="checkbox" name="auto" value="1"'.checked($o['auto'],1,false).'> Tự đăng mỗi ngày</label><label>Số tin mỗi ngày<select name="per_day">';for($i=1;$i<=5;$i++)echo '<option'.selected($o['per_day'],$i,false).'>'.$i.'</option>';echo '</select></label><button>Lưu</button></form>';

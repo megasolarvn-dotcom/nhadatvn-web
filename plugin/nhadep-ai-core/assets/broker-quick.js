@@ -49,8 +49,10 @@
   go.disabled=true;go.textContent='Đang phân tích…';
   post({action:'ndvn_qi_analyze',text:t,map:map.value.trim()}).then(function(r){
    if(!r||!r.success)throw new Error(r&&r.data&&r.data.message||'Chưa phân tích được, thử lại.');
-   var f=r.data.fields,order=['nd_title','nd_description','nd_transaction','nd_type','nd_price_text','nd_area','nd_width','nd_length','nd_frontage','nd_road_width','nd_bedrooms','nd_bathrooms','nd_legal','nd_private_owner_name','nd_private_owner_phone','nd_private_owner_note'];
+   var f=r.data.fields,order=['nd_title','nd_description','nd_transaction','nd_type','nd_price_text','nd_area','nd_width','nd_length','nd_frontage','nd_road_width','nd_bedrooms','nd_bathrooms','nd_legal','nd_address','nd_residential_area','nd_floors','nd_house_state','nd_private_owner_name','nd_private_owner_phone','nd_private_owner_note'];
    order.forEach(function(k){setField(form,k,f[k]);});
+   var ag=form.querySelector('[name="nd_agri_land"]');if(ag){ag.checked=f.nd_agri_land==='1';ag.dispatchEvent(new Event('change',{bubbles:true}));}
+   var old=form.querySelector('[name="nd_address_old"]');if(!old){old=document.createElement('input');old.type='hidden';old.name='nd_address_old';form.appendChild(old);}old.value=f.nd_address_old||'';
    // Tỉnh trước, phường sau khi danh sách phường được lọc lại.
    if(setField(form,'nd_location',f.nd_location)&&f.nd_ward_term)setTimeout(function(){setField(form,'nd_ward_term',f.nd_ward_term);},120);
    if(f.nd_lat!==''&&f.nd_lng!=='')setCoords(form,{lat:f.nd_lat,lng:f.nd_lng});

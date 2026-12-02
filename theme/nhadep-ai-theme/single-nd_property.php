@@ -70,6 +70,15 @@ foreach (['width' => 'Chiều ngang', 'frontage' => 'Mặt tiền', 'road_width'
     $unit = in_array($key, ['width', 'frontage', 'road_width', 'length'], true) ? ' m' : '';
     $specs[] = [$label, trim((string) $value) . $unit];
 }
+$nd_res = (float) get_post_meta($id, '_nd_residential_area', true);
+$nd_land = trim((string) get_post_meta($id, '_nd_land_note', true));
+if ($nd_land === '' && $nd_res > 0) $nd_land = rtrim(rtrim(number_format($nd_res, 1, ',', '.'), '0'), ',') . ' m² thổ cư';
+if ($nd_land === '' && get_post_meta($id, '_nd_agri_land', true)) $nd_land = 'Đất nông nghiệp';
+if ($nd_land !== '') $specs[] = ['Thổ cư', $nd_land];
+$nd_fl = (float) get_post_meta($id, '_nd_floors', true);
+if ($nd_fl > 0) $specs[] = ['Số tầng', rtrim(rtrim(number_format($nd_fl, 1, ',', ''), '0'), ',')];
+$nd_old = trim((string) get_post_meta($id, '_nd_address_old', true));
+if ($nd_old !== '') $specs[] = ['Địa chỉ cũ (trước 7/2025)', $nd_old];
 if ($specs): ?>
 <div class="nd-detail-facts-grid nd-property-specs-compact" aria-label="Thông số bất động sản">
 <?php foreach ($specs as $spec): ?>

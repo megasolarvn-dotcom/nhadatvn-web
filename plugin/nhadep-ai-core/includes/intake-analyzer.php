@@ -113,8 +113,8 @@ final class NDVN_Intake_Analyzer {
   foreach($wards as $w){
    if(!(int)$w->parent)continue;
    $short=trim(preg_replace('/^(phuong|xa|thi tran|dac khu)\s+/u','',self::norm($w->name)));if(mb_strlen($short)<3)continue;
-   $prefixed=preg_match('/(?:phuong|p\.|p|xa|x\.|tt|thi tran|dac khu)\s*'.preg_quote($short,'/').'(?![a-z0-9])/u',$hay);
-   $multi=substr_count($short,' ')>=1&&self::has_word($hay,$short);
+   $prefixed=preg_match('/(?<![a-z0-9])(?:phuong|p\.|p|xa|x\.|tt|thi tran|dac khu)\s*'.preg_quote($short,'/').'(?![a-z0-9])/u',$hay);
+   $multi=substr_count($short,' ')>=1&&preg_match('/(?<![a-z0-9])(?<!huyen )(?<!quan )(?<!thi xa )(?<!tx )(?<!tx\. )(?<!tp )(?<!tp\. )(?<!thanh pho )(?<!h\. )(?<!q\. )'.preg_quote($short,'/').'(?![a-z0-9])/u',$hay);
    if($prefixed||$multi)$hits[]=[$w,strlen($short)+($prefixed?100:0)];
   }
   usort($hits,function($a,$b){return $b[1]<=>$a[1];});
@@ -167,6 +167,93 @@ final class NDVN_Intake_Analyzer {
   }
   return self::coords(rawurldecode($url));
  }
+
+ /* ---------- 3.28: thổ cư, hiện trạng nhà, địa chỉ đường, địa chỉ cũ ---------- */
+ /** Thổ cư: "100m2 thổ cư", "TC 100", "ONT 150m", "full thổ cư", "chưa lên thổ cư", "đất CLN"… */
+ static function land($n,$area){
+  $o=['residential_area'=>0,'agri_land'=>0,'land_note'=>''];
+  $tc='(?:tho cu|thocu|dat o|odt|ont|tc)';$num='(\d{1,5}(?:[.,]\d{1,2})?)';
+  $no_tc=preg_match('/(?<![a-z])(chua (?:co |len |chuyen )?tho cu|khong (?:co )?tho cu|(?<![\d.,])0 ?m2? tho cu|chua chuyen muc dich)(?![a-z])/u',$n);
+  if(!$no_tc&&preg_match('/(?<![a-z])(?:full|100 ?%|toan bo|het|tat ca|tron)\s*(?:la\s*)?'.$tc.'(?![a-z])|(?<![a-z])'.$tc.'\s*(?:full|100 ?%|toan bo|het)(?![a-z])/u',$n)){
+   $o['residential_area']=$area>0?$area:0;$o['land_note']='Toàn bộ thổ cư';return $o;}
+  if(!$no_tc){$c=[];
+   if(preg_match_all('/(?<![\d.,])'.$num.'\s*(?:m2|m²|m|met vuong)?\s*(?:dat\s*)?'.$tc.'(?![a-z])/u',$n,$mm))foreach($mm[1] as $x)$c[]=(float)str_replace(',','.',$x);
+   if(preg_match_all('/(?<![a-z])(?:co\s*)?'.$tc.'\s*[:\-]?\s*'.$num.'\s*(?:m2|m²|m|met)?(?![\d%a-z])/u',$n,$mm))foreach($mm[1] as $x)$c[]=(float)str_replace(',','.',$x);
+   $c=array_filter($c,function($v)use($area){return $v>=10&&($area<=0||$v<=$area*1.02);});
+   if($c){$v=min($c);$o['residential_area']=$v;$o['land_note']=($area>0&&$v>=$area*0.98)?'Toàn bộ thổ cư':'Có '.rtrim(rtrim(number_format($v,1,',','.'),'0'),',').' m² thổ cư';}
+  }
+  $agri=preg_match('/(?<![a-z])(dat nong nghiep|nong nghiep|dat cln|cln|dat lua|dat ruong|dat ray|dat rsx|rsx|rung san xuat|dat trong cay|trong cay lau nam|cay lau nam|dat bhk|dat nts|dat vuon|dat hnk|hnk|lnk)(?![a-z])/u',$n);
+  if($no_tc){$o['agri_land']=1;$o['residential_area']=0;$o['land_note']='Chưa có thổ cư';}
+  elseif($agri&&!$o['residential_area']&&!preg_match('/(?<![a-z])(tho cu|odt|ont|dat o)(?![a-z])/u',$n)){$o['agri_land']=1;$o['land_note']='Đất nông nghiệp';}
+  elseif($agri&&$o['residential_area'])$o['land_note'].=', còn lại đất nông nghiệp';
+  elseif(!$o['residential_area']&&preg_match('/(?<![a-z])(mot phan tho cu|co tho cu|co 1 phan tho cu|tho cu 1 phan)(?![a-z])/u',$n))$o['land_note']='Có một phần thổ cư (chưa rõ m²)';
+  return $o;
+ }
+ /** Số tầng & hiện trạng: "1 trệt 2 lầu", "nhà 3 tầng", "1 trệt 1 lửng", "cấp 4", "mới xây", "nhà cũ". */
+ static function building($n,$is_land){
+  $f=0;$st='';
+  if(preg_match('/(\d)\s*tret(?:\s*,?\s*(\d)\s*lung)?(?:\s*,?\s*(\d)\s*(?:lau|tang|lau lung))?/u',$n,$m))$f=(int)$m[1]+(!empty($m[2])?0.5*(int)$m[2]:0)+(!empty($m[3])?(int)$m[3]:0);
+  elseif(preg_match('/(?<![a-z\d])(\d)\s*(?:tang|tầng)(?![a-z])/u',$n,$m))$f=(int)$m[1];
+  elseif(preg_match('/(?<![a-z\d])(\d)\s*lau(?![a-z])/u',$n,$m))$f=(int)$m[1]+1;
+  elseif(preg_match('/(?<![a-z])(nha tret|1 tret|nha cap 4|cap 4|cap bon)(?![a-z])/u',$n))$f=1;
+  if(preg_match('/(?<![a-z])(biet thu|villa)(?![a-z])/u',$n))$st='biet_thu';
+  elseif(preg_match('/(?<![a-z])(cap 4|cap bon|nha tret)(?![a-z])/u',$n))$st='cap4';
+  elseif(preg_match('/(?<![a-z])(moi xay|moi hoan cong|nha moi|xay moi|moi 100|moi tinh|moi keng|chua o)(?![a-z])/u',$n))$st='kien_co_moi';
+  elseif(preg_match('/(?<![a-z])(nha cu|nha nat|xuong cap|nha xua|can sua|tien xay moi|tinh dat|gia dat)(?![a-z])/u',$n))$st='kien_co_cu';
+  elseif($f>=2)$st='kien_co';
+  elseif($is_land&&!preg_match('/(?<![a-z])(co nha|nha cap|nha tret|tren dat co|dang co nha|kem nha|co san nha)(?![a-z])/u',$n))$st='none';
+  return [$f,$st];
+ }
+ /** Địa chỉ đường: "Địa chỉ: 12 Nguyễn Văn Linh…", "số 45 đường Lê Lợi", "hẻm 12 Trần Hưng Đạo". Chỉ phần số nhà/đường. */
+ static function street($text){
+  $a='';
+  if(preg_match('/(?:^|\n|\s)(?i:địa chỉ|đ\/c|đc|dc|tọa lạc|toạ lạc|vị trí|vi tri)\s*[:\-]\s*([^\n]{4,160})/u',$text,$m))$a=$m[1];
+  elseif(preg_match('/((?:(?i:số)\s*)?\d+[a-zA-Z]?(?:\/\d+[a-zA-Z]?)*\s+(?i:đường|đ\.|hẻm|hẻm số|kiệt|ngõ)?\s*\p{Lu}[\p{L}\d]*(?:\s+\p{Lu}[\p{L}\d]*){0,5})/u',$text,$m)&&preg_match('/(?i:đường|hẻm|kiệt|ngõ)|\d+\/\d+/u',$m[1].substr($text,0,0))&&!preg_match('/(?i:tỷ|triệu|m2|m²|pn|wc)/u',$m[1]))$a=$m[1];
+  elseif(preg_match('/((?i:mặt tiền đường|mt đường|đường|hẻm|kiệt|ngõ)\s+(?:số\s*)?\d*\s*\p{Lu}[\p{L}\d]*(?:\s+\p{Lu}[\p{L}\d]*){0,5})/u',$text,$m))$a=$m[1];
+  $a=preg_replace('/\s*(?:[,;.(]|\s-\s).*$/u','',trim($a)); // chỉ phần trước dấu phẩy (phường/quận để mục khu vực)
+  if(preg_match('/^(?i:xã|x\.|phường|p\.|thị trấn|tt\.?|huyện|quận|thị xã|tp\.?|thành phố|tỉnh)\s/u',$a))$a='';
+  $a=preg_replace('/^\d+(?:[.,]\d+)?\s*m\s+/u','',$a);
+  $a=preg_replace('/(?:\+?84|0)\d[\d .]{7,}/u','',$a);
+  return mb_substr(trim($a," \t-–:"),0,120);
+ }
+ /** Tên cũ trước 7/2025: huyện/quận/thị xã/TP trực thuộc tỉnh, tỉnh cũ, xã/phường cũ. Trả về cụm nguyên văn + khóa xã cũ. */
+ static function old_address($text,$ward){
+  $units='(?:huyện|h\.|quận|q\.|thị xã|tx\.?|thành phố|tp\.?)';
+  $old_prov='(?:bà rịa\s*[\-–]?\s*vũng tàu|br\s*[\-–]?\s*vt|brvt|bình dương|bình phước|long an|tiền giang|bến tre|trà vinh|sóc trăng|hậu giang|bạc liêu|kiên giang|ninh thuận|bình thuận|đắk nông|phú yên|bình định|kon tum|quảng bình|quảng nam|thừa thiên huế|hải dương|thái bình|hà nam|nam định|bắc giang|vĩnh phúc|hòa bình|bắc kạn|hà giang|yên bái)';
+  $parts=[];$key='';
+  // xã/phường cũ khi chưa khớp phường mới
+  if(!$ward&&preg_match('/(?<![\p{L}])((?i:xã|x\.|phường|p\.|thị trấn|tt\.?)\s*\p{Lu}[\p{Ll}]*(?:\s+\p{Lu}[\p{Ll}]*){0,3})/u',$text,$m)){$parts[]=$m[1];$key=self::norm(preg_replace('/^(?:xã|x\.|phường|p\.|thị trấn|tt\.?)\s*/iu','',$m[1]));}
+  if(preg_match('/(?<![\p{L}])((?i:'.$units.')\s*(?:\p{Lu}[\p{Ll}]+(?:\s+\p{Lu}[\p{Ll}]+){0,3}|\d{1,2}))(?![\p{L}])/u',$text,$m)&&!preg_match('/^(?i:tp\.?|thành phố)\s*(?:hcm|hồ chí minh|hà nội|đà nẵng|hải phòng|cần thơ|huế)\b/u',$m[1]))$parts[]=$m[1];
+  if(preg_match('/(?<![\p{L}])((?i:tỉnh\s*)?(?i:'.$old_prov.'))(?![\p{L}])/u',$text,$m))$parts[]=$m[1];
+  $parts=array_values(array_unique(array_map('trim',$parts)));
+  // chỉ coi là "địa chỉ cũ" khi có cấp huyện/quận/thị xã hoặc tỉnh cũ
+  $has_old=count($parts)>=1&&preg_grep('/^(?i:huyện|h\.|quận|q\.|thị xã|tx|thành phố|tp|tỉnh|bà rịa|br|brvt|bình dương|long an|bình phước|đắk nông|bình thuận|ninh thuận)/u',$parts);
+  if(!$has_old&&$key!==''&&!$ward){ // "xã Phước Hưng, Long Điền": xã cũ + tên huyện/tỉnh cũ viết trơn
+   $q=preg_quote($parts[0],'/');if(preg_match('/'.$q.'((?:\s*,\s*[\p{L} \-–]{2,30}){1,2})/u',$text,$mm)){$tail=[];foreach(preg_split('/\s*,\s*/u',trim($mm[1],' ,'))as $seg)if(self::is_known_place($seg))$tail[]=trim($seg);else break;if($tail)return [implode(', ',array_merge([$parts[0]],$tail)),$key];}
+   return [$parts[0],$key];}
+  if(!$has_old)return ['',$key];
+  return [implode(', ',$parts),$key];
+ }
+ /** Bản đồ tên xã/phường cũ → phường mới, học từ các lần nhân viên chọn phường cho tin có địa chỉ cũ. */
+ static function learned_ward($key,$prov){
+  if($key==='')return 0;$map=get_option('ndvn_old_ward_map',[]);if(!is_array($map)||empty($map[$key]))return 0;
+  arsort($map[$key]);foreach($map[$key] as $wid=>$cnt){$t=get_term((int)$wid,'nd_location');if($t&&!is_wp_error($t)&&(!$prov||(int)$t->parent===(int)$prov))return (int)$wid;}
+  return 0;
+ }
+ static function learn_ward($key,$wid){
+  $key=self::norm($key);if($key===''||!$wid)return;$map=get_option('ndvn_old_ward_map',[]);$map=is_array($map)?$map:[];
+  $map[$key][(int)$wid]=($map[$key][(int)$wid]??0)+1;update_option('ndvn_old_ward_map',array_slice($map,-3000,null,true),false);
+ }
+ static function boot(){add_action('save_post_nd_property',[__CLASS__,'on_save'],40,2);}
+ /** Lưu địa chỉ cũ từ form; học "xã cũ → phường mới" khi tin có phường. */
+ static function on_save($id,$post){
+  if(wp_is_post_revision($id)||(defined('DOING_AUTOSAVE')&&DOING_AUTOSAVE))return;
+  if(isset($_POST['nd_address_old'])&&current_user_can('edit_post',$id)){$v=mb_substr(sanitize_text_field(wp_unslash($_POST['nd_address_old'])),0,200);
+   if($v===''){delete_post_meta($id,'_nd_address_old');}else{update_post_meta($id,'_nd_address_old',$v);if(preg_match('/(?:xã|x\.|phường|p\.|thị trấn|tt\.?)\s*([^,]+)/iu',$v,$m))update_post_meta($id,'_nd_old_ward_key',self::norm($m[1]));}}
+  $key=(string)get_post_meta($id,'_nd_old_ward_key',true);if($key===''||$post->post_status!=='publish')return;
+  $ward=0;$t=get_the_terms($id,'nd_location');if($t&&!is_wp_error($t))foreach($t as $x)if((int)$x->parent)$ward=(int)$x->term_id;
+  if($ward&&(int)get_post_meta($id,'_nd_old_ward_learned',true)!==$ward){self::learn_ward($key,$ward);update_post_meta($id,'_nd_old_ward_learned',$ward);}
+ }
  static function analyze($raw){
   $raw=(string)$raw;$text=self::clean_text($raw);$n=self::norm($text);
   $r=['raw'=>$raw,'missing'=>[]];
@@ -211,8 +298,18 @@ final class NDVN_Intake_Analyzer {
    'trang-trai'=>['trang trại','farm'],
    'bat-dong-san-nghi-duong'=>['nghỉ dưỡng','homestay','resort'],
   ]);
-  // Khu vực
+  // Khu vực (mới) + địa chỉ cũ trước sáp nhập
   [$r['province'],$r['ward']]=self::location($text);
+  // Tin ghi rõ "xã/phường X" mà X không phải phường hiện tại → đó là tên cũ; không đoán phường mới từ tên khác trong bài.
+  if($r['ward']&&preg_match_all('/(?<![a-z0-9])(?:xa|x\.|phuong|p\.|thi tran|tt)\s*([a-z]+(?: [a-z]+){0,2})/u',$n,$pm)){
+   $ws=trim(preg_replace('/^(phuong|xa|thi tran|dac khu)\s+/u','',self::norm(get_term($r['ward'],'nd_location')->name)));$own=false;$other=false;
+   foreach($pm[1] as $cand){if(strpos($cand,$ws)===0)$own=true;else{$ct=get_terms(['taxonomy'=>'nd_location','hide_empty'=>false,'search'=>explode(' ',$cand)[0],'number'=>40]);$known=false;if(!is_wp_error($ct))foreach($ct as $x)if((int)$x->parent&&strpos($cand,trim(preg_replace('/^(phuong|xa|thi tran|dac khu)\s+/u','',self::norm($x->name))))===0)$known=true;if(!$known)$other=true;}}
+   if(!$own&&$other)$r['ward']=0;
+  }
+  [$r['address_old'],$r['old_key']]=self::old_address($text,$r['ward']);
+  $r['ward_learned']=false;
+  if(!$r['ward']&&$r['old_key']!==''&&($w=self::learned_ward($r['old_key'],$r['province']))){$r['ward']=$w;$r['province']=(int)get_term($w,'nd_location')->parent;$r['ward_learned']=true;}
+  $r['address']=self::street($text);
   // Tờ / thửa và tọa độ
   [$r['so_to'],$r['so_thua']]=self::parcel($text);
   $r['lat']=null;$r['lng']=null;$r['geo_source']='';
@@ -224,7 +321,12 @@ final class NDVN_Intake_Analyzer {
   if(preg_match('/(?:mặt tiền|mat tien|mt|ngang)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*m(?![²2\p{L}])/iu',$text,$m))$r['frontage']=self::num($m[1]);
   if(preg_match('/(?:đường|duong|hẻm|hem|ngõ|ngo|kiệt|kiet|lộ giới|lo gioi)\s*(?:rộng|rong|nhựa|bê tông|xe hơi|ô tô|oto)?\s*(\d+(?:[.,]\d+)?)\s*m(?![²2\p{L}])/iu',$text,$m))$r['road_width']=self::num($m[1]);
   $r['bedrooms']=NhaDep_AI_Quick_Intake::guess_beds($text);$r['bathrooms']=NhaDep_AI_Quick_Intake::guess_baths($text);
-  if(preg_match('/(sổ hồng riêng|sổ hồng|sổ đỏ|sổ riêng|shr|sổ sẵn|sổ chung|giấy tay|vi bằng|hđmb|hợp đồng mua bán|đang chờ sổ|sổ hồng hoàn công|sổ đã hoàn công)/iu',$text,$m))$r['legal']=mb_convert_case(mb_strtolower($m[1],'UTF-8')==='shr'?'sổ hồng riêng':$m[1],MB_CASE_LOWER,'UTF-8');
+  if(preg_match('/(sổ hồng riêng|sổ đỏ riêng|sổ hồng hoàn công|sổ đã hoàn công|sổ hồng|sổ đỏ|sổ riêng|shr|sổ sẵn|sổ chung|sổ phân lô|công chứng vi bằng|giấy tay|vi bằng|hđmb|hợp đồng mua bán|đang chờ sổ|chờ sổ|sổ hồng chung|sổ ủy quyền)/iu',$text,$m))$r['legal']=mb_convert_case(mb_strtolower($m[1],'UTF-8')==='shr'?'sổ hồng riêng':$m[1],MB_CASE_LOWER,'UTF-8');
+  $is_land=false;if($r['type']){$tt=get_term($r['type'],'nd_type');$is_land=$tt&&!is_wp_error($tt)&&strpos($tt->slug,'dat')===0;}
+  $L=self::land($n,(float)$r['area']);$r+=$L;
+  [$r['floors'],$r['house_state']]=self::building($n,$is_land);
+  if($is_land&&!$L['residential_area']&&!$L['agri_land']&&$L['land_note']==='')$r['missing'][]='Thổ cư (bao nhiêu m²?)';
+  if($r['address_old']!==''&&!$r['ward'])$r['missing'][]='Phường/xã mới (tin ghi địa chỉ cũ: '.$r['address_old'].')';
   $r['price_text']=NhaDep_AI_Quick_Intake::guess_price_text($text);$r['price']=0;$r['per_m2']=false;
   if($r['price_text']!==''){$p=NhaDep_AI_Core::entered_price(NhaDep_AI_Quick_Intake::normalize_price($r['price_text']),(float)$r['area']);if(!empty($p['valid'])){$r['price']=(float)$p['total'];$r['per_m2']=!empty($p['per_m2']);}}
   // Tiêu đề: dòng có ý nghĩa đầu tiên, sạch emoji/hashtag, sửa chữ IN HOA.
@@ -241,3 +343,4 @@ final class NDVN_Intake_Analyzer {
   return $r;
  }
 }
+NDVN_Intake_Analyzer::boot();

@@ -31,10 +31,10 @@ final class NDVN_FB_Page {
  const GOLD=[12,20,9,17,15];
  /** Hours of the day this Page posts listings. hour=0 → golden hours (lunch 12h, evening 20h…), staggered by Page. */
  static function slots($pid,$pg){$n=max(1,min(5,(int)($pg['per_day']??3)));$o=self::o();$i=array_search((string)$pid,array_map('strval',array_keys($o['pages'])),true);$off=((int)$i)%2;
-  if(empty($pg['hour'])){$s=array_slice(self::GOLD,0,$n);foreach($s as &$h)$h+=$off;unset($h);}
+  if(empty($pg['hour'])){$s=array_slice(self::GOLD,0,$n);}
   else{$s=[];for($k=0;$k<$n;$k++)$s[]=min(22,(int)$pg['hour']+$k*3);}
   $s=array_values(array_unique($s));sort($s);return $s;}
- static function news_hour($pid){$o=self::o();$i=array_search((string)$pid,array_map('strval',array_keys($o['pages'])),true);return 7+((int)$i)%2;}
+ static function news_hour($pid){return 7;}
  static function put($o){update_option(self::OPT,$o,false);}
  static function cb(){return admin_url('admin-post.php?action=ndvn_fb_callback');}
  static function back($m){wp_safe_redirect(add_query_arg('ndfb',$m,NhaDep_AI_Operations::page_url('fanpage')));exit;}
@@ -139,14 +139,14 @@ final class NDVN_FB_Page {
   $msg=strpos($f,'err:')===0?'Facebook báo lỗi: '.sanitize_text_field(substr($f,4)):($m[sanitize_key($f)]??'');
   $nf=function($n){return wp_nonce_field($n,'_ndfb',true,false);};$hid=function($k,$v){return '<input type="hidden" name="'.$k.'" value="'.esc_attr($v).'">';};
   echo '<div class="nd-ops-panel ndfb"><h3>📘 Đăng tin lên Fanpage</h3>'.($msg?'<p class="ndfb-flash">'.esc_html($msg).'</p>':'');
-  echo '<p class="ndfb-sub">Web tự đăng tin mới đẹp nhất (≥2 ảnh, có giá; ưu tiên ký gửi & thành viên) lên các Fanpage <b>của bạn</b> qua API chính thức của Facebook. Mỗi trang có khu vực, giờ đăng và số tin riêng; mặc định đăng vào <b>giờ vàng</b> (12h trưa, 20h tối, 9h, 17h…) – mỗi giờ 1 tin, không dồn cùng lúc; bài Tin tức mới được chia sẻ lúc 7h sáng; cùng một tin sang trang khác sẽ được viết khác đi và đăng giờ khác để Facebook không coi là spam. Số điện thoại trong mô tả được bỏ đi.</p>';
+  echo '<p class="ndfb-sub">Web tự đăng tin mới đẹp nhất (≥2 ảnh, có giá; ưu tiên ký gửi & thành viên) lên các Fanpage <b>của bạn</b> qua API chính thức của Facebook. Mỗi trang có khu vực, giờ đăng và số tin riêng; mặc định: <b>7h</b> bài Tin tức, <b>9h, 12h, 20h</b> mỗi giờ 1 tin nhà đất (các trang chọn tin khác nhau); cùng một tin sang trang khác sẽ được viết khác đi và đăng giờ khác để Facebook không coi là spam. Số điện thoại trong mô tả được bỏ đi.</p>';
   // connected pages
   if($o['pages']){echo '<h4>Fanpage đang đăng ('.count($o['pages']).')</h4><ul class="ndfb-pages">';
    foreach($o['pages'] as $pid=>$pg){$n=0;foreach($o['log'] as $l)if(($l['pid']??'')===(string)$pid&&$l['ok']&&$l['at']>time()-7*DAY_IN_SECONDS)$n++;
     echo '<li><div class="ndfb-ph"><b>'.esc_html($pg['name']).'</b><small>'.(!empty($pg['auto'])?'Đang tự đăng · '.(int)$pg['per_day'].' tin/ngày lúc '.implode('h, ',self::slots($pid,$pg)).'h'.(!empty($pg['news'])?' · tin tức '.self::news_hour($pid).'h sáng':''):'Đang tắt').' · '.$n.' bài/7 ngày</small></div>'
      .'<details><summary>Cài đặt</summary><form class="ndfb-form" method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_pset').$hid('pid',$pid).$nf('ndvn_fb_pset')
      .'<label class="ndfb-chk"><input type="checkbox" name="auto" value="1"'.checked(!empty($pg['auto']),true,false).'> Tự đăng mỗi ngày</label>'
-     .'<label>Khu vực tin<select name="area">'.self::area_options((int)$pg['area']).'</select></label><label class="ndfb-chk"><input type="checkbox" name="news" value="1"'.checked(!empty($pg['news']),true,false).'> Chia sẻ bài Tin tức mới (buổi sáng)</label><label>Giờ đăng tin<select name="hour">';$hs='<option value="0"'.selected((int)$pg['hour'],0,false).'>Tự động – giờ vàng (12h trưa, 20h tối…)</option>';for($i=6;$i<=22;$i++)$hs.='<option value="'.$i.'"'.selected((int)$pg['hour'],$i,false).'>Bắt đầu từ '.$i.'h (cách nhau 3 tiếng)</option>';
+     .'<label>Khu vực tin<select name="area">'.self::area_options((int)$pg['area']).'</select></label><label class="ndfb-chk"><input type="checkbox" name="news" value="1"'.checked(!empty($pg['news']),true,false).'> Chia sẻ bài Tin tức mới (buổi sáng)</label><label>Giờ đăng tin<select name="hour">';$hs='<option value="0"'.selected((int)$pg['hour'],0,false).'>Tự động: 9h, 12h, 20h</option>';for($i=6;$i<=22;$i++)$hs.='<option value="'.$i.'"'.selected((int)$pg['hour'],$i,false).'>Bắt đầu từ '.$i.'h (cách nhau 3 tiếng)</option>';
     echo $hs.'</select></label><label>Số tin mỗi ngày<select name="per_day">';for($i=1;$i<=5;$i++)echo '<option'.selected((int)$pg['per_day'],$i,false).'>'.$i.'</option>';
     echo '</select></label><button class="ndvn-app-primary">Lưu</button></form><div class="ndfb-row"><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_test').$hid('pid',$pid).$nf('ndvn_fb_test').'<button>Đăng thử 1 tin</button></form><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_remove').$hid('pid',$pid).$nf('ndvn_fb_remove').'<button onclick="return confirm(\'Gỡ trang này?\')">Gỡ trang</button></form></div></details></li>';}
    echo '</ul>';}

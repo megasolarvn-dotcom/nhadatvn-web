@@ -18,6 +18,7 @@ final class NDVN_Broker_Assist {
   add_action('admin_post_ndvn_consent',[__CLASS__,'save_consent']);
   add_action('admin_post_ndvn_consent_staff',[__CLASS__,'staff_consent']);
   add_action('admin_post_ndvn_invite',[__CLASS__,'save_invite']);
+  add_action('ndvn_daily_ops',[__CLASS__,'daily'],20);
   add_filter('ndvn_ops_tabs',function($t){$t['assist']='Đăng hộ & mời môi giới';return $t;});
   add_filter('ndvn_ops_allowed',function($a){$a['assist']=self::staff();return $a;});
   add_filter('ndvn_ops_symbols',function($s){$s['assist']='businessperson';return $s;});
@@ -94,11 +95,42 @@ final class NDVN_Broker_Assist {
  /* ---------- invites ---------- */
  static function invites(){$a=get_option(self::INV,[]);return is_array($a)?$a:[];}
  static function registered($phone){$d=preg_replace('/\D/','',$phone);if(strlen($d)<9)return 0;$d=substr($d,-9);foreach(['nd_phone','_nd_brand_phone'] as $k){$f=get_users(['meta_key'=>$k,'meta_value'=>$d,'meta_compare'=>'LIKE','number'=>1,'fields'=>'ID']);if($f)return (int)$f[0];}return 0;}
- static function message($name){
-  $uid=get_current_user_id();$link=class_exists('NDVN_Invite')?NDVN_Invite::url($uid):home_url('/dang-ky/');
-  return 'Chào '.($name?:'anh/chị').', em bên NHADATVN.VN – web nhà đất mới ở khu vực mình. Hiện web cho môi giới đăng tin MIỄN PHÍ, không giới hạn số tin, tin không hết hạn, duyệt tự động vài giây; dán bài từ Zalo/Facebook là tự điền giá, diện tích, vị trí. '
+ static function fold($s){$s=mb_strtolower(remove_accents(str_replace(['Đ','đ'],'d',(string)$s)));return trim(preg_replace('/[^a-z0-9]+/',' ',$s));}
+ /** Match free-text area ("Long Điền", "P. Phước Hiệp") to an nd_location term. */
+ static function area_term($area){static $idx=null;$a=' '.self::fold($area).' ';if(trim($a)==='')return 0;
+  if($idx===null){$idx=[];$t=get_terms(['taxonomy'=>'nd_location','hide_empty'=>false,'number'=>3000]);if(!is_wp_error($t))foreach($t as $x){$n=self::fold(preg_replace('/^(Phường|Xã|Thị trấn|Đặc khu|Tỉnh|Thành phố|TP\.?)\s+/u','',$x->name));if(mb_strlen($n)>=3)$idx[]=[$n,(int)$x->term_id,(int)$x->parent];}usort($idx,function($p,$q){return strlen($q[0])-strlen($p[0]);});}
+  foreach($idx as $x)if(strpos($a,' '.$x[0].' ')!==false)return $x[1];return 0;}
+ /** Buyers looking + listings on the web in that area – the hook of the invite. */
+ static function area_stats($tid){if(!$tid)return ['buyers'=>0,'listings'=>0,'name'=>''];$k='ndas_as_'.$tid;$c=get_transient($k);if(is_array($c))return $c;
+  $b=new WP_Query(['post_type'=>'ndvn_buyer_request','post_status'=>'publish','posts_per_page'=>1,'fields'=>'ids','meta_query'=>[['key'=>'_ndvn_req_status','value'=>'active'],['relation'=>'OR',['key'=>'_ndvn_req_ward','value'=>$tid],['key'=>'_ndvn_req_province','value'=>$tid]]]]);
+  $t=get_term($tid,'nd_location');$c=['buyers'=>(int)$b->found_posts,'listings'=>($t&&!is_wp_error($t))?(int)$t->count:0,'name'=>($t&&!is_wp_error($t))?$t->name:''];set_transient($k,$c,6*HOUR_IN_SECONDS);return $c;}
+ static function message($name,$area='',$follow=false){
+  $uid=get_current_user_id()?:(self::admins_first());$link=class_exists('NDVN_Invite')?NDVN_Invite::url($uid):home_url('/dang-ky/');
+  $st=self::area_stats(self::area_term($area));$where=$st['name']?:trim($area);
+  $hook=$st['buyers']>0?"\nHiện trên web đang có ".$st['buyers'].' khách đăng nhu cầu tìm mua'.($where?' ở '.$where:'').' – tin của anh/chị đăng lên sẽ được gửi báo ngay cho họ.':($where?"\nKhu ".$where.' bên em đang cần thêm tin, ít tin cạnh tranh nên tin của anh/chị sẽ dễ được khách thấy.':'');
+  if($follow)return 'Chào '.($name?:'anh/chị').', em bên NHADATVN.VN nhắn lại chút ạ. Web vẫn cho đăng tin MIỄN PHÍ không giới hạn, tin không hết hạn; anh/chị chỉ cần dán bài đang có (Zalo/Facebook) là tự điền xong, khoảng 30 giây/tin.'.$hook
+   ."\nNếu bận, anh/chị gửi bài qua Zalo này, em đăng hộ đứng tên và số của anh/chị.\n👉 ".$link."\n(Nếu không muốn nhận tin nhắn này nữa anh/chị cứ báo, em sẽ không làm phiền ạ.)";
+  return 'Chào '.($name?:'anh/chị').', em bên NHADATVN.VN – web nhà đất mới ở khu vực mình. Hiện web cho môi giới đăng tin MIỄN PHÍ, không giới hạn số tin, tin không hết hạn, duyệt tự động vài giây; dán bài từ Zalo/Facebook là tự điền giá, diện tích, vị trí.'.$hook
    ."\nNếu anh/chị bận, có thể gửi bài qua Zalo để bên em đăng hộ lên tài khoản của anh/chị (đứng tên và số điện thoại của anh/chị)."
    ."\n👉 Đăng ký: ".$link."\n👉 Đồng ý cho đăng hộ: ".home_url('/dang-ho/');
+ }
+ static function admins_first(){$a=get_users(['role'=>'administrator','fields'=>'ID','number'=>1]);return $a?(int)$a[0]:0;}
+ const PER_DAY=10;
+ /** Today's to-do: follow-ups first (sent ≥3 days, no reply, once), then new contacts where buyers are waiting. */
+ static function today(){$out=[];$new=[];
+  foreach(self::invites() as $x){if(self::registered($x['phone'])||($x['status']??'')==='reg')continue;
+   if(($x['status']??'')==='sent'&&empty($x['follow'])&&($x['sent_at']??0)<time()-3*DAY_IN_SECONDS)$out[]=$x+['kind'=>'follow'];
+   elseif(($x['status']??'')==='new'){$x['score']=self::area_stats(self::area_term($x['area']??''))['buyers'];$new[]=$x+['kind'=>'new'];}}
+  usort($new,function($a,$b){return $b['score']<=>$a['score']?:($a['at']<=>$b['at']);});
+  return array_slice(array_merge($out,$new),0,self::PER_DAY);}
+ /** Daily: mark invitees who registered and tell staff; gentle reminder of today's list. */
+ static function daily(){$list=self::invites();$ch=false;$won=[];
+  foreach($list as $k=>$x){if(($x['status']??'')==='reg')continue;$u=self::registered($x['phone']);if($u){$list[$k]['status']='reg';$list[$k]['uid']=$u;$list[$k]['reg_at']=time();$ch=true;$won[]=($x['name']?:$x['phone']);}}
+  if($ch)update_option(self::INV,$list,false);
+  if(!class_exists('NhaDep_AI_Notifications'))return;$t=count(self::today());
+  foreach(get_users(['role'=>'administrator','fields'=>'ID']) as $a){
+   if($won)NhaDep_AI_Notifications::add((int)$a,'crm','🎉 '.count($won).' môi giới đã đăng ký từ lời mời',implode(', ',array_slice($won,0,8)),NhaDep_AI_Operations::page_url('assist').'#moi');
+   if($t)NhaDep_AI_Notifications::add((int)$a,'crm','📨 Hôm nay mời '.$t.' môi giới','Danh sách và lời mời soạn sẵn đã có – mỗi người chỉ cần bấm Gửi Zalo rồi dán.',NhaDep_AI_Operations::page_url('assist').'#moi');}
  }
  static function save_invite(){
   if(!self::staff()||!check_admin_referer('ndvn_invite','_ndas'))wp_die('Không có quyền.',403);
@@ -108,7 +140,7 @@ final class NDVN_Broker_Assist {
     $rest=trim(str_replace($m[1],'',$line)," -–,;|\t");$parts=array_map('trim',preg_split('/\s*[-–,;|]\s*/u',$rest,2));
     foreach($list as $x)if($x['phone']===$ph)continue 2;
     $list[]=['id'=>wp_generate_uuid4(),'name'=>mb_substr($parts[0]??'',0,80),'phone'=>$ph,'area'=>mb_substr($parts[1]??'',0,80),'status'=>'new','at'=>time(),'by'=>get_current_user_id()];}}
-  elseif(in_array($do,['sent','no','del'],true)){$id=sanitize_text_field(wp_unslash($_POST['id']??''));foreach($list as $k=>$x)if($x['id']===$id){if($do==='del')unset($list[$k]);else{$list[$k]['status']=$do;$list[$k]['sent_at']=time();}}}
+  elseif(in_array($do,['sent','no','del'],true)){$id=sanitize_text_field(wp_unslash($_POST['id']??''));foreach($list as $k=>$x)if($x['id']===$id){if($do==='del')unset($list[$k]);else{if($do==='sent'&&($x['status']??'')==='sent')$list[$k]['follow']=time();else{$list[$k]['status']=$do;$list[$k]['sent_at']=time();}}}}
   update_option(self::INV,array_values(array_slice($list,-1000)),false);
   wp_safe_redirect(NhaDep_AI_Operations::page_url('assist').'#moi');exit;
  }
@@ -124,18 +156,26 @@ final class NDVN_Broker_Assist {
   else echo '<p class="ndas-sub">Chưa có môi giới nào bật đăng hộ.</p>';
   echo '<details class="ndas-more"><summary>+ Ghi nhận đồng ý qua Zalo / điện thoại</summary><form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_consent_staff">'.wp_nonce_field('ndvn_consent_staff','_ndas',true,false).'<label>SĐT / email / tên đăng nhập của môi giới<input name="who" required></label><label>Bằng chứng đồng ý<input name="evidence" placeholder="VD: Zalo 02/12/2026 anh Minh nhắn đồng ý đăng hộ"></label><button class="ndvn-app-primary">Bật đăng hộ</button> <button name="off" value="1">Tắt</button></form></details></div>';
   // invites
-  $inv=self::invites();$st=['new'=>'Chưa mời','sent'=>'Đã mời','no'=>'Không quan tâm'];
-  echo '<div class="nd-ops-panel" id="moi"><h3>📨 Mời môi giới tham gia</h3><p class="ndas-sub">Thêm danh sách môi giới bạn quen (mỗi dòng: <code>Tên - SĐT - khu vực</code>). Bấm <b>Gửi Zalo</b>: nội dung mời (kèm link giới thiệu của bạn) được chép sẵn, mở Zalo của người đó để dán & gửi.</p>';
-  echo '<form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_invite"><input type="hidden" name="do" value="add">'.wp_nonce_field('ndvn_invite','_ndas',true,false).'<textarea name="rows" rows="3" placeholder="Anh Minh - 0903123456 - Bà Rịa&#10;Chị Lan - 0912345678 - Long Điền"></textarea><button class="ndvn-app-primary">Thêm vào danh sách</button></form>';
+  $inv=self::invites();$st=['new'=>'Chưa mời','sent'=>'Đã mời','no'=>'Không quan tâm','reg'=>'✓ Đã đăng ký'];
+  $nf=wp_nonce_field('ndvn_invite','_ndas',true,false);
+  $acts=function($x,$msg,$reg)use($b,$nf){$sms=preg_replace('/\D/','',$x['phone']);
+   return '<div class="ndas-acts">'.($reg?'':'<a class="ndas-zalo-btn" href="'.esc_url('https://zalo.me/'.$x['phone']).'" target="_blank" rel="noopener" data-msg="'.esc_attr($msg).'">Gửi Zalo</a><a class="ndas-sms" href="sms:'.esc_attr($sms).'?&body='.rawurlencode($msg).'">SMS</a>')
+    .'<form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_invite"><input type="hidden" name="id" value="'.esc_attr($x['id']).'">'.$nf.($reg?'':'<button name="do" value="sent">'.(($x['status']??'')==='sent'?'Đã nhắc':'Đã mời').'</button><button name="do" value="no">Không QT</button>').'<button name="do" value="del" aria-label="Xóa">×</button></form></div>';};
+  echo '<div class="nd-ops-panel" id="moi"><h3>📨 Trợ lý mời môi giới</h3>';
+  $td=self::today();
+  if($td){echo '<div class="ndas-today"><h4>Hôm nay mời ('.count($td).')</h4><p class="ndas-sub">Trợ lý đã chọn người và soạn lời mời riêng (theo khu vực, số khách đang tìm mua ở đó). Bấm <b>Gửi Zalo</b> → lời mời được chép sẵn → dán & gửi → bấm <b>Đã mời</b>. Ai chưa trả lời sau 3 ngày sẽ được nhắc lại <b>1 lần</b> rồi thôi.</p><ul class="ndas-list">';
+   foreach($td as $x){$f=$x['kind']==='follow';$msg=self::message($x['name'],$x['area']??'',$f);
+    echo '<li><div><b>'.esc_html($x['name']?:'(chưa có tên)').'</b> <span class="ndas-tag'.($f?' is-f':'').'">'.($f?'Nhắc lại':'Mời mới').'</span><small>'.esc_html($x['phone']).(!empty($x['area'])?' · '.esc_html($x['area']):'').'</small><details><summary>Xem lời mời</summary><pre class="ndas-pre">'.esc_html($msg).'</pre></details></div>'.$acts($x,$msg,false).'</li>';}
+   echo '</ul></div>';}
+  echo '<details class="ndas-more"'.($inv?'':' open').'><summary>+ Thêm môi giới vào danh sách</summary><p class="ndas-sub">Mỗi dòng: <code>Tên - SĐT - khu vực</code>. Chỉ thêm người bạn quen, đã gặp, hoặc đã tự để số công khai mời hợp tác; không mua/chép danh sách số điện thoại.</p><form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_invite"><input type="hidden" name="do" value="add">'.$nf.'<textarea name="rows" rows="3" placeholder="Anh Minh - 0903123456 - Bà Rịa&#10;Chị Lan - 0912345678 - Long Điền"></textarea><button class="ndvn-app-primary">Thêm vào danh sách</button></form></details>';
   if($inv){$cnt=['new'=>0,'sent'=>0,'no'=>0,'reg'=>0];
-   $rows='';foreach(array_reverse($inv) as $x){$reg=self::registered($x['phone']);if($reg)$cnt['reg']++;else $cnt[$x['status']]++;
-    $msg=self::message($x['name']);
-    $rows.='<li class="ndas-inv is-'.($reg?'reg':esc_attr($x['status'])).'"><div><b>'.esc_html($x['name']?:'(chưa có tên)').'</b><small>'.esc_html($x['phone']).($x['area']?' · '.esc_html($x['area']):'').' · '.($reg?'✓ Đã đăng ký':esc_html($st[$x['status']]??'')).'</small></div><div class="ndas-acts">'
-     .($reg?'':'<a class="ndas-zalo-btn" href="'.esc_url('https://zalo.me/'.$x['phone']).'" target="_blank" rel="noopener" data-msg="'.esc_attr($msg).'">Gửi Zalo</a>')
-     .'<form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_invite"><input type="hidden" name="id" value="'.esc_attr($x['id']).'">'.wp_nonce_field('ndvn_invite','_ndas',true,false).($reg?'':'<button name="do" value="sent">Đã mời</button><button name="do" value="no">Không QT</button>').'<button name="do" value="del" aria-label="Xóa">×</button></form></div></li>';}
-   echo '<p class="ndas-stat">'.$cnt['new'].' chưa mời · '.$cnt['sent'].' đã mời · <b>'.$cnt['reg'].' đã đăng ký</b> · '.$cnt['no'].' không quan tâm</p><ul class="ndas-list">'.$rows.'</ul>';}
+   $rows='';foreach(array_reverse($inv) as $x){$reg=($x['status']??'')==='reg'||self::registered($x['phone']);$k=$reg?'reg':($x['status']??'new');$cnt[$k]=($cnt[$k]??0)+1;
+    $msg=self::message($x['name'],$x['area']??'',($x['status']??'')==='sent');
+    $rows.='<li class="ndas-inv is-'.esc_attr($k).'"><div><b>'.esc_html($x['name']?:'(chưa có tên)').'</b><small>'.esc_html($x['phone']).(!empty($x['area'])?' · '.esc_html($x['area']):'').' · '.esc_html($st[$k]??'').(!empty($x['follow'])?' · đã nhắc':'').'</small></div>'.$acts($x,$msg,$reg).'</li>';}
+   $done=$cnt['sent']+$cnt['reg']+$cnt['no'];
+   echo '<h4>Tất cả ('.count($inv).')</h4><p class="ndas-stat">'.$cnt['new'].' chưa mời · '.$cnt['sent'].' đã mời · <b>'.$cnt['reg'].' đã đăng ký</b>'.($done?' ('.round($cnt['reg']*100/$done).'%)':'').' · '.$cnt['no'].' không quan tâm</p><details><summary>Xem danh sách</summary><ul class="ndas-list">'.$rows.'</ul></details>';}
   echo '<script>document.addEventListener("click",function(e){var a=e.target.closest(".ndas-zalo-btn");if(!a)return;var t=a.dataset.msg;try{navigator.clipboard.writeText(t);}catch(x){}var s=a.closest("li").querySelector("small");if(s&&!/chép/.test(s.textContent))s.textContent+=" · đã chép lời mời, dán vào Zalo";});</script></div>'.self::css();
  }
- static function css(){return '<style>.ndas-card{border:1px solid #d7e6e2;border-radius:16px;padding:16px;background:#f6fbf9;margin:16px 0}.ndas-card h3{margin:0 0 8px}.ndas-btn{display:inline-block;background:#0f766e;color:#fff!important;border:0;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;cursor:pointer}.ndas-btn.is-off{background:#fff;color:#b42318!important;border:1px solid #e5b4b4}.ndas-chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14.5px}.ndas-chk input{margin-top:4px;flex:none}.ndas-chk span{flex:1}.ndas-on{color:#0f5c4d;font-weight:700}.ndas-flash{background:#e8f5f1;color:#0f5c4d;border-radius:10px;padding:8px 12px;font-weight:600}.ndas-sub{color:#5b6b6b;font-size:14px}.ndas-list{list-style:none;margin:8px 0;padding:0}.ndas-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #e6eeec;padding:9px 0;flex-wrap:wrap}.ndas-list li small{display:block;color:#6b7778}.ndas-acts{display:flex;gap:6px;align-items:center}.ndas-acts form{display:flex;gap:4px}.ndas-acts button,.ndas-zalo-btn{border:1px solid #cfdcd8;background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer;color:#0f3d3e;text-decoration:none}.ndas-zalo-btn{background:#0068ff;color:#fff!important;border-color:#0068ff;font-weight:700}.ndas-inv.is-reg b{color:#0f766e}.ndas-stat{font-size:14px}.ndas-more form,.nd-ops-panel>form{display:grid;gap:8px;margin-top:8px}.nd-ops-panel textarea{width:100%}</style>';}
+ static function css(){return '<style>.ndas-card{border:1px solid #d7e6e2;border-radius:16px;padding:16px;background:#f6fbf9;margin:16px 0}.ndas-card h3{margin:0 0 8px}.ndas-btn{display:inline-block;background:#0f766e;color:#fff!important;border:0;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;cursor:pointer}.ndas-btn.is-off{background:#fff;color:#b42318!important;border:1px solid #e5b4b4}.ndas-chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14.5px}.ndas-chk input{margin-top:4px;flex:none}.ndas-chk span{flex:1}.ndas-on{color:#0f5c4d;font-weight:700}.ndas-flash{background:#e8f5f1;color:#0f5c4d;border-radius:10px;padding:8px 12px;font-weight:600}.ndas-sub{color:#5b6b6b;font-size:14px}.ndas-list{list-style:none;margin:8px 0;padding:0}.ndas-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #e6eeec;padding:9px 0;flex-wrap:wrap}.ndas-list li small{display:block;color:#6b7778}.ndas-acts{display:flex;gap:6px;align-items:center}.ndas-acts form{display:flex;gap:4px}.ndas-acts button,.ndas-zalo-btn{border:1px solid #cfdcd8;background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer;color:#0f3d3e;text-decoration:none}.ndas-zalo-btn{background:#0068ff;color:#fff!important;border-color:#0068ff;font-weight:700}.ndas-inv.is-reg b{color:#0f766e}.ndas-stat{font-size:14px}.ndas-more form,.nd-ops-panel>form{display:grid;gap:8px;margin-top:8px}.nd-ops-panel textarea{width:100%}.ndas-sms{border:1px solid #cfdcd8;background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;color:#0f3d3e!important;text-decoration:none}.ndas-tag{font-size:12px;background:#e8f5f1;color:#0f5c4d;border-radius:999px;padding:1px 8px}.ndas-tag.is-f{background:#fff4e0;color:#8a5a00}.ndas-pre{white-space:pre-wrap;font:13px/1.45 inherit;background:#f6fbf9;border-radius:8px;padding:8px;margin:6px 0;max-width:560px}.ndas-today{background:#fbfefd;border:1px solid #d7e6e2;border-radius:12px;padding:10px 12px;margin-bottom:10px}.ndas-today h4{margin:0 0 4px}</style>';}
 }
 NDVN_Broker_Assist::boot();

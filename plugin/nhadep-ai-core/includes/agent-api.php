@@ -36,6 +36,7 @@ final class NDVN_Agent_API {
   register_rest_route(self::NS,'/seo',$p+['methods'=>'GET','callback'=>[__CLASS__,'seo']]);
   register_rest_route(self::NS,'/notify',$p+['methods'=>'POST','callback'=>[__CLASS__,'notify']]);
   register_rest_route(self::NS,'/draft',$p+['methods'=>'POST','callback'=>[__CLASS__,'draft']]);
+  register_rest_route(self::NS,'/security',$p+['methods'=>'GET','callback'=>function(){return class_exists('NDVN_Security')?NDVN_Security::report():[];}]);
   register_rest_route(self::NS,'/article',$p+['methods'=>'POST','callback'=>[__CLASS__,'article']]);
   register_rest_route(self::NS,'/deploy',$p+['methods'=>'POST','callback'=>[__CLASS__,'deploy']]);
   register_rest_route(self::NS,'/backups',$p+['methods'=>'GET','callback'=>[__CLASS__,'backups']]);

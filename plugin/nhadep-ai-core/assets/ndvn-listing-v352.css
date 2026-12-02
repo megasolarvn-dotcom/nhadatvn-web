@@ -1,0 +1,33 @@
+/* Core v3.5.2: stable listing layout after legacy styles. */
+.nd-listing-manager{max-width:100%;min-width:0}
+.nd-listing-manager .nd-manager-cards{display:grid!important;grid-template-columns:1fr!important;gap:14px!important}
+.nd-listing-manager .nd-manager-card{display:grid!important;grid-template-columns:162px minmax(0,1fr)!important;gap:16px!important;min-width:0;align-items:start;padding:14px;border:1px solid #dce8ec;border-radius:17px;background:#fff;overflow:hidden}
+.nd-listing-manager .nd-manager-card-media a{display:block;aspect-ratio:1.08;max-height:180px;border-radius:12px;overflow:hidden}
+.nd-listing-manager .nd-manager-card-media img{height:100%;width:100%;object-fit:cover}
+.nd-listing-manager .nd-manager-card-body{display:grid!important;grid-template-columns:minmax(0,1fr) 165px;column-gap:18px;row-gap:7px;min-width:0;align-content:start}
+.nd-listing-manager .nd-manager-card-top,.nd-listing-manager .nd-manager-card-title,.nd-listing-manager .nd-manager-card-price,.nd-listing-manager .nd-manager-card-location,.nd-listing-manager .nd-manager-card-meta,.nd-listing-manager .nd-manager-card-owner{grid-column:1;min-width:0}
+.nd-listing-manager .nd-manager-card-title{margin:0;font-size:17px;line-height:1.38}
+.nd-listing-manager .nd-manager-card-title a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.nd-listing-manager .nd-manager-card-price{font-size:23px;font-weight:800;line-height:1.2;color:#008e83}
+.nd-listing-manager .nd-manager-card-location{color:#667d8b;font-size:13px}
+.nd-listing-manager .nd-manager-card-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#718594}
+.nd-listing-manager .nd-manager-card-owner{background:#f2f7f8;border-radius:9px;padding:9px;font-size:12px}
+.nd-listing-manager .nd-manager-actions{grid-column:2;grid-row:1 / span 7;justify-self:stretch;min-width:0;align-self:start}
+.nd-listing-manager .nd-manager-actions summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;border:1px solid #cce7e3;color:#087a70;background:#edf9f6;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:700}
+.nd-listing-manager .nd-manager-actions summary::-webkit-details-marker{display:none}
+.nd-listing-manager .nd-manager-actions .nd-listing-controls{display:grid!important;gap:7px;margin-top:8px;min-width:0;padding:9px;border:1px solid #dce9eb;border-radius:11px;background:#f8fbfb}
+.nd-listing-manager .nd-manager-actions .nd-listing-controls>*{width:100%!important;min-width:0}
+.nd-listing-manager .nd-manager-actions .nd-listing-controls form{display:flex;width:100%}
+.nd-listing-manager .nd-manager-actions .nd-listing-controls button,.nd-listing-manager .nd-manager-actions .nd-listing-controls>a{width:100%;white-space:normal;display:flex;justify-content:center;text-align:center;align-items:center;min-height:38px;text-decoration:none}
+.nd-listing-manager a,.ndvn-agent-main a,.ndvn-agent-side a{text-decoration:none!important;text-underline-offset:0!important;border-bottom:0!important}
+.nd-listing-manager .nd-listing-note{display:none!important}
+@media(max-width:760px){
+ .nd-listing-manager .nd-manager-card{grid-template-columns:108px minmax(0,1fr)!important;gap:9px!important;padding:10px}
+ .nd-listing-manager .nd-manager-card-media a{aspect-ratio:.95;max-height:140px}
+ .nd-listing-manager .nd-manager-card-body{display:flex!important;flex-direction:column;gap:7px}
+ .nd-listing-manager .nd-manager-card-title{font-size:14px}
+ .nd-listing-manager .nd-manager-card-price{font-size:19px}
+ .nd-listing-manager .nd-manager-card-location,.nd-listing-manager .nd-manager-card-meta{font-size:11px}
+ .nd-listing-manager .nd-manager-actions{width:100%}
+}
+@media(max-width:360px){.nd-listing-manager .nd-manager-card{grid-template-columns:90px minmax(0,1fr)!important}}

@@ -1,0 +1,28 @@
+/* NHADATVN PWA 3.5.31 */
+.ndvn-pwa-bell{position:fixed;right:16px;bottom:24px;z-index:70;display:flex;align-items:center;gap:2px;padding:4px 4px 4px 6px;border-radius:999px;background:#0c243d;color:#fff;box-shadow:0 10px 28px rgba(12,36,61,.3);transform:translateY(20px);opacity:0;transition:transform .25s,opacity .25s;max-width:calc(100vw - 32px)}
+.ndvn-pwa-bell.is-in{transform:none;opacity:1}
+.ndvn-pwa-bell button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.ndvn-pwa-bell-main{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:14px;font-weight:700;min-width:0}
+.ndvn-pwa-bell-main span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ndvn-pwa-bell svg{flex:none;width:20px;height:20px;fill:none;stroke:#74eadc;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ndvn-pwa-bell.is-on{background:#e3f5f2;color:#006d66}.ndvn-pwa-bell.is-on svg{stroke:#008e83;fill:#008e83}
+.ndvn-pwa-bell-x{width:30px;height:30px;border-radius:50%!important;font-size:20px!important;line-height:1;opacity:.7}
+.ndvn-pwa-install{position:fixed;left:12px;right:12px;bottom:16px;z-index:80;display:grid;grid-template-columns:48px 1fr;gap:6px 12px;align-items:center;padding:14px;border-radius:18px;background:#fff;color:#132d42;box-shadow:0 18px 48px rgba(12,36,61,.28);transform:translateY(130%);transition:transform .3s;max-width:480px;margin:0 auto}
+.ndvn-pwa-install.is-in{transform:none}
+.ndvn-pwa-install img{border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ndvn-pwa-install-text strong{display:block;font-size:15px}.ndvn-pwa-install-text small{display:block;font-size:13px;color:#5f7183;line-height:1.4}
+.ndvn-pwa-install-text svg{vertical-align:-2px;color:#2f6bd8}
+.ndvn-pwa-install-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.ndvn-pwa-install-actions button{border:0;border-radius:10px;padding:10px 16px;font-weight:750;font-size:14px;cursor:pointer}
+.ndvn-pwa-later{background:#eef2f5;color:#38505f}.ndvn-pwa-ok{background:#008e83;color:#fff}
+.ndvn-pwa-toast{position:fixed;left:50%;top:18px;z-index:90;transform:translate(-50%,-150%);transition:transform .3s;max-width:min(92vw,440px);padding:12px 16px;border-radius:12px;background:#0c243d;color:#fff;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ndvn-pwa-toast.is-in{transform:translate(-50%,0)}
+.ndvn-push-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
+.ndvn-push-stats div{padding:14px;border-radius:14px;background:#f4f9fa;text-align:center}
+.ndvn-push-stats strong{display:block;font-size:26px;color:#008e83}.ndvn-push-stats span{font-size:12.5px;color:#5f7183}
+.ndvn-push-form{display:grid;gap:12px}.ndvn-push-form label{display:grid;gap:5px;font-weight:700;font-size:14px}
+.ndvn-push-form input,.ndvn-push-form textarea,.ndvn-push-form select{width:100%;border:1px solid #d6e2e7;border-radius:10px;padding:11px 12px;font-size:16px;font-weight:400}
+@media (max-width:900px){
+ body:has(.nd-bottom-nav) .ndvn-pwa-bell,body.ndvn-app-ops .ndvn-pwa-bell{bottom:calc(84px + env(safe-area-inset-bottom))}
+ body:has(.nd-bottom-nav) .ndvn-pwa-install,body.ndvn-app-ops .ndvn-pwa-install{bottom:calc(80px + env(safe-area-inset-bottom))}
+}

@@ -1,0 +1,42 @@
+/* NHADATVN.VN Commerce Admin UI 2.9.1 - isolated to operations commerce tab */
+.nd-ops .nd-commerce-admin {min-width:0; width:100%;}
+.nd-ops .nd-commerce-admin .nd-ops-panel {padding:clamp(16px,2.5vw,28px);}
+.nd-ops .nd-commerce-admin .nd-ops-panel > h3 {font-size:clamp(19px,2vw,24px);margin-bottom:8px;letter-spacing:-.02em;}
+.nd-ops .nd-commerce-admin .nd-ops-panel > p {font-size:14px;color:#60788a;margin-bottom:22px;}
+.nd-ops .nd-commerce-admin .nd-ops-panel h4 {font-size:17px;letter-spacing:-.01em;margin:26px 0 13px;color:#16384c;}
+.nd-ops .nd-commerce-admin .nd-ops-catalog {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 24px;}
+.nd-ops .nd-commerce-admin .nd-ops-plan {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:14px 12px;min-width:0;padding:22px;border:1px solid #dce8ea;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(17,53,77,.035);}
+.nd-ops .nd-commerce-admin .nd-ops-plan > strong {grid-column:1/-1;display:block;font-size:17px;line-height:1.35;color:#078b81;padding-bottom:10px;border-bottom:1px solid #e9eff1;overflow-wrap:anywhere;}
+.nd-ops .nd-commerce-admin label:not(.nd-cp-check) {display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;margin:0;color:#35556a;font-size:12px;font-weight:700;line-height:1.45;overflow-wrap:normal;}
+.nd-ops .nd-commerce-admin .nd-ops-plan label:last-child {grid-column:1/-1;}
+.nd-ops .nd-commerce-admin input:not([type=checkbox]),.nd-ops .nd-commerce-admin select,.nd-ops .nd-commerce-admin textarea {box-sizing:border-box;display:block;min-width:0;width:100%;max-width:100%;height:auto;min-height:45px;border:1px solid #d4e2e7;border-radius:10px;background:#fff;color:#17394e;padding:10px 12px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;box-shadow:none;margin:0;}
+.nd-ops .nd-commerce-admin textarea {min-height:95px;resize:vertical;}
+.nd-ops .nd-commerce-admin select:focus,.nd-ops .nd-commerce-admin input:focus,.nd-ops .nd-commerce-admin textarea:focus{outline:2px solid #74cfc4;outline-offset:1px;}
+.nd-ops .nd-commerce-admin .nd-cp-check {display:flex;align-items:center;gap:9px;line-height:1.4;font-size:13px;color:#294d62;min-width:0;margin:0;}
+.nd-ops .nd-commerce-admin .nd-cp-check input {width:17px;height:17px;min-width:17px;min-height:17px;accent-color:#008e83;margin:0;}
+.nd-ops .nd-commerce-admin button {min-height:45px;border:0;border-radius:10px;padding:11px 19px;background:#008e83;color:#fff;font-weight:750;font-size:14px;cursor:pointer;}
+.nd-ops .nd-commerce-admin button:hover{background:#00786f;}
+.nd-ops .nd-commerce-admin .nd-legacy-save {display:flex;justify-content:flex-end;margin-top:15px;}
+.nd-ops .nd-commerce-admin details.nd-ops-order {display:block !important;min-width:0;width:100%;padding:0;margin:14px 0;border:1px solid #dce7eb;border-radius:14px;overflow:hidden;background:#fff;}
+.nd-ops .nd-commerce-admin details.nd-ops-order > summary {display:list-item;cursor:pointer;padding:17px 22px;background:#f5faf9;color:#1b4657;font-size:14px;line-height:1.55;overflow-wrap:anywhere;list-style-position:inside;}
+.nd-ops .nd-commerce-admin details.nd-ops-order[open] > summary {border-bottom:1px solid #dfebec;}
+.nd-ops .nd-commerce-admin .nd-cp-form {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px!important;min-width:0;max-width:none!important;width:100%!important;padding:22px!important;margin:0!important;}
+.nd-ops .nd-commerce-admin .nd-cp-form > fieldset,.nd-ops .nd-commerce-admin .nd-cp-form > label:has(textarea),.nd-ops .nd-commerce-admin .nd-cp-form > button {grid-column:1/-1;}
+.nd-ops .nd-commerce-admin .nd-cp-form > fieldset{min-width:0;display:flex;flex-wrap:wrap;gap:12px;background:#fbfdfd;border:1px solid #dbe7e9;border-radius:12px;padding:16px;}
+.nd-ops .nd-commerce-admin .nd-cp-form legend{padding:0 6px;color:#274d5f;font-size:13px;font-weight:750;}
+.nd-ops .nd-commerce-admin .nd-cp-form > button {justify-self:end;min-width:180px;}
+.nd-ops .nd-commerce-admin .nd-commerce-ideas {background:#f3f9f8;border:1px solid #d9e9e7;border-radius:15px;padding:18px 22px;margin-bottom:20px;}
+.nd-ops .nd-commerce-admin .nd-commerce-ideas h3{margin:0 0 10px;font-size:17px;}
+.nd-ops .nd-commerce-admin .nd-commerce-ideas p{margin:5px 0;font-size:13px;color:#4c6774;}
+@media(max-width:1100px){.nd-ops .nd-commerce-admin .nd-ops-catalog{grid-template-columns:1fr;}}
+@media(max-width:740px){
+ .nd-ops .nd-commerce-admin .nd-ops-panel{padding:16px;}
+ .nd-ops .nd-commerce-admin .nd-ops-catalog{grid-template-columns:1fr;gap:12px;}
+ .nd-ops .nd-commerce-admin .nd-ops-plan{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px;}
+ .nd-ops .nd-commerce-admin .nd-ops-plan > strong,.nd-ops .nd-commerce-admin .nd-ops-plan label:last-child{grid-column:1;}
+ .nd-ops .nd-commerce-admin .nd-cp-form{grid-template-columns:minmax(0,1fr);padding:15px!important;gap:13px!important;}
+ .nd-ops .nd-commerce-admin .nd-cp-form > fieldset,.nd-ops .nd-commerce-admin .nd-cp-form > label:has(textarea),.nd-ops .nd-commerce-admin .nd-cp-form > button{grid-column:1;}
+ .nd-ops .nd-commerce-admin .nd-cp-form > button,.nd-ops .nd-commerce-admin .nd-legacy-save button{width:100%;}
+ .nd-ops .nd-commerce-admin details.nd-ops-order > summary{padding:14px;}
+ .nd-ops .nd-commerce-admin .nd-legacy-save{display:block;}
+}

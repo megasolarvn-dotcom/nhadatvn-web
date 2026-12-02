@@ -1,0 +1,8 @@
+.env
+*.env
+admin-state.json
+*-state.json
+*.zip
+node_modules/
+screenshots/
+*.log

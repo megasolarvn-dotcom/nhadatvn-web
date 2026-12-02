@@ -1,0 +1,155 @@
+/* NHADATVN Core 3.5.29 – App mode cho Trung tâm điều hành & Không gian môi giới */
+:root{--ndvn-navy:#0c243d;--ndvn-teal:#008e83;--ndvn-teal-2:#07b3a2;--ndvn-ink:#183146;--ndvn-muted:#657687;--ndvn-line:#e4ebef;--ndvn-soft:#f4f9fa;--ndvn-bg:#f3f6f8}
+body.ndvn-app-mode{background:var(--ndvn-bg)}
+body.ndvn-app-mode .nd-footer{display:none}
+body.ndvn-app-mode .nd-section.nd-page{padding-block:20px 28px;max-width:none}
+
+/* Launcher grid */
+.ndvn-launcher{margin:0 0 22px}
+.ndvn-launcher-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 12px}
+.ndvn-launcher-head h3,.ndvn-tool-group h3{margin:0;font-size:17px;color:var(--ndvn-ink)}
+.ndvn-launcher-head a{color:var(--ndvn-teal);font-weight:700;font-size:14px;white-space:nowrap}
+.ndvn-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ndvn-tile{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 14px;background:#fff;border:1px solid var(--ndvn-line);border-radius:16px;color:var(--ndvn-ink);box-shadow:0 2px 6px rgba(12,36,61,.04);transition:transform .15s,box-shadow .15s,border-color .15s;min-height:112px}
+.ndvn-tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(12,36,61,.09);border-color:#bfe3df;color:var(--ndvn-ink)}
+.ndvn-tile-icon.dashicons{width:42px;height:42px;font-size:22px;line-height:42px;text-align:center;border-radius:12px;background:#e3f5f2;color:var(--ndvn-teal)}
+.ndvn-tile strong{font-size:14.5px;line-height:1.3}
+.ndvn-tile small{font-size:12px;color:var(--ndvn-muted);line-height:1.35}
+.ndvn-tile-badge{position:absolute;top:12px;right:12px;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#e5484d;color:#fff;font-size:12px;line-height:22px;text-align:center}
+.ndvn-tool-group{margin:0 0 24px}
+.ndvn-tool-group h3{margin-bottom:10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ndvn-muted)}
+.ndvn-tool-group:nth-child(2) .ndvn-tile-icon{background:#e8f0fe;color:#2f6bd8}
+.ndvn-tool-group:nth-child(3) .ndvn-tile-icon{background:#fdf3e1;color:#b7791f}
+.ndvn-tool-group:nth-child(4) .ndvn-tile-icon{background:#f1eafd;color:#7c4dcc}
+.ndvn-tool-group:nth-child(5) .ndvn-tile-icon{background:#eef1f4;color:#4b5d6e}
+
+/* Shared app controls */
+.ndvn-app-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border:0;border-radius:12px;background:var(--ndvn-teal);color:#fff;font-weight:750;font-size:15px;cursor:pointer}
+.ndvn-app-primary:hover{background:#006d66;color:#fff}
+.ndvn-hint{color:var(--ndvn-muted);font-size:14px;margin:0 0 14px}
+.ndvn-empty{padding:28px;text-align:center;color:var(--ndvn-muted);background:var(--ndvn-soft);border-radius:12px}
+.ndvn-flash{padding:12px 16px;margin:0 0 14px;border-radius:12px;background:#e3f5ef;color:#17584c;font-weight:600}
+.ndvn-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#eef1f4;color:#4b5d6e}
+.ndvn-chip-publish{background:#e3f5ef;color:#17694f}.ndvn-chip-pending{background:#fdf3e1;color:#8a5a12}.ndvn-chip-draft{background:#eef1f4;color:#4b5d6e}
+
+/* Quick intake form inside app: table -> stacked fields */
+.ndvn-qi-app .form-table,.ndvn-qi-app .form-table tbody,.ndvn-qi-app .form-table tr,.ndvn-qi-app .form-table th,.ndvn-qi-app .form-table td{display:block;width:100%;padding:0;text-align:left}
+.ndvn-qi-app .form-table tr{margin:0 0 14px}
+.ndvn-qi-app .form-table th{font-size:14px;font-weight:700;color:var(--ndvn-ink);margin:0 0 6px}
+.ndvn-qi-app .form-table th h2{font-size:16px;padding-top:10px;border-top:1px solid var(--ndvn-line)}
+.ndvn-qi-app input[type=text],.ndvn-qi-app input:not([type]),.ndvn-qi-app input[type=url],.ndvn-qi-app input[type=number],.ndvn-qi-app textarea,.ndvn-qi-app select{width:100%;max-width:none;border:1px solid #d6e2e7;border-radius:10px;padding:12px;font-size:16px;background:#fff}
+.ndvn-qi-app textarea#ndvn_qi_text{min-height:190px}
+.ndvn-qi-app .nd-address-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ndvn-qi-app .nd-address-fields label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.ndvn-qi-app .description,.ndvn-qi-app .nd-address-fields small{font-size:12px;color:var(--ndvn-muted)}
+.ndvn-qi-app input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.ndvn-qi-submit .ndvn-app-primary{width:100%}
+.ndvn-intake-panel .notice{padding:12px 14px;border-radius:12px;margin:0 0 14px;background:#e3f5ef;border:0}
+.ndvn-intake-panel .notice p{margin:0}
+.ndvn-intake-panel .notice-error{background:#fde8e8;color:#8a1c1c}.ndvn-intake-panel .notice-warning{background:#fdf3e1;color:#8a5a12}
+.ndvn-intake-panel .notice a{color:var(--ndvn-teal);font-weight:700}
+
+/* Source list */
+.ndvn-source-search{display:flex;gap:8px;margin:0 0 12px}
+.ndvn-source-search input{flex:1;min-width:0;border:1px solid #d6e2e7;border-radius:12px;padding:12px 14px;font-size:16px}
+.ndvn-source-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ndvn-source-item{display:flex;gap:12px;padding:12px;border:1px solid var(--ndvn-line);border-radius:14px;background:#fff}
+.ndvn-source-thumb{flex:0 0 64px;height:64px;border-radius:10px;overflow:hidden;background:var(--ndvn-soft);display:grid;place-items:center;color:var(--ndvn-teal)}
+.ndvn-source-thumb img{width:64px;height:64px;object-fit:cover}
+.ndvn-source-body{min-width:0;flex:1;display:grid;gap:5px}
+.ndvn-source-title{font-weight:700;color:var(--ndvn-ink);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ndvn-source-meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12.5px;color:var(--ndvn-muted);align-items:center}
+.ndvn-source-who{font-size:14px;color:var(--ndvn-ink)}
+.ndvn-source-who .dashicons{font-size:16px;width:16px;height:16px;vertical-align:-3px;color:var(--ndvn-teal)}
+.ndvn-source-note{font-size:13px;color:var(--ndvn-muted);background:var(--ndvn-soft);border-radius:8px;padding:6px 9px}
+.ndvn-source-actions{display:flex;flex-wrap:wrap;gap:6px}
+.ndvn-act{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;border:1px solid #cfe6e3;background:#f3fbfa;color:var(--ndvn-teal);font-size:13px;font-weight:700}
+.ndvn-act .dashicons{font-size:15px;width:15px;height:15px}
+
+/* Bottom tab bar (mobile app) */
+.ndvn-app-tabbar{display:none}
+@media (max-width:900px){
+ body.ndvn-app-ops .nd-bottom-nav{display:none!important}
+ body.ndvn-app-ops .nd-ops-sidebar{display:none}
+ body.ndvn-app-ops{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ body.ndvn-app-ops .nd-section.nd-page{padding-top:12px}
+ body.ndvn-app-ops .ndvn-dashboard-search{display:none}
+ body.ndvn-app-ops .nd-ops-hero{padding:16px 18px;border-radius:16px;margin-bottom:14px}
+ body.ndvn-app-ops .nd-ops-hero h2{font-size:22px}
+ .ndvn-app-tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--ndvn-line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(12,36,61,.06)}
+ .ndvn-app-tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;color:var(--ndvn-muted);font-size:11px;font-weight:650}
+ .ndvn-app-tabbar a .dashicons{font-size:22px;width:22px;height:22px}
+ .ndvn-app-tabbar a[aria-current=page]{color:var(--ndvn-teal)}
+ .ndvn-app-tabbar a b{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;line-height:18px}
+ .ndvn-app-tabbar a.ndvn-tab-main .dashicons{width:44px;height:44px;line-height:44px;margin-top:-18px;border-radius:14px;background:var(--ndvn-teal);color:#fff;box-shadow:0 6px 14px rgba(0,142,131,.35)}
+ .ndvn-app-tabbar a.ndvn-tab-main{color:var(--ndvn-teal)}
+ .ndvn-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ndvn-tile{min-height:104px;padding:14px 12px}
+}
+@media (max-width:380px){.ndvn-qi-app .nd-address-fields{grid-template-columns:1fr}}
+
+/* 3.5.30 – Nhập tin nhanh: một ô dán + thẻ kết quả */
+.ndvn-qi-label{display:block;font-weight:800;font-size:15px;margin:0 0 8px;color:var(--ndvn-ink)}
+.ndvn-qi-form textarea#ndvn_qi_text{width:100%;min-height:240px;border:1.5px solid #cfe0e4;border-radius:14px;padding:14px;font-size:16px;line-height:1.5;background:#fff}
+.ndvn-qi-form textarea#ndvn_qi_text:focus{border-color:var(--ndvn-teal);outline:0;box-shadow:0 0 0 3px rgba(0,142,131,.12)}
+.ndvn-qi-tip{font-size:13px;color:var(--ndvn-muted);margin:8px 0 10px}
+.ndvn-qi-more{margin:0 0 12px}.ndvn-qi-more summary{cursor:pointer;color:var(--ndvn-teal);font-weight:700;font-size:14px}
+.ndvn-qi-more textarea{width:100%;margin-top:8px;border:1px solid #d6e2e7;border-radius:10px;padding:10px;font-size:15px}
+.ndvn-qi-result{border:1px solid var(--ndvn-line);border-radius:16px;background:#fff;padding:14px 16px;margin:0 0 14px;box-shadow:0 2px 8px rgba(12,36,61,.05)}
+.ndvn-qi-result-head h3{margin:6px 0 10px;font-size:16px;line-height:1.4}
+.ndvn-qi-result dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0 0 12px}
+.ndvn-qi-result dl>div{min-width:0;padding:7px 10px;border-radius:10px;background:var(--ndvn-soft)}
+.ndvn-qi-result dt{font-size:11.5px;font-weight:700;color:var(--ndvn-muted);text-transform:uppercase;letter-spacing:.03em}
+.ndvn-qi-result dd{margin:2px 0 0;font-size:14px;font-weight:650;color:var(--ndvn-ink);overflow-wrap:anywhere}
+.ndvn-qi-result dl>div.is-missing{background:#fff6e5}.ndvn-qi-result dl>div.is-missing dd{color:#8a5a12;font-weight:600}
+.ndvn-qi-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ndvn-qi-actions form{margin:0}
+.ndvn-qi-actions .ndvn-app-primary{min-height:42px;padding:8px 18px}
+@media (max-width:340px){.ndvn-qi-result dl{grid-template-columns:1fr}}
+@media (max-width:520px){.ndvn-qi-result dl{gap:6px}.ndvn-qi-result dd{font-size:13.5px}}
+
+/* 3.5.32 – Ghim vị trí miếng đất */
+.ndvn-qi-pin{margin:0 0 12px}
+.ndvn-qi-mapwrap{margin-top:8px}
+.ndvn-qi-map{height:300px;border-radius:14px;border:1px solid var(--ndvn-line);overflow:hidden;z-index:1}
+.ndvn-qi-maphint{font-size:12.5px;color:var(--ndvn-muted);margin:6px 0}
+.ndvn-qi-mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ndvn-qi-mapbar .ndvn-app-primary{min-height:42px;padding:8px 16px}.ndvn-qi-mapbar .ndvn-app-primary:disabled{opacity:.5}
+.ndvn-qi-mapmsg{font-size:13px;font-weight:650;color:#17694f}
+
+/* 3.5.33 – Ảnh & link bản đồ trong thẻ nhập tin */
+.ndvn-qi-photos{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.ndvn-qi-thumbs{display:flex;flex-wrap:wrap;gap:6px}.ndvn-qi-thumbs img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--ndvn-line)}
+.ndvn-qi-upload{cursor:pointer}.ndvn-qi-photomsg{font-size:13px;color:var(--ndvn-muted)}
+.ndvn-qi-maplink{display:flex;gap:6px;margin:0 0 8px}.ndvn-qi-maplink input{flex:1;min-width:0;border:1px solid #d6e2e7;border-radius:10px;padding:10px 12px;font-size:16px}
+
+/* 3.7.2 – Sửa tin trong app */
+.nd-ops-nav a[href*="nd_tab=edit"]{display:none!important}
+.ndae-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:700}.ndae-top a{color:var(--ndvn-teal)}
+.ndae{display:grid;gap:12px;padding-bottom:70px}.ndae .nd-ops-panel{margin:0}
+.ndae h3{margin:0 0 10px;font-size:16px}
+.ndae label{display:grid;gap:4px;font-size:13.5px;font-weight:700;margin:0 0 10px;color:var(--ndvn-ink)}
+.ndae input:not([type=checkbox]):not([type=radio]):not([type=file]),.ndae select,.ndae textarea{width:100%;box-sizing:border-box;border:1px solid #d6e2e7;border-radius:10px;padding:11px 12px;font-size:16px;font-weight:400;background:#fff}
+.ndae textarea{line-height:1.5}.ndae small{font-weight:400;color:var(--ndvn-muted);font-size:12.5px}
+.ndae-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.ndae-wide{grid-column:1/-1}
+.ndae-loc .nd-address-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ndae-loc small{display:none}
+.ndae-inline{display:inline-flex!important;align-items:center;gap:4px;margin:0!important;font-weight:600!important}
+.ndae-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 10px}
+.ndae-photo{border:1px solid var(--ndvn-line);border-radius:12px;overflow:hidden;background:#fff}.ndae-photo img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ndae-photo label{display:flex;align-items:center;gap:4px;margin:0;padding:4px 6px;font-size:12px;font-weight:650}.ndae-del{color:#b42318!important}
+.ndae-upload{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;border:1.5px dashed #9fd6cf;color:var(--ndvn-teal)!important;cursor:pointer;box-sizing:border-box;max-width:100%}
+.ndae-upload input{font-size:13px;max-width:100%;min-width:0}
+.ndae,.ndae *{min-width:0}.ndae input[type=file]{max-width:100%}
+.ndae-private{background:#fbfaf6}.ndae-raw{white-space:pre-wrap;font-size:12.5px;background:#fff;border:1px solid var(--ndvn-line);border-radius:10px;padding:10px;max-height:260px;overflow:auto}
+.ndae-save{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20}.ndae-save .ndvn-app-primary{width:100%;box-shadow:0 10px 24px rgba(0,142,131,.3)}
+@media (min-width:901px){.ndae-save{bottom:14px}}
+@media (max-width:420px){.ndae-loc .nd-address-fields{grid-template-columns:1fr}}
+/* Push test */
+.ndvn-push-testbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ndvn-push-testbtns form{margin:0}
+.ndvn-push-res,.ndvn-push-devices{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.ndvn-push-res li{padding:9px 12px;border-radius:10px;font-size:14px}
+.ndvn-push-res li.ok{background:#e8f8ef;color:#13703f}
+.ndvn-push-res li.bad{background:#fdecec;color:#a4221b}
+.ndvn-push-devices li{padding:9px 12px;border:1px solid #e6ebf2;border-radius:10px;background:#fff}
+.ndvn-push-devices small{display:block;color:#5b6676;margin-top:2px;font-size:12.5px}
+.ndvn-qi-upload{position:relative;overflow:hidden;cursor:pointer}.ndvn-qi-upload .ndvn-qi-file{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;cursor:pointer;z-index:2;font-size:0;pointer-events:auto}

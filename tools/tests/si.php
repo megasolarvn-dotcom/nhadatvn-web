@@ -1,0 +1,4 @@
+<?php require $argv[1].'/wp-load.php';
+$fm=function($v){return $v===null?'-':($v>=1e9?($v/1e9).'ty':($v/1e6).'tr');};
+foreach(['Nha tam long duoi 2 ty','nhà Tam Long dưới 2 tỷ','ban dat ba ria tu 1 den 2 ty','can ho 2pn thue 8 trieu','cho thue phong tro duoi 3tr','nha 3 phong ngu tren 100m2 khoang 3 ty 5','biet thu 1,5-2 ty','dat nen 500 trieu','Ban nha dep trung tam long dien','mat bang kinh doanh phuoc long','nha 2ty5 phuong 1','nhà dưới 5 tỷ, 3 phòng ngủ ở Bà Rịa','dat vuon gan cho hoa long'] as $q){$i=nd24_intent($q);
+ printf("%-42s | kw=%-22s tx=%-8s ty=%-28s loc=%-14s p=%s..%s a=%s..%s pn=%s\n   => %s\n",$q,$i['keyword'],$i['transaction'],implode(',',$i['types']),$i['location_name'],$fm($i['min']),$fm($i['max']),$i['area_min']??'-',$i['area_max']??'-',$i['beds']??'-',implode(' · ',$i['understood']));}

@@ -1,0 +1,142 @@
+<?php
+/**
+ * NHADATVN SEO (theme 3.1.13): title, meta description, canonical, robots, Open Graph, JSON-LD.
+ * Tự tắt khi có Yoast / Rank Math / AIOSEO để không xuất trùng thẻ.
+ * Trang chi tiết tin/dự án và trang môi giới đã có description + JSON-LD từ plugin Core, nên ở đây chỉ bổ sung phần còn thiếu.
+ */
+if(!defined('ABSPATH'))exit;
+
+function ndvn_seo_plugin_active(){return defined('WPSEO_VERSION')||defined('RANK_MATH_VERSION')||defined('AIOSEO_VERSION')||defined('SEOPRESS_VERSION');}
+function ndvn_seo_brand(){return 'NHADATVN.VN';}
+
+/** Bộ lọc được phép index (trang danh mục): loại, nhu cầu, tỉnh, phường. Còn lại (giá, diện tích, từ khóa, sắp xếp) => noindex. */
+function ndvn_seo_archive_filters(){
+ $out=[];
+ foreach(['nd_transaction','nd_type','nd_location','nd_ward'] as $k){
+  if(!empty($_GET[$k])&&is_scalar($_GET[$k]))$out[$k]=sanitize_title(wp_unslash($_GET[$k]));
+ }
+ return $out;
+}
+function ndvn_seo_has_noindex_params(){
+ foreach(['s','nd_price_min','nd_price_max','nd_area_min','nd_bedrooms_min','nd_bathrooms_min','nd_order','nd_usage'] as $k){
+  if(isset($_GET[$k])&&is_scalar($_GET[$k])&&trim((string)$_GET[$k])!==''&&!($k==='nd_order'&&$_GET[$k]==='newest'))return true;
+ }
+ return false;
+}
+function ndvn_seo_term_name($tax,$slug){
+ if($tax==='nd_ward')$tax='nd_location';
+ $t=$slug?get_term_by('slug',$slug,$tax):null;
+ return ($t&&!is_wp_error($t))?$t->name:'';
+}
+/** VD: "Bán đất nền tại Phường Tam Long, Hồ Chí Minh". */
+function ndvn_seo_archive_heading(){
+ $f=ndvn_seo_archive_filters();
+ $tx=isset($f['nd_transaction'])?ndvn_seo_term_name('nd_transaction',$f['nd_transaction']):'';
+ $ty=isset($f['nd_type'])?ndvn_seo_term_name('nd_type',$f['nd_type']):'';
+ $where=array_filter([isset($f['nd_ward'])?ndvn_seo_term_name('nd_ward',$f['nd_ward']):'',isset($f['nd_location'])?ndvn_seo_term_name('nd_location',$f['nd_location']):'']);
+ $what=trim(($tx?:'Mua bán, cho thuê').' '.($ty?mb_strtolower($ty,'UTF-8'):'nhà đất'));
+ return $what.($where?' tại '.implode(', ',$where):' toàn quốc');
+}
+
+add_filter('document_title_parts',function($parts){
+ if(ndvn_seo_plugin_active())return $parts;
+ if(is_front_page()){$parts['title']='Mua bán, cho thuê nhà đất chính chủ, giá tốt';$parts['site']=ndvn_seo_brand();unset($parts['tagline']);return $parts;}
+ if(is_post_type_archive('nd_property')){
+  $parts['title']=ndvn_seo_archive_heading();
+  $paged=max(1,(int)get_query_var('paged'));if($paged>1)$parts['page']='Trang '.$paged;
+ }
+ if(is_singular('nd_property')&&function_exists('nd_price')){
+  $id=get_queried_object_id();$price=nd_price($id);
+  if($price&&$price!=='Liên hệ')$parts['title'].=' – '.$price;
+ }
+ $parts['site']=ndvn_seo_brand();
+ return $parts;
+},20);
+add_filter('document_title_separator',function(){return '|';});
+
+function ndvn_seo_canonical(){
+ if(is_front_page())return home_url('/');
+ if(is_post_type_archive('nd_property')){
+  $base=get_post_type_archive_link('nd_property');$paged=max(1,(int)get_query_var('paged'));
+  if($paged>1)$base=trailingslashit($base).'page/'.$paged.'/';
+  return add_query_arg(ndvn_seo_archive_filters(),$base);
+ }
+ if(is_post_type_archive())return get_post_type_archive_link(get_query_var('post_type'));
+ if(is_tax()||is_category()||is_tag()){$l=get_term_link(get_queried_object());return is_wp_error($l)?'':$l;}
+ return '';
+}
+
+function ndvn_seo_description(){
+ if(is_front_page())return 'NHADATVN.VN – kênh mua bán, cho thuê nhà đất trên toàn quốc: nhà riêng, căn hộ, đất nền, nhà mặt phố, mặt bằng. Lọc theo tỉnh, phường, giá, diện tích; xem bản đồ và giá thị trường.';
+ if(is_post_type_archive('nd_property')){
+  global $wp_query;$n=(int)($wp_query->found_posts??0);
+  return ndvn_seo_archive_heading().': '.($n?$n.' tin đăng ':'tin đăng ').'mới nhất, giá và diện tích rõ ràng, ảnh thực tế, liên hệ nhanh trên NHADATVN.VN.';
+ }
+ if(is_tax()||is_category()||is_tag()){$t=get_queried_object();$d=$t?wp_strip_all_tags(term_description($t)):'';return $d?:($t?'Tin '.$t->name.' mới nhất trên NHADATVN.VN.':'');}
+ if(is_singular(['page','post'])){$id=get_queried_object_id();$p=get_post($id);if(!$p)return '';$t=has_excerpt($id)?get_the_excerpt($id):wp_strip_all_tags(strip_shortcodes($p->post_content));$t=trim(preg_replace('/\s+/u',' ',$t));return $t?wp_trim_words($t,30,'…'):get_the_title($id).' – NHADATVN.VN';}
+ return '';
+}
+
+function ndvn_seo_image(){
+ if(is_singular()){$u=get_the_post_thumbnail_url(get_queried_object_id(),'large');if($u)return $u;}
+ return get_template_directory_uri().'/nhadatvn-logo.png';
+}
+
+/** Robots: noindex cho kết quả lọc giá/từ khóa/sắp xếp, trang tài khoản và trang quản lý. */
+add_filter('wp_robots',function($robots){
+ if(ndvn_seo_plugin_active())return $robots;
+ $private=['dang-nhap','dang-ky','tai-khoan','quan-ly-moi-gioi','tin-cua-toi','dieu-hanh','thong-bao','tin-yeu-thich','nhu-cau-cua-toi','quyen-loi-cua-toi','luot-day-cua-toi','sua-tin','dang-tin','du-an-cua-toi','khach-dang-tim','sample-page','chu-nha-cua-toi','don-dich-vu-cua-toi','khach-mua-cua-toi','thong-ke-tin','don-vip-cua-toi','xac-thuc-tin','ho-so-moi-gioi','quan-ly-nha-tro','goi-moi-gioi-cua-toi','don-quang-ba-cua-toi','doi-tac-dich-vu-cua-toi','dang-dich-vu','mua-luot-day-tin','dang-ky-vip','dang-ky-goi-moi-gioi'];
+ if(is_404()||(is_post_type_archive('nd_property')&&ndvn_seo_has_noindex_params())||is_search()||(is_page()&&is_page($private))){
+  $robots['noindex']=true;$robots['follow']=true;unset($robots['max-image-preview']);
+ }else{$robots['max-image-preview']='large';}
+ return $robots;
+});
+
+add_action('wp_head',function(){
+ if(ndvn_seo_plugin_active())return;
+ $canonical=ndvn_seo_canonical();
+ if($canonical)echo '<link rel="canonical" href="'.esc_url($canonical).'">'."\n";
+ // Core đã in description cho tin, dự án và trang môi giới.
+ $core_handles=is_singular(['nd_property','nd_project'])||(is_page('moi-gioi')&&!empty($_GET['agent']));
+ $desc=$core_handles?'':ndvn_seo_description();
+ if($desc)echo '<meta name="description" content="'.esc_attr($desc).'">'."\n";
+ $title=wp_get_document_title();
+ $url=$canonical?:(is_singular()?get_permalink(get_queried_object_id()):home_url(add_query_arg([])));
+ $ogdesc=$desc?:(is_singular()?wp_trim_words(wp_strip_all_tags(get_the_excerpt(get_queried_object_id())),30,'…'):'');
+ $tags=['og:locale'=>'vi_VN','og:site_name'=>ndvn_seo_brand(),'og:type'=>is_singular(['nd_property','nd_project','post'])?'article':'website','og:title'=>$title,'og:description'=>$ogdesc,'og:url'=>$url,'og:image'=>ndvn_seo_image()];
+ foreach($tags as $k=>$v)if($v!=='')echo '<meta property="'.esc_attr($k).'" content="'.esc_attr($v).'">'."\n";
+ echo '<meta name="twitter:card" content="summary_large_image">'."\n";
+
+ $graph=[];
+ if(is_front_page()){
+  $graph[]=['@type'=>'Organization','@id'=>home_url('/#org'),'name'=>ndvn_seo_brand(),'url'=>home_url('/'),'logo'=>get_template_directory_uri().'/nhadatvn-logo.png'];
+  $graph[]=['@type'=>'WebSite','@id'=>home_url('/#website'),'url'=>home_url('/'),'name'=>ndvn_seo_brand(),'inLanguage'=>'vi','publisher'=>['@id'=>home_url('/#org')],
+   'potentialAction'=>['@type'=>'SearchAction','target'=>['@type'=>'EntryPoint','urlTemplate'=>add_query_arg(['post_type'=>'nd_property'],get_post_type_archive_link('nd_property')?:home_url('/nha-dat/')).'&s={search_term_string}'],'query-input'=>'required name=search_term_string']];
+ }
+ if(is_singular('nd_property')){
+  $id=get_queried_object_id();$crumbs=[['Trang chủ',home_url('/')],['Nhà đất',get_post_type_archive_link('nd_property')]];
+  $terms=get_the_terms($id,'nd_location');
+  if($terms&&!is_wp_error($terms)){foreach($terms as $t)if((int)$t->parent===0){$crumbs[]=[$t->name,add_query_arg('nd_location',$t->slug,get_post_type_archive_link('nd_property'))];break;}}
+  $crumbs[]=[get_the_title($id),get_permalink($id)];
+  $items=[];foreach($crumbs as $i=>$c)$items[]=['@type'=>'ListItem','position'=>$i+1,'name'=>$c[0],'item'=>$c[1]];
+  $graph[]=['@type'=>'BreadcrumbList','itemListElement'=>$items];
+ }
+ if(is_post_type_archive('nd_property')&&have_posts()){
+  global $wp_query;$items=[];$i=0;
+  foreach($wp_query->posts as $p){if(++$i>20)break;$items[]=['@type'=>'ListItem','position'=>$i,'url'=>get_permalink($p)];}
+  if($items)$graph[]=['@type'=>'ItemList','name'=>ndvn_seo_archive_heading(),'itemListElement'=>$items];
+ }
+ if($graph)echo '<script type="application/ld+json">'.wp_json_encode(['@context'=>'https://schema.org','@graph'=>$graph],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES).'</script>'."\n";
+},4);
+
+/** Sitemap: bỏ sitemap người dùng (lộ tên đăng nhập), giữ tin đăng, dự án, trang. */
+add_filter('wp_sitemaps_add_provider',function($provider,$name){return $name==='users'?false:$provider;},10,2);
+add_filter('wp_sitemaps_post_types',function($types){unset($types['attachment']);return $types;});
+add_filter('wp_sitemaps_taxonomies',function($t){return array_intersect_key($t,array_flip(['category']));});
+add_filter('wp_sitemaps_posts_query_args',function($args,$post_type){
+ if($post_type==='page'){
+  $ids=[];foreach(['dang-nhap','dang-ky','tai-khoan','quan-ly-moi-gioi','tin-cua-toi','dieu-hanh','thong-bao','tin-yeu-thich','nhu-cau-cua-toi','quyen-loi-cua-toi','luot-day-cua-toi','sua-tin','dang-tin','du-an-cua-toi','khach-dang-tim','sample-page','chu-nha-cua-toi','don-dich-vu-cua-toi','khach-mua-cua-toi','thong-ke-tin','don-vip-cua-toi','xac-thuc-tin','ho-so-moi-gioi','quan-ly-nha-tro','goi-moi-gioi-cua-toi','don-quang-ba-cua-toi','doi-tac-dich-vu-cua-toi','dang-dich-vu','dang-du-an','mua-luot-day-tin','dang-ky-vip','dang-ky-goi-moi-gioi'] as $slug){$p=get_page_by_path($slug);if($p)$ids[]=$p->ID;}if(function_exists('ndvn_map_on')&&!ndvn_map_on()){$p=get_page_by_path('ban-do-nha-dat');if($p)$ids[]=$p->ID;}
+  if($ids)$args['post__not_in']=array_merge($args['post__not_in']??[],$ids);
+ }
+ return $args;
+},10,2);

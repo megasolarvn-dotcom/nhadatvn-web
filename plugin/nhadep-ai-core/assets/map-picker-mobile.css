@@ -1,0 +1,25 @@
+/* NHADATVN 3.5.22 — reliable location picker across mobile and desktop. */
+.nd-map-picker{min-width:0}
+.nd-map-picker .nd-map-intro{font-size:13px;line-height:1.5;color:#526b79;margin:5px 0 12px}
+.nd-map-picker .nd-map-privacy{font-size:12px;line-height:1.45;color:#607786;margin:7px 0 12px}
+.nd-map-picker .nd-map-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.nd-map-picker .nd-map-actions button{width:100%;min-width:0;min-height:44px;border-radius:11px;border:1px solid #b8dad8;background:#fff;color:#007e73;font-weight:730;padding:9px 8px;white-space:normal;line-height:1.35}
+.nd-map-picker .nd-map-actions button:first-child{background:#008e83;color:#fff;border-color:#008e83}
+.nd-map-picker .nd-map-actions button:disabled{opacity:.62;cursor:wait}
+.nd-map-picker .nd-map-canvas{width:100%;height:320px;min-height:280px;overflow:hidden;border:1px solid #d9e6eb;border-radius:14px;background:#e8eeee}
+.nd-map-picker .leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important}
+.nd-map-picker .nd-map-note{margin:10px 0!important;padding:10px 12px;border-radius:10px;border:1px solid #d8e7ec;background:#f4fafb;color:#2c5567;font-size:13px;line-height:1.55}
+.nd-map-picker .nd-map-note[data-state=success]{border-color:#bce0d6;background:#eaf9f2;color:#116556}
+.nd-map-picker .nd-map-note[data-state=warning]{border-color:#f0d7b0;background:#fff7eb;color:#864911}
+.nd-map-picker .nd-map-coordinate-details{margin:12px 0;font-size:13px}
+.nd-map-picker .nd-map-coordinate-details summary{cursor:pointer;min-height:39px;padding:8px 0;font-weight:650;color:#356274}
+.nd-map-picker .nd-map-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0}
+.nd-map-picker .nd-map-fields label{min-width:0;font-size:12px}
+.nd-map-picker .nd-map-fields input{width:100%;padding:9px;border-radius:9px;border:1px solid #cddfe7}
+.nd-map-picker a[data-map-external]{font-size:12px;color:#007f75;text-decoration:none!important}
+@media(max-width:720px){
+ .nd-map-picker .nd-map-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nd-map-picker .nd-map-actions button:last-child{grid-column:1/-1}
+ .nd-map-picker .nd-map-canvas{height:300px;min-height:270px}
+ .nd-map-picker .nd-map-privacy{font-size:11px}
+}

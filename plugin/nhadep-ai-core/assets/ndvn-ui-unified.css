@@ -1,0 +1,22 @@
+/* NHADATVN – cautious, scoped UI consistency for account, listings, agent and commercial screens */
+:root{--ndvn-text:#173449;--ndvn-border:#dce8eb;--ndvn-soft:#f4f9f9;--ndvn-accent:#008e83}
+.nd-page:has(.nd-ops),.nd-page:has(.nd-wizard),.nd-page:has(.nd-ce),.nd-page:has(.nd-agent-suite){max-width:none}
+.nd-page:has(.nd-ops)>h1,.nd-page:has(.nd-wizard)>h1,.nd-page:has(.nd-ce)>h1{display:none}
+.nd-wizard,.nd-agent-suite,.nd-ce,.nd-ops{max-width:100%;overflow-wrap:anywhere}
+.nd-wizard :is(input,select,textarea),.nd-agent-suite :is(input,select,textarea),.nd-ce :is(input,select,textarea),.nd-ops :is(input,select,textarea){max-width:100%;min-width:0}
+.nd-wizard :is(input,select,textarea):focus-visible,.nd-agent-suite :is(input,select,textarea):focus-visible,.nd-ce :is(input,select,textarea):focus-visible,.nd-ops :is(input,select,textarea):focus-visible{outline:2px solid var(--ndvn-accent);outline-offset:1px}
+.nd-wizard :is(button,[type=submit]),.nd-agent-suite :is(button,[type=submit]),.nd-ce :is(button,[type=submit]),.nd-ops :is(button,[type=submit]){touch-action:manipulation}
+.nd-agent-panel,.nd-ce-plan,.nd-ops-panel,.nd-wizard{border-radius:16px;box-shadow:0 6px 22px rgba(15,51,68,.04)}
+@media(max-width:650px){
+ .nd-wizard,.nd-agent-suite,.nd-ce,.nd-ops{font-size:14px}
+ .nd-wizard,.nd-ce{margin-inline:auto}
+ .nd-agent-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nd-agent-panel,.nd-ce-plan{padding:15px}
+ .nd-ce-steps{gap:6px}
+ .nd-ce-steps span{font-size:11px;padding:9px 6px;min-width:0;overflow-wrap:anywhere}
+ .nd-wizard :is(button,[type=submit]),.nd-agent-suite :is(button,[type=submit]),.nd-ce :is(button,[type=submit]){min-height:44px}
+}
+@media(max-width:360px){.nd-agent-stats{grid-template-columns:1fr}}
+
+/* v3.3.1: anchor alignment for unified account/CRM navigation */
+#ndvn-profile-settings,#ndvn-crm { scroll-margin-top: 110px; }

@@ -1,0 +1,45 @@
+/* NHADATVN – che thông tin trên ảnh */
+.ndr-files{margin:.5rem 0 0}
+.ndr-hint{margin:0 0 .45rem;font-size:.86rem;color:#475569;background:#f1f5f9;border-radius:8px;padding:.45rem .65rem}
+.ndr-list{display:flex;flex-wrap:wrap;gap:.5rem}
+.ndr-item{width:112px;display:flex;flex-direction:column;gap:.3rem;border:1px solid #e2e8f0;border-radius:10px;padding:.35rem;background:#fff}
+.ndr-item img{width:100%;height:76px;object-fit:cover;border-radius:6px;display:block}
+.ndr-item button,.ndr-att button{font:inherit;font-size:.8rem;font-weight:600;border:1px solid #0f766e;color:#0f766e;background:#fff;border-radius:7px;padding:.3rem .35rem;cursor:pointer}
+.ndr-item button:hover,.ndr-att button:hover{background:#0f766e;color:#fff}
+.ndr-item.is-done button{border-color:#16a34a;color:#16a34a}
+.ndr-item.is-risk{border-color:#f59e0b;background:#fffbeb}
+.ndr-item small{font-size:.72rem;color:#b45309;line-height:1.2}
+.ndr-open,.ndr-open body{overflow:hidden}
+.ndr-modal{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.985);display:flex;flex-direction:column;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ndr-bar{display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.7rem 1rem}
+.ndr-bar b{display:block;font-size:1rem}
+.ndr-bar small{display:block;font-size:.8rem;color:#cbd5e1;max-width:560px}
+.ndr-btns{display:flex;gap:.4rem;flex-wrap:wrap}
+.ndr-btns button{font:inherit;font-size:.88rem;border:1px solid #64748b;background:transparent;color:#fff;border-radius:8px;padding:.45rem .75rem;cursor:pointer}
+.ndr-btns .ndr-ok{background:#16a34a;border-color:#16a34a;font-weight:700}
+.ndr-doc{padding:0 1rem .5rem;font-size:.85rem;color:#e2e8f0;display:flex;gap:.4rem;align-items:center}
+.ndr-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 .5rem}
+.ndr-stage canvas{max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:#fff;border-radius:4px}
+.ndr-count{margin:0;padding:.5rem 1rem .8rem;text-align:center;font-size:.85rem;color:#cbd5e1}
+.ndr-link{display:inline-block;margin:.35rem 0;font-weight:600;color:#0f766e}
+/* trang che ảnh đã đăng */
+.ndr-page{margin:0;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ndr-page main{max-width:960px;margin:0 auto;padding:16px}
+.ndr-page h1{font-size:1.4rem;margin:.3rem 0}
+.ndr-page a{color:#0f766e}
+.ndr-sub{margin:0 0 .8rem;color:#475569}
+.ndr-note{background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:.6rem .9rem;margin-bottom:1rem;font-size:.92rem}
+.ndr-note p{margin:.3rem 0}
+.ndr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ndr-att{margin:0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ndr-att img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ndr-att figcaption{display:flex;flex-direction:column;gap:.4rem;padding:.55rem}
+.ndr-state{font-size:.82rem;color:#475569}
+.ndr-att.is-done{border-color:#86efac}.ndr-att.is-done .ndr-state{color:#15803d;font-weight:600}
+.ndr-att.is-risk{border-color:#fbbf24}.ndr-att.is-risk .ndr-state{color:#b45309;font-weight:600}
+.ndr-att.is-busy{opacity:.5;pointer-events:none}
+.ndr-item.is-auto{border-color:#0ea5e9;background:#f0f9ff}
+.ndr-item.is-auto button{border-color:#0284c7;color:#0284c7}
+.ndr-item small.ndr-auto{color:#0369a1}
+.ndr-item.is-busy{opacity:.75}
+.ndr-item button:disabled{cursor:wait;opacity:.8}

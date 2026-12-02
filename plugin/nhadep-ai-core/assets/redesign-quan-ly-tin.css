@@ -1,0 +1,209 @@
+/* redesign-quan-ly-tin: "Tin của tôi" (/tin-cua-toi/), "Thống kê tin" (/thong-ke-tin/) and the app editor (/dieu-hanh/?nd_tab=edit).
+   Scope: .nd-listing-manager, .nd-listing-stats, form.ndae / .ndae-top only.
+   Note: ndvn-listing-v352.css is enqueued at priority 999 (after this file) and uses !important on the card grid,
+   so the card rules below use `body .nd-listing-manager …` plus !important where v352 forces values. */
+
+:root{--qlt-ink:#0f2a3d;--qlt-muted:#64748b;--qlt-line:#e3eaf0;--qlt-input:#d6e2e7;--qlt-bg:#f4f7f9;--qlt-teal:#008e83;--qlt-teal-d:#006d66;--qlt-coral:#ff6b4a;--qlt-shadow:0 2px 8px rgba(15,23,42,.04)}
+
+/* ---------- Page shell ---------- */
+.nd-page:has(> .nd-listing-manager),.nd-page:has(> .nd-listing-stats){max-width:1180px!important}
+body .nd-listing-manager,body .nd-listing-stats{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--qlt-ink)}
+body .nd-listing-manager{margin-bottom:12px}
+
+/* Header row: title + small CTA pill */
+body .nd-listing-manager .nd-listing-head,body .nd-listing-stats .nd-listing-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:12px;margin:4px 0 12px!important}
+body .nd-listing-manager .nd-listing-head>div{min-width:0}
+body .nd-listing-manager .nd-listing-head h2,body .nd-listing-stats .nd-listing-head h2{margin:0!important;font-size:22px!important;line-height:1.2!important;letter-spacing:-.3px!important;font-weight:800;color:var(--qlt-ink)}
+body .nd-listing-manager .nd-listing-create{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-height:44px;height:44px;padding:0 18px!important;border-radius:999px!important;background:var(--qlt-coral)!important;border:0!important;color:#fff!important;font-size:14.5px!important;font-weight:750;line-height:1;box-shadow:0 4px 12px rgba(255,107,74,.25);white-space:nowrap;flex:none}
+body .nd-listing-manager .nd-listing-create:hover{background:#f2552f!important}
+body .nd-listing-manager .nd-alert{margin:0 0 10px;padding:10px 12px;border-radius:12px;font-size:14px}
+
+/* Status chips: one scrollable row */
+body .nd-listing-manager .nd-manager-tabs{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px 10px!important;padding:2px 16px 4px!important;scroll-padding-inline:16px}
+body .nd-listing-manager .nd-manager-tabs::-webkit-scrollbar{display:none}
+body .nd-listing-manager .nd-tab{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;min-height:38px;padding:0 8px 0 13px!important;border-radius:999px!important;border:1px solid var(--qlt-line)!important;background:#fff!important;color:#334155!important;font-size:13.5px!important;font-weight:650!important;white-space:nowrap;box-shadow:none!important}
+body .nd-listing-manager .nd-tab span{min-width:22px!important;height:22px!important;padding:0 6px!important;border-radius:999px;background:#eef3f6!important;color:#475569!important;font-size:12px!important;font-weight:700}
+body .nd-listing-manager .nd-tab.is-active{background:var(--qlt-teal)!important;border-color:var(--qlt-teal)!important;color:#fff!important}
+body .nd-listing-manager .nd-tab.is-active span{background:rgba(255,255,255,.22)!important;color:#fff!important}
+
+/* Filter: inline search + Bộ lọc toggle */
+body .nd-listing-manager .nd-manager-filter{position:relative;display:flex!important;flex-wrap:nowrap;align-items:center;gap:8px;padding:0!important;margin:0 0 12px!important;border:0!important;background:transparent!important;box-shadow:none!important;grid-template-columns:none!important}
+body .nd-listing-manager .nd-filter-keyword{position:relative;flex:1 1 auto;display:block!important;margin:0!important;min-width:0}
+body .nd-listing-manager .nd-filter-keyword>span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body .nd-listing-manager .nd-filter-keyword input{width:100%;height:46px!important;padding:0 50px 0 14px!important;border:1px solid var(--qlt-input)!important;border-radius:12px!important;background:#fff!important;font-size:16px!important;color:var(--qlt-ink);box-shadow:var(--qlt-shadow)}
+body .nd-listing-manager .nd-filter-keyword input:focus{border-color:var(--qlt-teal)!important;outline:2px solid rgba(0,142,131,.18);outline-offset:0}
+body .nd-listing-manager .nd-filter-go{position:absolute;top:1px;width:44px;height:44px;display:grid;place-items:center;padding:0!important;border:0!important;border-radius:11px!important;background:transparent!important;color:var(--qlt-teal)!important;box-shadow:none!important;min-height:0!important;cursor:pointer;right:1px}
+body .nd-listing-manager .nd-manager-filter-more{flex:none;margin:0;position:static}
+body .nd-listing-manager .nd-manager-filter-more>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:46px;justify-content:center;border:1px solid var(--qlt-input);border-radius:12px;background:#fff;color:var(--qlt-ink);font-size:14px;font-weight:650;cursor:pointer;box-shadow:var(--qlt-shadow);box-sizing:border-box;user-select:none}
+body .nd-listing-manager .nd-manager-filter-more>summary::-webkit-details-marker{display:none}
+body .nd-listing-manager .nd-manager-filter-more>summary b{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--qlt-teal);color:#fff;font-size:11px;display:inline-grid;place-items:center}
+body .nd-listing-manager .nd-manager-filter-more[open]>summary{border-color:var(--qlt-teal);color:var(--qlt-teal);background:#effaf8}
+body .nd-listing-manager .nd-manager-filter-body{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border:1px solid var(--qlt-line);border-radius:16px;background:#fff;box-shadow:0 12px 32px rgba(15,23,42,.14)}
+body .nd-listing-manager .nd-manager-filter-body label{display:grid!important;gap:4px;margin:0!important;font-size:12.5px;font-weight:650;color:var(--qlt-muted)}
+body .nd-listing-manager .nd-manager-filter-body label span{font-size:12.5px;color:var(--qlt-muted)}
+body .nd-listing-manager .nd-manager-filter-body select{width:100%;height:46px!important;padding:0 10px!important;border:1px solid var(--qlt-input)!important;border-radius:12px!important;font-size:16px!important;background-color:#fff!important;color:var(--qlt-ink)}
+body .nd-listing-manager .nd-manager-filter-body .nd-filter-actions{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+body .nd-listing-manager .nd-filter-actions button,body .nd-listing-manager .nd-filter-actions a{width:100%;height:44px!important;min-height:44px;border-radius:12px!important;font-size:14.5px!important;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+body .nd-listing-manager .nd-filter-actions button{background:var(--qlt-teal)!important;color:#fff!important;border:0!important}
+body .nd-listing-manager .nd-filter-actions a{background:#fff!important;border:1px solid var(--qlt-input)!important;color:var(--qlt-ink)!important}
+
+body .nd-listing-manager .nd-manager-result-head{margin:0 0 8px!important;font-size:13px;color:var(--qlt-muted)}
+body .nd-listing-manager .nd-manager-result-head strong{font-weight:650}
+
+/* ---------- Cards ---------- */
+body .nd-listing-manager .nd-manager-cards{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+body .nd-listing-manager .nd-manager-card{display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;column-gap:12px!important;row-gap:0!important;align-items:start;padding:12px!important;border:1px solid var(--qlt-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:var(--qlt-shadow)!important;overflow:visible!important;position:relative}
+body .nd-listing-manager .nd-manager-card-media a{display:block;width:88px;height:88px!important;aspect-ratio:1!important;max-height:none!important;border-radius:12px!important;overflow:hidden;background:#e7f1f3}
+body .nd-listing-manager .nd-manager-card-media img,body .nd-listing-manager .nd-manager-card-media .nd-placeholder{width:100%;height:100%!important;object-fit:cover;display:block}
+body .nd-listing-manager .nd-manager-card-media .nd-placeholder{display:grid;place-items:center;font-size:30px;color:#8fb3bd}
+body .nd-listing-manager .nd-manager-card-body{display:flex!important;flex-direction:column;gap:3px!important;min-width:0}
+body .nd-listing-manager .nd-manager-card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;order:3;margin-top:3px}
+body .nd-listing-manager .nd-manager-card-top .nd-status{display:inline-flex;align-items:center;height:22px;padding:0 9px!important;font-size:11.5px!important;font-weight:700!important;border-radius:999px}
+body .nd-listing-manager .nd-status-publish{background:#e3f5ef!important;color:#13703f!important}
+body .nd-listing-manager .nd-status-pending{background:#fff3dc!important;color:#8a5a00!important}
+body .nd-listing-manager .nd-status-trash,body .nd-listing-manager .nd-status-expired{background:#fdecec!important;color:#b42318!important}
+body .nd-listing-manager .nd-status-paused,body .nd-listing-manager .nd-status-draft,body .nd-listing-manager .nd-status-closed{background:#eef3f6!important;color:#475569!important}
+body .nd-listing-manager .nd-manager-card-top .nd-vip-label{height:22px;display:inline-flex;align-items:center;padding:0 8px;margin:0!important;border-radius:999px!important;font-size:11px}
+body .nd-listing-manager .nd-manager-card-title{order:0;margin:0!important;font-size:15px!important;line-height:1.35!important;font-weight:700}
+body .nd-listing-manager .nd-manager-card-title a{color:var(--qlt-ink)!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+body .nd-listing-manager .nd-manager-card-price{order:1;display:flex;align-items:baseline;gap:0;flex-wrap:wrap;font-size:14px!important;line-height:1.3!important;color:var(--qlt-muted)!important;font-weight:500!important;margin-top:2px}
+body .nd-listing-manager .nd-manager-card-price strong{font-size:16px;font-weight:800;color:var(--qlt-teal)}
+body .nd-listing-manager .nd-manager-card-area::before{content:"·";margin:0 6px;color:#94a3b8}
+body .nd-listing-manager .nd-manager-card-area{font-weight:650;color:#334155}
+body .nd-listing-manager .nd-manager-card-location{order:2;font-size:12.5px!important;color:var(--qlt-muted)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .nd-listing-manager .nd-manager-card-meta{order:4;display:none!important}
+body .nd-listing-manager .nd-manager-card-owner{order:5;margin-top:4px;padding:5px 8px!important;border-radius:8px!important;background:#f4f7f9!important;font-size:12px!important;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .nd-listing-manager .nd-manager-card-owner a{color:var(--qlt-teal)!important;font-weight:700}
+
+/* Footer: mini stats + Sửa + ⋯ */
+body .nd-listing-manager .nd-manager-card-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #eef2f5;position:relative}
+body .nd-listing-manager .nd-manager-card-stats{display:flex;align-items:center;gap:12px;min-width:0;font-size:12.5px;color:var(--qlt-muted);white-space:nowrap;overflow:hidden}
+body .nd-listing-manager .nd-manager-card-stats span{display:inline-flex;align-items:center;gap:4px}
+body .nd-listing-manager .nd-manager-card-stats svg{color:#94a3b8;flex:none}
+body .nd-listing-manager .nd-manager-card-stats b{color:var(--qlt-ink);font-weight:750}
+body .nd-listing-manager .nd-manager-card-cta{display:flex;align-items:center;gap:6px;flex:none}
+body .nd-listing-manager .nd-manager-card-edit{display:inline-flex;align-items:center;justify-content:center;height:36px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid #bfe3de;background:#effaf8;color:var(--qlt-teal-d)!important;font-size:13.5px;font-weight:700;position:relative}
+body .nd-listing-manager .nd-manager-card-edit::after,body .nd-listing-manager .nd-manager-actions>summary::after{content:"";position:absolute;inset:-4px}
+body .nd-listing-manager .nd-manager-actions{grid-column:auto!important;grid-row:auto!important;position:static!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;justify-self:auto!important}
+body .nd-listing-manager .nd-manager-actions>summary{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:999px!important;border:1px solid var(--qlt-line)!important;background:#fff!important;color:#334155!important;font-size:20px!important;font-weight:800!important;line-height:1;letter-spacing:0;cursor:pointer;list-style:none}
+body .nd-listing-manager .nd-manager-actions>summary span{transform:translateY(-3px)}
+body .nd-listing-manager .nd-manager-actions[open]>summary{background:#0f2a3d!important;border-color:#0f2a3d!important;color:#fff!important}
+/* the action sheet: popover anchored to the card footer */
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(260px,100%);display:grid!important;grid-template-columns:1fr;gap:2px!important;margin:0!important;padding:6px!important;border:1px solid var(--qlt-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 14px 34px rgba(15,23,42,.18)!important}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls>a[href*="sua-tin"]{display:none!important} /* shown as the quick "Sửa" button */
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls>*{width:100%!important;margin:0!important}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls form{display:flex;gap:6px;align-items:center;margin:0}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls button,body .nd-listing-manager .nd-manager-actions .nd-listing-controls>a{display:flex!important;align-items:center;justify-content:flex-start!important;text-align:left!important;width:100%;min-height:44px!important;height:auto;padding:0 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:var(--qlt-ink)!important;font-size:14.5px!important;font-weight:600!important;box-shadow:none!important}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls button:hover,body .nd-listing-manager .nd-manager-actions .nd-listing-controls>a:hover{background:#f4f7f9!important}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls select{flex:1 1 auto;width:auto;height:40px;padding:0 8px;border:1px solid var(--qlt-input);border-radius:10px;font-size:15px;background:#fff}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls select+button{flex:none;width:auto!important;justify-content:center!important;background:#f4f7f9!important}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls small{display:block;padding:8px 12px;font-size:12.5px;color:var(--qlt-muted)}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls form:last-child{border-top:1px solid #eef2f5;padding-top:2px;margin-top:2px!important}
+body .nd-listing-manager .nd-manager-actions .nd-listing-controls .nd-danger{color:#b42318!important}
+
+body .nd-listing-manager .nd-listing-empty{padding:28px 16px;text-align:center;border:1px dashed #cfdde3;border-radius:16px;background:#fff;color:var(--qlt-muted)}
+body .nd-listing-manager .nd-listing-empty strong{display:block;color:var(--qlt-ink);font-size:15px;margin-bottom:4px}
+body .nd-listing-manager .nd-pagination{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 0}
+body .nd-listing-manager .nd-pagination .page-numbers{min-width:40px;height:40px;display:inline-grid;place-items:center;border-radius:12px;border:1px solid var(--qlt-line);background:#fff;color:var(--qlt-ink);font-weight:650}
+body .nd-listing-manager .nd-pagination .current{background:var(--qlt-teal);border-color:var(--qlt-teal);color:#fff}
+
+@media (max-width:380px){
+ body .nd-listing-manager .nd-listing-head h2,body .nd-listing-stats .nd-listing-head h2{font-size:22px!important}
+ body .nd-listing-manager .nd-manager-card{grid-template-columns:76px minmax(0,1fr)!important;column-gap:10px!important;padding:10px!important}
+ body .nd-listing-manager .nd-manager-card-media a{width:76px;height:76px!important}
+ body .nd-listing-manager .nd-manager-card-stats{gap:9px;font-size:12px}
+ body .nd-listing-manager .nd-listing-create{padding:0 14px!important}
+}
+@media (max-width:760px){
+ body .nd-listing-manager .nd-manager-tabs{margin-inline:-14px!important;padding-inline:14px!important}
+}
+
+/* ---------- Laptop: one filter row + 2-column cards ---------- */
+@media (min-width:1024px){
+ body .nd-listing-manager .nd-listing-head{margin:8px 0 16px!important}
+ body .nd-listing-manager .nd-listing-head h2,body .nd-listing-stats .nd-listing-head h2{font-size:26px!important}
+ body .nd-listing-manager .nd-manager-tabs{margin:0 0 12px!important;padding:2px 0 4px!important;flex-wrap:wrap!important;overflow:visible}
+ body .nd-listing-manager .nd-manager-filter{padding:10px!important;border:1px solid var(--qlt-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:var(--qlt-shadow)!important;margin-bottom:14px!important}
+ body .nd-listing-manager .nd-filter-keyword{flex:1 1 360px}
+ body .nd-listing-manager .nd-manager-filter-more{flex:0 1 auto}
+ body .nd-listing-manager .nd-manager-filter-more[open]>summary{display:none}
+ body .nd-listing-manager .nd-manager-filter-more[open] .nd-manager-filter-body{position:static;display:flex;align-items:center;gap:8px;padding:0;border:0;box-shadow:none;background:transparent}
+ body .nd-listing-manager .nd-manager-filter-more[open] .nd-manager-filter-body label{display:block!important;width:180px}
+ body .nd-listing-manager .nd-manager-filter-body select,body .nd-listing-manager .nd-filter-keyword input{font-size:14.5px!important}
+ body .nd-listing-manager .nd-manager-filter-more[open] .nd-manager-filter-body label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ body .nd-listing-manager .nd-manager-filter-more[open] .nd-filter-actions{display:flex!important;gap:8px}
+ body .nd-listing-manager .nd-manager-filter-more[open] .nd-filter-actions button,body .nd-listing-manager .nd-manager-filter-more[open] .nd-filter-actions a{width:auto;padding:0 16px!important;height:46px!important;white-space:nowrap}
+ body .nd-listing-manager .nd-manager-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+ body .nd-listing-manager .nd-manager-card{grid-template-columns:104px minmax(0,1fr)!important;column-gap:14px!important;padding:14px!important}
+ body .nd-listing-manager .nd-manager-card-media a{width:104px;height:104px!important}
+ body .nd-listing-manager .nd-manager-card-meta{display:flex!important;gap:10px;font-size:12px!important;color:#94a3b8!important;margin-top:2px}
+ body .nd-listing-manager .nd-manager-card-title{font-size:15.5px!important}
+}
+
+/* ---------- Thống kê tin ---------- */
+body .nd-listing-stats .nd-stats-back{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--qlt-line);background:#fff;color:var(--qlt-teal-d)!important;font-size:14px;font-weight:700;white-space:nowrap}
+body .nd-listing-stats .nd-stats-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+body .nd-listing-stats .nd-stats-kpis>div{padding:10px 8px;min-width:0;border:1px solid var(--qlt-line);border-radius:16px;background:#fff;box-shadow:var(--qlt-shadow)}
+body .nd-listing-stats .nd-stats-kpis b{display:block;font-size:19px;line-height:1.15;font-weight:800;color:var(--qlt-ink)}
+body .nd-listing-stats .nd-stats-kpis span{display:block;font-size:11.5px;line-height:1.25;color:var(--qlt-muted)}
+body .nd-listing-stats .nd-stats-kpis>div:nth-child(3) b{color:#0b7fa0}
+body .nd-listing-stats .nd-stats-kpis>div:nth-child(4) b{color:var(--qlt-teal)}
+body .nd-listing-stats .nd-stats-note{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:var(--qlt-muted)}
+body .nd-listing-stats .nd-manager-overflow{border:1px solid var(--qlt-line);border-radius:16px;background:#fff;box-shadow:var(--qlt-shadow);padding:0 14px}
+body .nd-listing-stats .nd-manager-table{min-width:0!important;font-size:14px}
+body .nd-listing-stats .nd-manager-table th{font-size:12.5px;font-weight:650;color:var(--qlt-muted);background:transparent}
+body .nd-listing-stats .nd-manager-table td:first-child a{color:var(--qlt-ink);font-weight:650}
+body .nd-listing-stats .nd-manager-table tr:last-child,body .nd-listing-stats .nd-manager-table tr:last-child td{border-bottom:0!important}
+body .nd-listing-stats .nd-status{display:inline-flex;align-items:center;height:22px;padding:0 9px!important;font-size:11.5px!important;font-weight:700!important;border-radius:999px}
+body .nd-listing-stats .nd-status-publish{background:#e3f5ef!important;color:#13703f!important}
+body .nd-listing-stats .nd-status-pending{background:#fff3dc!important;color:#8a5a00!important}
+body .nd-listing-stats .nd-status-paused,body .nd-listing-stats .nd-status-draft,body .nd-listing-stats .nd-status-closed,body .nd-listing-stats .nd-status-expired{background:#eef3f6!important;color:#475569!important}
+@media (max-width:760px){
+ /* brand-colors.css turns rows into cards; tighten them and drop its label/value boxes on the status cell */
+ body .nd-listing-stats .nd-manager-table tr{grid-template-columns:auto 1fr 1fr!important;align-items:center;gap:6px 10px!important;padding:12px 0!important}
+ body .nd-listing-stats .nd-manager-table td:not(:first-child){background:transparent!important;padding:0!important;font-size:13px!important;font-weight:600!important}
+ body .nd-listing-stats .nd-manager-table td:nth-child(2)::before{display:none!important}
+ body .nd-listing-stats .nd-manager-table td:nth-child(3)::before,body .nd-listing-stats .nd-manager-table td:nth-child(4)::before{display:inline!important;margin-right:4px;font-size:12px!important;font-weight:500!important;color:var(--qlt-muted)}
+ body .nd-listing-stats .nd-manager-table td:nth-child(3)::before{content:"Xem"!important}
+ body .nd-listing-stats .nd-manager-table td:first-child{font-size:14px;line-height:1.35}
+}
+@media (min-width:1024px){
+ body .nd-listing-stats .nd-stats-kpis{gap:12px}
+ body .nd-listing-stats .nd-stats-kpis>div{padding:14px 16px}
+ body .nd-listing-stats .nd-stats-kpis b{font-size:24px}
+ body .nd-listing-stats .nd-stats-kpis span{font-size:13px}
+ body .nd-listing-stats .nd-manager-overflow{padding:4px 18px}
+}
+
+/* ---------- App editor (/dieu-hanh/?nd_tab=edit) ---------- */
+.ndvn-app-ops .ndae-top{min-height:44px;padding:0 4px;font-size:14px}
+.ndvn-app-ops .ndae-top>a{display:inline-flex;align-items:center;min-height:44px}
+.ndvn-app-ops form.ndae .nd-ops-panel{border-radius:16px;padding:16px}
+.ndvn-app-ops form.ndae h3{font-size:16px;font-weight:750}
+.ndvn-app-ops form.ndae label{font-size:13px;font-weight:650;color:#334155}
+.ndvn-app-ops form.ndae input:not([type=checkbox]):not([type=radio]):not([type=file]),.ndvn-app-ops form.ndae select{height:46px;padding:0 12px;border-radius:12px}
+.ndvn-app-ops form.ndae textarea{border-radius:12px}
+.ndvn-app-ops form.ndae .ndae-photos{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.ndvn-app-ops form.ndae .ndae-photo label{min-height:32px}
+.ndvn-app-ops form.ndae .ndae-upload{min-height:48px;justify-content:center}
+.ndvn-app-ops form.ndae .ndae-save .ndvn-app-primary{min-height:48px;border-radius:12px}
+@media (min-width:1100px){
+ /* two columns instead of one stretched column */
+ .ndvn-app-ops form.ndae{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;column-gap:14px}
+ .ndvn-app-ops form.ndae>section{align-self:start}
+ .ndvn-app-ops form.ndae>section:nth-of-type(1){grid-column:1;grid-row:1 / span 2}
+ .ndvn-app-ops form.ndae>section:nth-of-type(2){grid-column:1;grid-row:3}
+ .ndvn-app-ops form.ndae>section:nth-of-type(3){grid-column:2;grid-row:1}
+ .ndvn-app-ops form.ndae>section:nth-of-type(4){grid-column:2;grid-row:2}
+ .ndvn-app-ops form.ndae>section:nth-of-type(5){grid-column:2;grid-row:3}
+ .ndvn-app-ops form.ndae>.ndae-save{grid-column:1/-1;grid-row:4;justify-self:end;width:320px}
+ .ndvn-app-ops form.ndae textarea[name=content]{min-height:300px}
+}
+/* keep the ⋯ popover of the last card scrollable above the bottom tab bar */
+body .nd-listing-manager .nd-manager-cards:has(.nd-manager-card:last-child .nd-manager-actions[open]){padding-bottom:300px}
+/* 3.10 – kết quả duyệt tự động */
+.nd-auto{display:grid;gap:4px;margin:0 0 14px;padding:12px 14px;border-radius:14px;font-size:14.5px;line-height:1.5}
+.nd-auto b{font-size:15px}.nd-auto ol{margin:4px 0 6px;padding-left:20px}.nd-auto li{margin:2px 0}
+.nd-auto-ok{background:#e7f7f0;border:1px solid #bfe7d4;color:#11603f}.nd-auto-ok a{color:#008e83;font-weight:700}
+.nd-auto-fix{background:#fff6ec;border:1px solid #f6d3a8;color:#7a3f00}.nd-auto-fix .nd-btn{justify-self:start;min-height:42px}
+.nd-auto-wait{background:#eef5ff;border:1px solid #cfe0fb;color:#1f4f99}

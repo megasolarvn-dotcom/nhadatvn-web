@@ -1,0 +1,190 @@
+/* NHADATVN Core 3.6.0 – Quản lý nhà trọ */
+.rh-app{--ink:#132d42;--mut:#5f7183;--line:#e3eaef;--teal:#008e83;--soft:#f4f9fa;max-width:1100px;margin:0 auto;color:var(--ink)}
+.rh-top{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 12px}.rh-top small{color:var(--teal);font-weight:800;letter-spacing:.08em;font-size:12px}.rh-top h1{margin:2px 0 0;font-size:26px}
+.rh-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:14px;scrollbar-width:none}
+.rh-tabs a{flex:none;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut);white-space:nowrap}
+.rh-tabs a[aria-current]{background:var(--teal);color:#fff}.rh-tabs .dashicons{font-size:18px;width:18px;height:18px}
+.rh-flash{padding:12px 14px;border-radius:12px;background:#e3f5ef;color:#17584c;font-weight:650;margin:0 0 12px}
+.rh-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 6px rgba(12,36,61,.04)}
+.rh-card h2{font-size:17px;margin:0 0 10px}.rh-card>summary,.rh-sub-card>summary{cursor:pointer;font-weight:800;font-size:15px;color:var(--teal)}
+.rh-sub-card{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft)}
+.rh-empty{text-align:center;padding:34px 18px;background:#fff;border:1px dashed #cfe0e4;border-radius:18px;margin:0 0 14px}.rh-empty h2{margin:0 0 6px}
+.rh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:var(--teal);color:#fff!important;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none}
+.rh-btn:hover{background:#006d66}.rh-btn-ghost{background:#fff;color:var(--teal)!important;border:1.5px solid #bfe3df}.rh-btn-ghost:hover{background:#f2fbf9}
+.rh-link{border:0;background:none;color:var(--teal);font-weight:700;padding:8px 0;cursor:pointer;font-size:14px}.rh-danger{color:#b42318}
+.rh-muted{color:var(--mut);font-size:13.5px}
+.rh-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.rh-stats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.rh-stats strong{display:block;font-size:20px;line-height:1.2}.rh-stats span{font-size:12px;color:var(--mut)}
+.rh-stats .is-green strong{color:#17694f}.rh-stats .is-blue strong{color:#2f6bd8}.rh-stats .is-red strong{color:#c0392b}
+.rh-quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.rh-list{list-style:none;margin:0;padding:0}.rh-list li{border-top:1px solid var(--line)}.rh-list li:first-child{border-top:0}
+.rh-list a,.rh-list li{display:block;padding:10px 2px;color:var(--ink);font-size:14.5px}.rh-list a:hover{color:var(--teal)}
+.rh-sub{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}.rh-live{color:#17694f}.rh-due{color:#c0392b}
+.rh-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:750;background:#eef1f4;color:#4b5d6e;vertical-align:1px}
+.rh-vacant{background:#e3f5ef;color:#17694f}.rh-occupied{background:#e8f0fe;color:#2f6bd8}.rh-leaving{background:#fff3dc;color:#9a6200}.rh-reserved{background:#f1eafd;color:#7c4dcc}.rh-maintenance{background:#fde8e8;color:#a12a2a}
+.rh-pay{float:right;font-size:12.5px;font-weight:750}.rh-pay-paid{color:#17694f}.rh-pay-partial{color:#9a6200}.rh-pay-unpaid{color:#c0392b}
+.rh-seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.rh-seg a{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13.5px}.rh-seg a[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.rh-room{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;background:#fff;border:1px solid var(--line);border-left:5px solid #cfd8de;color:var(--ink);min-height:104px}
+.rh-room:hover{box-shadow:0 6px 16px rgba(12,36,61,.08)}
+.rh-room-vacant{border-left-color:#22a06b}.rh-room-occupied{border-left-color:#2f6bd8}.rh-room-leaving{border-left-color:#e8a317}.rh-room-reserved{border-left-color:#7c4dcc}.rh-room-maintenance{border-left-color:#c0392b}
+.rh-room-name{font-size:20px;font-weight:850}.rh-room-price{font-weight:750;font-size:14px}.rh-room small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+.rh-form label{display:grid;gap:4px;font-size:13.5px;font-weight:700}.rh-form small{font-weight:400;color:var(--mut);font-size:12px}
+.rh-form input,.rh-form select,.rh-form textarea,.rh-filter input,.rh-filter select,.rh-svc input,.rh-svc select,.rh-bank input,.rh-read input,.rh-period input,.rh-inline input{width:100%;box-sizing:border-box;border:1px solid #d6e2e7;border-radius:10px;padding:10px 11px;font-size:16px;font-weight:400;background:#fff}
+.rh-wide{grid-column:1/-1}.rh-check{display:flex!important;align-items:center;gap:8px;font-weight:600!important}.rh-check input{width:20px;height:20px}
+.rh-form .nd-address-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rh-form .nd-address-fields label{display:grid;gap:4px}
+.rh-svc,.rh-bank{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}.rh-svc legend,.rh-bank legend{font-weight:800;font-size:13.5px;padding:0 4px}
+.rh-svc div{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:6px}
+.rh-photos{display:flex;flex-wrap:wrap;gap:8px}.rh-photos label{display:grid;gap:2px;font-weight:400;font-size:12px}.rh-photos img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.rh-roomhead>div:first-child{display:flex;align-items:center;gap:10px}.rh-roomhead h2{margin:0;font-size:22px}
+.rh-kv{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:14px;color:var(--mut)}.rh-kv b{color:var(--ink)}
+.rh-listing{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--soft);font-size:13.5px}.rh-listing .dashicons{color:var(--teal);font-size:17px;vertical-align:-3px}
+.rh-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0}.rh-inline{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.rh-inline label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.rh-back{display:inline-block;margin:0 0 10px;font-weight:700;color:var(--teal)}
+.rh-readings{display:grid;gap:10px}.rh-period{display:grid;gap:4px;font-weight:800;max-width:240px}
+.rh-read{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.rh-read-head{display:flex;justify-content:space-between;gap:8px;margin:0 0 8px}.rh-read-head small{color:var(--mut)}
+.rh-read-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rh-read-in label{display:grid;gap:3px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.rh-sticky{position:sticky;bottom:12px;z-index:5;box-shadow:0 8px 20px rgba(0,142,131,.3)}
+.rh-filter{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.rh-filter input,.rh-filter select{width:auto}
+.rh-sum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.rh-invoice{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 12px}.rh-invoice h2{margin:0}
+.rh-invoice table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}.rh-invoice td{padding:8px 0;border-bottom:1px dashed var(--line)}.rh-invoice td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.rh-invoice .rh-total td{font-size:17px;font-weight:850;border-bottom:0;color:var(--ink)}
+.rh-qr{text-align:center;margin-top:8px}.rh-qr img{max-width:100%;height:auto;border-radius:12px}.rh-qr p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.rh-paid-stamp{text-align:center;font-weight:900;color:#17694f;font-size:18px;letter-spacing:.08em;border:2px solid #17694f;border-radius:10px;padding:6px;margin:8px auto 0;max-width:260px}
+.rh-public{max-width:520px}
+@media (max-width:760px){
+ .rh-top h1{font-size:22px}.rh-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.rh-stats strong{font-size:16px}
+ .rh-form{grid-template-columns:1fr}.rh-read-in{grid-template-columns:1fr 1fr}.rh-svc div{grid-template-columns:1fr 1fr .9fr}
+ .rh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{.nd-header,.nd-footer,.nd-bottom-nav,.rh-tabs,.rh-top,.rh-actions,.rh-card,.rh-back,.ndvn-pwa-bell,form{display:none!important}.rh-invoice{border:0}}
+/* App mode trên trang quản lý nhà trọ */
+body.ndvn-app-mode{background:#f3f6f8}
+body.ndvn-app-mode .nd-footer{display:none}
+.rh-app a{text-decoration:none!important}
+.nd-page:has(.rh-app){max-width:1100px}
+.nd-page:has(.rh-app)>h1{display:none}
+/* 3.6.1 – Giấy tờ & tạm trú */
+.rh-alert{display:block;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#fff3dc;border:1px solid #f3d08a;color:#7a4d00!important;font-size:14px;font-weight:600}
+.rh-warn{padding:10px 12px;border-radius:10px;background:#fff3dc;color:#7a4d00;font-weight:600;font-size:14px;margin:0 0 10px}
+.rh-ok{padding:10px 12px;border-radius:10px;background:#e3f5ef;color:#17584c;font-weight:650}
+.rh-issues{display:block;margin-top:3px;font-size:12.5px;font-weight:650;color:#b42318}
+.rh-occ{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.rh-occ>li{padding:10px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid #22a06b;background:#fff}
+.rh-occ>li.is-bad{border-left-color:#e8a317;background:#fffaf0}
+.rh-occ details summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:13.5px;margin-top:6px}
+.rh-stats-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rh-docs a{display:block}
+@media (max-width:760px){.rh-stats-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 3.6.1 – Ô số liệu bấm được */
+.rh-stats a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;color:var(--ink);transition:transform .12s,box-shadow .12s,border-color .12s}
+.rh-stats a:hover,.rh-stats a:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(12,36,61,.08);border-color:#bfe3df}
+.rh-stats a strong{display:block;font-size:20px;line-height:1.2}.rh-stats a span{font-size:12px;color:var(--mut)}
+.rh-stats a small{display:block;font-size:11px;color:#9a6200;margin-top:2px;font-weight:650}
+.rh-stats a::after{content:"Xem ›";display:block;font-size:11px;color:var(--teal);font-weight:700;margin-top:3px}
+.rh-stats a.is-green strong{color:#17694f}.rh-stats a.is-blue strong{color:#2f6bd8}.rh-stats a.is-red strong{color:#c0392b}
+.rh-h2{font-size:18px;margin:4px 0 10px}
+@media (max-width:760px){.rh-stats a strong{font-size:16px}}
+/* 3.7.6 – Thiết kế lại giao diện app (mobile-first) */
+.rh-app .rh-top{margin:0 0 10px}.rh-app .rh-top small{font-size:11.5px}.rh-app .rh-top h1{font-size:24px;line-height:1.2}
+.rh-app .rh-tabs{gap:4px;padding:4px;border-radius:14px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+.rh-app .rh-tabs::-webkit-scrollbar{display:none}
+.rh-app .rh-tabs a{padding:8px 12px;font-size:13.5px;border-radius:10px;gap:5px}
+.rh-app .rh-tabs .dashicons{font-size:16px;width:16px;height:16px}
+/* Tổng quan dạng 2 thẻ nhóm */
+.rh-ov{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+.rh-ov-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(12,36,61,.04)}
+.rh-ov-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rh-ov-head b{font-size:15px}.rh-ov-head span{font-size:12.5px;font-weight:700;color:var(--mut)}
+.rh-bar{height:6px;border-radius:99px;background:#e9f0f3;margin:8px 0 10px;overflow:hidden}.rh-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#12b8a6,#22b07d)}
+.rh-bar-blue i{background:linear-gradient(90deg,#38bdf8,#2e7bef)}
+.rh-ov-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rh-ov-item{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:12px;background:#f6f9fb;color:var(--ink)!important;min-width:0;transition:background .12s}
+.rh-ov-item:hover{background:#eaf6f4}
+.rh-ov-item span{font-size:12px;color:var(--mut);font-weight:600}
+.rh-ov-item strong{font-size:17px;line-height:1.25;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-ov-item small{font-size:11px;color:#9a6200;font-weight:650;line-height:1.3}
+.rh-ov-item.is-green strong{color:#17805a}.rh-ov-item.is-blue strong{color:#2667cf}.rh-ov-item.is-red strong{color:#d03b25}
+.rh-app .rh-alert{font-size:13.5px;line-height:1.45}
+.rh-quick-2{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}.rh-quick-2 .rh-btn{min-height:48px;padding:10px 12px}
+/* Thẻ phòng */
+.rh-app .rh-grid{gap:10px}
+.rh-app .rh-room{gap:6px;padding:12px 12px 12px 14px;border-left-width:4px;min-height:0;border-radius:14px}
+.rh-room-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.rh-app .rh-room-name{font-size:16px;font-weight:800;color:var(--ink);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rh-app .rh-room .rh-chip{flex:none;font-size:11px;padding:2px 8px}
+.rh-app .rh-room-price{font-size:15px;font-weight:800;color:#0b7a70}.rh-room-price em{font-style:normal;font-weight:600;font-size:12px;color:var(--mut)}
+.rh-app .rh-room-who{display:flex;align-items:center;gap:3px;font-size:12.5px}.rh-room-who .dashicons{font-size:14px;width:14px;height:14px;color:#8aa0b0}
+.rh-app .rh-card>summary{list-style:none}.rh-app .rh-card>summary::-webkit-details-marker{display:none}
+.rh-app details.rh-card>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:24px}
+.rh-app details.rh-card[open]>summary{justify-content:flex-start;margin-bottom:6px}
+/* Hóa đơn */
+.rh-sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.rh-sumgrid div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rh-sumgrid span{font-size:12px;color:var(--mut);font-weight:600}.rh-sumgrid b{font-size:16px}
+.rh-sumgrid .is-main{grid-column:1/-1;background:linear-gradient(120deg,#fff4ef,#fff);border-color:#ffd3c5}.rh-sumgrid .is-main b{font-size:22px;color:#d03b25}
+.rh-sumgrid .is-green b{color:#17805a}.rh-sumgrid .is-warn b{color:#9a6200}
+.rh-app .rh-list a.rh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px}
+.rh-row-main{display:flex;flex-direction:column;min-width:0}.rh-row-main strong{font-size:14.5px}.rh-row-main small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-row-end{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:right}.rh-row-end b{font-size:15px}.rh-row-end small{font-size:12px;font-weight:700}
+.rh-app .rh-seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rh-app .rh-seg a{white-space:nowrap;padding:7px 14px}
+.rh-app .rh-card h2,.rh-app .rh-h2{font-size:16px}
+.rh-app .rh-card .rh-muted{font-size:13px;line-height:1.5}
+@media (max-width:760px){
+ .rh-ov{grid-template-columns:1fr}
+ .rh-app .rh-top h1{font-size:22px}
+}
+@media (max-width:360px){.rh-ov-item strong{font-size:15px}.rh-quick-2{grid-template-columns:1fr}}
+.rh-app .rh-list li:has(>a.rh-row){padding:0}
+.rh-sumgrid .is-main.is-zero{background:linear-gradient(120deg,#ecfaf4,#fff);border-color:#bfe8d6}.rh-sumgrid .is-main.is-zero b{color:#17805a}
+/* fix-qa U1 – Tỉnh/thành & phường/xã: cùng một kiểu, xếp chồng <480px, cạnh nhau từ 480px */
+.rh-loc .nd-address-fields,.rh-form .rh-loc .nd-address-fields{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+@media (min-width:480px){.rh-loc .nd-address-fields,.rh-form .rh-loc .nd-address-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.rh-loc .nd-address-fields>label,.rh-form .rh-loc .nd-address-fields>label{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-width:0;position:relative;font-size:13.5px;font-weight:700}
+.rh-loc .nd-address-fields select:not(.nd-qpick-native){width:100%;box-sizing:border-box;height:46px;border:1px solid #d6e2e7;border-radius:10px;padding:0 11px;font-size:16px;font-weight:400;background:#fff;text-overflow:ellipsis}
+.rh-loc .nd-qpick{width:100%}
+.rh-loc .nd-qpick-trigger{min-height:46px!important;height:46px;padding:0 12px!important;border:1px solid #d6e2e7!important;border-radius:10px!important;font-size:16px!important;font-weight:400!important}
+.rh-loc .nd-qpick-chevron{font-size:18px}
+.rh-loc .nd-address-fields small{font-weight:400;color:var(--mut);font-size:12px;line-height:1.4}
+/* fix-qa U2 – nút "Tạo hóa đơn" không nằm sau thanh điều hướng dưới (66px + safe-area) */
+@media (max-width:900px){.rh-sticky{bottom:calc(66px + env(safe-area-inset-bottom, 0px) + 8px)}}
+/* fix-qa U3 – thẻ phòng rộng hơn trên desktop để không cắt tên khách */
+.rh-grid,.rh-app .rh-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+@media (max-width:760px){.rh-grid,.rh-app .rh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:340px){.rh-grid,.rh-app .rh-grid{grid-template-columns:1fr}}
+/* fix-qa F2/F3 – thông báo lỗi; F3/F4 – tùy chọn trên từng phòng khi chốt điện nước */
+.rh-flash-err{background:#fde8e8;color:#8a1f1f}
+.rh-flash a{color:inherit;text-decoration:underline!important}
+.rh-read-opt{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}.rh-read-opt .rh-check{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px;font-weight:600}.rh-read-opt input{width:18px;height:18px;flex:none}
+/* fix-qa F8 – nội dung chuyển khoản dạng chữ + nút sao chép */
+.rh-ck{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 0!important;font-size:14px!important;color:var(--ink)!important}
+.rh-ck code{font-size:14px;font-weight:700;background:var(--soft);padding:2px 6px;border-radius:6px;word-break:break-all}
+.rh-copy{border:1px solid #bfe3df;background:#fff;color:var(--teal);font-weight:700;font-size:13px;border-radius:8px;padding:4px 10px;cursor:pointer;min-height:32px}
+@media print{.rh-copy{display:none!important}}
+/* 3.9.1 – thẻ phòng gọn, không viền màu bên trái; mục trả phòng riêng; biểu mẫu in */
+.rh-app .rh-room{position:relative;display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(12,36,61,.04);min-height:0}
+.rh-app .rh-room:hover{box-shadow:0 6px 16px rgba(12,36,61,.08);border-color:#cfe3e0}
+.rh-room-top{display:flex;align-items:center;gap:8px}
+.rh-room-ico{flex:none;display:grid!important;place-items:center;width:32px!important;height:32px!important;border-radius:10px;font-size:17px!important;background:#eef3f6;color:#5b7080}
+.rh-room.is-vacant .rh-room-ico{background:#e3f5ef;color:#17694f}.rh-room.is-occupied .rh-room-ico{background:#e8f0fe;color:#2f6bd8}.rh-room.is-leaving .rh-room-ico{background:#fff3dc;color:#9a6200}.rh-room.is-reserved .rh-room-ico{background:#f1eafd;color:#7c4dcc}.rh-room.is-maintenance .rh-room-ico{background:#fde8e8;color:#a12a2a}
+.rh-app .rh-room-name{flex:1;min-width:0;font-size:15.5px;font-weight:800;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rh-room-st{font-size:12px;font-weight:700;color:#5b7080;display:flex;align-items:center;gap:5px}.rh-room-st::before{content:"";width:7px;height:7px;border-radius:50%;background:#a7b4bd}
+.rh-room.is-vacant .rh-room-st{color:#17694f}.rh-room.is-vacant .rh-room-st::before{background:#22a06b}.rh-room.is-occupied .rh-room-st{color:#2f6bd8}.rh-room.is-occupied .rh-room-st::before{background:#2f6bd8}.rh-room.is-leaving .rh-room-st{color:#9a6200}.rh-room.is-leaving .rh-room-st::before{background:#e8a317}.rh-room.is-reserved .rh-room-st{color:#7c4dcc}.rh-room.is-reserved .rh-room-st::before{background:#7c4dcc}.rh-room.is-maintenance .rh-room-st{color:#a12a2a}.rh-room.is-maintenance .rh-room-st::before{background:#c0392b}
+.rh-app .rh-room-price{font-size:16px;font-weight:850;color:#0b7a70}.rh-room-price em{font-style:normal;font-weight:600;font-size:12px;color:var(--mut)}
+.rh-app .rh-room-who{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}.rh-room-who em{font-style:normal;color:#8aa0b0}
+.rh-room-debt{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;color:#a12a2a;background:#fde8e8;border-radius:999px;padding:2px 7px}
+.rh-room-debt~*{}.rh-room:has(.rh-room-debt) .rh-room-name{padding-right:64px}
+.rh-leavebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff7e6;color:#7a4e00;font-size:14px}
+.rh-docbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.rh-chipbtn{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:7px 12px;border-radius:999px;border:1px solid #cfe3e0;background:#f4fbfa;color:var(--teal)!important;font-weight:700;font-size:13.5px;text-decoration:none;line-height:1.2}
+.rh-chipbtn:hover{background:#e6f6f3}
+.rh-checkout>summary{font-size:16px}.rh-step{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}.rh-step>b{display:block;margin-bottom:6px}.rh-step form{margin-top:8px}
+.rh-occ>li,.rh-occ>li.is-bad{border-left:1px solid var(--line)}.rh-occ>li.is-bad{border-color:#f3d9a4}
+.rh-occ-act{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 12px;margin-top:6px}.rh-occ-act details{flex:1 1 100%;order:2}.rh-occ-act details[open]{order:2}.rh-occ-act .rh-chipbtn{min-height:34px;font-size:12.5px;padding:5px 10px}
+.rh-occ-act details:not([open]){flex:0 0 auto;order:0}
+.rh-forms .rh-formrow{margin:10px 0}.rh-forms .rh-formrow>b{display:block;margin-bottom:4px}
+.rh-li-act{margin:0 12px 10px}
+.rh-owner .rh-mini-l{display:grid;gap:4px;font-size:13px;font-weight:700}

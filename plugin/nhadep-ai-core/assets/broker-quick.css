@@ -1,0 +1,34 @@
+/* NHADATVN Core 3.5.33 – Tạo tin nhanh (môi giới) */
+.ndvn-bq{margin:0 0 22px;padding:18px;border:1.5px solid #bfe3df;border-radius:18px;background:linear-gradient(180deg,#f2fbf9,#fff);box-shadow:0 6px 18px rgba(12,36,61,.06)}
+.ndvn-bq-head{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.ndvn-bq-bolt{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#008e83;color:#fff;font-size:22px}
+.ndvn-bq h2{margin:0 0 2px;font-size:19px;color:#132d42}.ndvn-bq-head p{margin:0;font-size:13.5px;color:#5f7183;line-height:1.45}
+.ndvn-bq textarea{width:100%;min-height:150px;border:1.5px solid #cfe0e4;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.5;background:#fff;box-sizing:border-box}
+.ndvn-bq textarea:focus,.ndvn-bq input:focus{border-color:#008e83;outline:0;box-shadow:0 0 0 3px rgba(0,142,131,.12)}
+.ndvn-bq-row{margin:10px 0}
+.ndvn-bq-map{display:grid;gap:5px;font-size:13.5px;font-weight:700;color:#132d42}
+.ndvn-bq-map input{width:100%;border:1px solid #d6e2e7;border-radius:12px;padding:11px 12px;font-size:16px;font-weight:400;box-sizing:border-box}
+.ndvn-bq-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ndvn-bq-actions button{min-height:48px;padding:10px 18px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+.ndvn-bq-go{flex:1 1 220px;border:0;background:#008e83;color:#fff}.ndvn-bq-go:hover{background:#006d66}.ndvn-bq-go:disabled{opacity:.6}
+.ndvn-bq-photo{border:1.5px solid #bfe3df;background:#fff;color:#006d66}
+.ndvn-bq-photo b{font-weight:700;color:#5f7183;font-size:13px;margin-left:4px}
+.ndvn-bq-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ndvn-bq-result{margin-top:12px}
+.ndvn-bq-result p{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-weight:650;font-size:14px}
+.ndvn-bq-result .is-ok{background:#e3f5ef;color:#17584c}.ndvn-bq-result .is-error{background:#fde8e8;color:#8a1c1c}
+.ndvn-bq-result dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.ndvn-bq-result dl>div{padding:7px 10px;border-radius:10px;background:#f4f9fa;min-width:0}
+.ndvn-bq-result dt{font-size:11px;font-weight:700;color:#5f7183;text-transform:uppercase;letter-spacing:.03em}
+.ndvn-bq-result dd{margin:2px 0 0;font-size:13.5px;font-weight:650;color:#132d42;overflow-wrap:anywhere}
+.ndvn-bq-result .is-missing{background:#fff6e5}.ndvn-bq-result .is-missing dd{color:#8a5a12;font-weight:600}
+/* Ô link Google Maps trong khung chọn vị trí */
+.nd-map-link{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin:10px 0 12px}
+.nd-map-link label{display:grid;gap:5px;font-weight:700;font-size:14px}
+.nd-map-link input{width:100%;border:1px solid #d6e2e7;border-radius:10px;padding:11px 12px;font-size:16px;font-weight:400;box-sizing:border-box}
+.nd-map-link button{min-height:46px;padding:0 16px;border:0;border-radius:10px;background:#008e83;color:#fff;font-weight:750;cursor:pointer}
+.nd-map-link small{grid-column:1/-1;font-size:13px;color:#5f7183}
+.nd-map-link small[data-state=ok]{color:#17694f;font-weight:650}.nd-map-link small[data-state=error]{color:#a12a2a;font-weight:650}
+@media (max-width:380px){.ndvn-bq-result dl{grid-template-columns:1fr}}
+
+.ndvn-bq-photo{position:relative;overflow:hidden;cursor:pointer}.ndvn-bq-photo .ndvn-bq-file{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;pointer-events:none}

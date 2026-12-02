@@ -1,0 +1,378 @@
+/* redesign-dieu-hanh: Trung tâm điều hành (/dieu-hanh/) as one compact admin app.
+   Scope: body.ndvn-app-ops (only set on /dieu-hanh/ for staff) and .nd-ops.
+   Loaded after brand-colors.css (priority 210). */
+
+body.ndvn-app-ops{
+ --dh-ink:#0f2a3d;--dh-muted:#64748b;--dh-line:#e3eaf0;--dh-bg:#f4f7f9;--dh-card:#fff;
+ --dh-teal:#008e83;--dh-teal-h:#006d66;--dh-teal-soft:#e6f5f3;--dh-info:#0b7fa0;
+ --dh-ok:#13703f;--dh-ok-bg:#e3f5ef;--dh-warn:#8a5a00;--dh-warn-bg:#fff3dc;--dh-bad:#b42318;--dh-bad-bg:#fdecec;
+ --dh-shadow:0 2px 8px rgba(15,23,42,.04);--dh-input:#d6e2e7;
+ background:var(--dh-bg)!important;
+}
+
+/* ---------- One layout width (match site 1180px) ---------- */
+body.ndvn-app-ops .nd-page:has(.nd-ops){
+ width:min(1180px,calc(100% - 32px))!important;max-width:1180px!important;margin-inline:auto!important;
+ padding-top:20px!important;padding-bottom:48px!important;
+}
+body.ndvn-app-ops .nd-ops{color:var(--dh-ink);font-size:14.5px;line-height:1.5}
+body.ndvn-app-ops .nd-ops-main{background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+body.ndvn-app-ops .nd-ops-layout{display:grid!important;grid-template-columns:220px minmax(0,1fr)!important;gap:20px!important;align-items:start}
+
+/* ---------- Sidebar (laptop) ---------- */
+body.ndvn-app-ops .nd-ops-sidebar{
+ position:sticky;top:80px;background:#fff!important;border:1px solid var(--dh-line)!important;border-radius:16px!important;
+ padding:12px 8px!important;box-shadow:var(--dh-shadow)!important;color:var(--dh-ink);
+ max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:thin;
+}
+body.ndvn-app-ops .nd-ops-sidehead{padding:4px 10px 10px;margin:0 0 6px;border-bottom:1px solid var(--dh-line)}
+body.ndvn-app-ops .nd-ops-sidebrand{display:block;font-size:15px;font-weight:800;color:var(--dh-ink)!important;letter-spacing:0}
+body.ndvn-app-ops .nd-ops-sidehead small{display:none!important}
+body.ndvn-app-ops .nd-ops .nd-ops-nav{gap:2px!important}
+body.ndvn-app-ops .nd-ops .nd-ops-nav a{
+ min-height:36px!important;padding:6px 10px!important;gap:10px!important;border-radius:10px!important;
+ color:#334155!important;background:transparent!important;font-size:14px!important;font-weight:600!important;line-height:1.3!important;
+}
+body.ndvn-app-ops .nd-ops .nd-ops-nav a:hover{background:#f1f6f8!important;color:var(--dh-ink)!important}
+body.ndvn-app-ops .nd-ops .nd-ops-nav a[aria-current="page"]{background:var(--dh-teal-soft)!important;color:var(--dh-teal)!important;font-weight:700!important}
+body.ndvn-app-ops .nd-ops-navicon{display:inline-grid;place-items:center;width:22px;height:22px;flex:0 0 22px;background:none!important}
+body.ndvn-app-ops .nd-ops-navicon .dashicons{font-size:18px;width:18px;height:18px;color:#64748b}
+body.ndvn-app-ops .nd-ops-nav a[aria-current="page"] .nd-ops-navicon .dashicons{color:var(--dh-teal)}
+body.ndvn-app-ops .nd-ops-back{display:block;margin:8px 4px 2px;padding:10px 8px 4px;border-top:1px solid var(--dh-line);font-size:13px;font-weight:600;color:var(--dh-muted)!important}
+
+/* ---------- Top row: no duplicated header controls ---------- */
+body.ndvn-app-ops .ndvn-app-top-actions{display:none!important}  /* bell + account already in site header */
+body.ndvn-app-ops .ndvn-app-topbar{
+ display:flex!important;align-items:center;justify-content:space-between;gap:16px;
+ margin:0 0 4px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;
+}
+body.ndvn-app-ops .ndvn-welcome strong{font-size:13px;font-weight:600;color:var(--dh-muted)}
+body.ndvn-app-ops .ndvn-welcome small{display:none}
+body.ndvn-app-ops .ndvn-dashboard-search{flex:0 1 320px;width:auto!important;height:auto!important;position:relative;display:flex;align-items:center;margin:0 0 0 auto;padding:0!important;border:0!important;background:none!important}
+body.ndvn-app-ops .ndvn-dashboard-search .dashicons{position:absolute;left:12px;color:var(--dh-muted);font-size:18px;width:18px;height:18px}
+body.ndvn-app-ops .ndvn-dashboard-search input[type=search]{width:100%;height:40px;padding:0 12px 0 38px!important;border:1px solid var(--dh-input)!important;border-radius:11px!important;background:#fff!important;font-size:14px}
+
+/* ---------- Page title row (H1) ---------- */
+body.ndvn-app-ops .nd-ops .nd-ops-hero{
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px;
+ min-height:0!important;padding:0!important;margin:0 0 16px!important;
+ background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:var(--dh-ink)!important;
+}
+body.ndvn-app-ops .nd-ops .nd-ops-hero>div>span{display:none!important}  /* drop repeated "TRUNG TÂM ĐIỀU HÀNH" eyebrow */
+body.ndvn-app-ops .nd-ops .nd-ops-hero :is(h1,h2){margin:0!important;font-size:24px!important;line-height:1.25!important;font-weight:800!important;color:var(--dh-ink)!important;letter-spacing:-.01em}
+/* "Tạo tin": the site header already carries the coral "Đăng tin" CTA on laptop */
+body.ndvn-app-ops .nd-ops-hero .ndvn-quick-btn{display:none!important}
+
+/* ---------- Panels ---------- */
+body.ndvn-app-ops .nd-ops .nd-ops-panel{
+ background:var(--dh-card)!important;border:1px solid var(--dh-line)!important;border-radius:16px!important;
+ padding:18px!important;margin:0 0 14px!important;box-shadow:var(--dh-shadow)!important;
+}
+body.ndvn-app-ops .nd-ops .nd-ops-panel h3,
+body.ndvn-app-ops .nd-ops .ndvn-panel-head h3{font-size:17px!important;line-height:1.35!important;margin:0 0 10px!important;font-weight:750;color:var(--dh-ink)}
+body.ndvn-app-ops .nd-ops .nd-ops-panel h4{font-size:15px;margin:16px 0 8px;color:var(--dh-ink)}
+body.ndvn-app-ops .nd-ops .nd-ops-panel p{margin:6px 0 10px;line-height:1.55;font-size:14px}
+body.ndvn-app-ops .nd-ops .ndvn-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+body.ndvn-app-ops .nd-ops .ndvn-panel-head h3{margin:0!important}
+body.ndvn-app-ops .nd-ops .ndvn-panel-head a{font-size:13px;font-weight:700;color:var(--dh-teal)}
+body.ndvn-app-ops .nd-ops .ndvn-hint,body.ndvn-app-ops .nd-ops .ndvn-footnote{color:var(--dh-muted)!important;font-size:13px!important}
+body.ndvn-app-ops .nd-ops .ndvn-section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 0 10px!important}
+body.ndvn-app-ops .nd-ops .ndvn-section-title h3{font-size:17px!important;margin:0!important}
+body.ndvn-app-ops .nd-ops .ndvn-section-title p{margin:2px 0 0!important;font-size:13px;color:var(--dh-muted)}
+body.ndvn-app-ops .nd-alert{border-radius:12px;padding:12px 14px;background:var(--dh-ok-bg);color:var(--dh-ok);font-weight:600;margin:0 0 14px}
+
+/* ---------- Launcher + tools grid ---------- */
+body.ndvn-app-ops .ndvn-launcher{margin:0 0 6px}
+body.ndvn-app-ops .ndvn-launcher-head{margin:0 0 10px}
+body.ndvn-app-ops .ndvn-launcher-head h3{font-size:17px}
+body.ndvn-app-ops .ndvn-launcher-head a{font-size:13px}
+body.ndvn-app-ops .ndvn-tiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+body.ndvn-app-ops .ndvn-tile{
+ flex-direction:row!important;align-items:center;gap:10px!important;min-height:64px!important;padding:10px 12px!important;
+ border-radius:14px!important;border:1px solid var(--dh-line)!important;box-shadow:var(--dh-shadow)!important;
+}
+body.ndvn-app-ops .ndvn-tile:hover{transform:none!important;border-color:#bfe3df!important}
+body.ndvn-app-ops .ndvn-tile .ndvn-tile-icon.dashicons{flex:0 0 38px;width:38px!important;height:38px!important;line-height:38px!important;font-size:20px!important;border-radius:11px!important}
+body.ndvn-app-ops .ndvn-tile strong{font-size:14px!important;line-height:1.3;color:var(--dh-ink)}
+body.ndvn-app-ops .ndvn-tile small{display:none!important}
+body.ndvn-app-ops .ndvn-tile-badge{top:6px!important;right:6px!important;background:var(--dh-bad)!important}
+body.ndvn-app-ops .ndvn-tool-group{margin:0 0 16px!important}
+body.ndvn-app-ops .ndvn-tool-group h3{font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--dh-muted)!important;font-weight:700;margin:0 0 8px!important}
+body.ndvn-app-ops .ndvn-tools .ndvn-tiles{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important}
+body.ndvn-app-ops .ndvn-tools .ndvn-tile{flex-wrap:wrap;align-content:center}
+body.ndvn-app-ops .ndvn-tools .ndvn-tile small{display:block!important;flex-basis:100%;margin:-4px 0 0 48px;font-size:12px;color:var(--dh-muted)}
+body.ndvn-app-ops .ndvn-tools .ndvn-tile strong{flex:1;min-width:0}
+
+/* ---------- KPI row: always fills its rows (no orphans) ---------- */
+body.ndvn-app-ops .nd-ops .nd-ops-kpis{display:flex!important;flex-wrap:wrap;gap:10px!important;margin:0 0 14px!important}
+body.ndvn-app-ops .nd-ops .nd-ops-kpi{
+ flex:1 1 170px;min-width:0;min-height:0!important;display:grid!important;
+ grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:0!important;align-items:center;
+ padding:12px!important;border-radius:14px!important;background:#fff!important;border:1px solid var(--dh-line)!important;box-shadow:var(--dh-shadow)!important;
+}
+body.ndvn-app-ops .nd-ops .nd-ops-kpi .ndvn-kpi-icon{grid-row:1/3;width:36px!important;height:36px!important;margin:0!important;font-size:18px!important;border-radius:10px!important;line-height:36px;text-align:center;display:block!important}
+body.ndvn-app-ops .nd-ops .nd-ops-kpi small{order:2;font-size:12.5px!important;line-height:1.3!important;color:var(--dh-muted)!important;font-weight:600}
+body.ndvn-app-ops .nd-ops .nd-ops-kpi strong{order:1;font-size:22px!important;line-height:1.1!important;color:var(--dh-ink)!important;font-weight:800}
+body.ndvn-app-ops .nd-ops .nd-ops-kpi .ndvn-card-action{display:none!important}
+body.ndvn-app-ops .nd-ops .nd-ops-kpi:hover{border-color:#bfe3df!important}
+body.ndvn-app-ops .nd-ops .nd-ops-kpi:is(.ndvn-kpi-1,.ndvn-kpi-2,.ndvn-kpi-3,.ndvn-kpi-4){background:#fff!important}
+body.ndvn-app-ops .nd-ops .ndvn-kpi-1 .ndvn-kpi-icon{background:var(--dh-teal-soft)!important;color:var(--dh-teal)!important}
+body.ndvn-app-ops .nd-ops .ndvn-kpi-2 .ndvn-kpi-icon{background:#e6f3f8!important;color:var(--dh-info)!important}
+body.ndvn-app-ops .nd-ops .ndvn-kpi-3 .ndvn-kpi-icon{background:var(--dh-warn-bg)!important;color:var(--dh-warn)!important}
+body.ndvn-app-ops .nd-ops .ndvn-kpi-4 .ndvn-kpi-icon{background:#f1eafd!important;color:#6d43c4!important}
+
+/* Business alert on overview: compact banner */
+body.ndvn-app-ops .nd-ops .nd-ops-business-alert{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px!important;background:#f6fbfb!important}
+body.ndvn-app-ops .nd-ops .nd-ops-business-alert h3{font-size:15px!important;margin:0!important}
+body.ndvn-app-ops .nd-ops .nd-ops-business-alert p{margin:2px 0 0!important;font-size:13px;color:var(--dh-muted)}
+body.ndvn-app-ops .nd-ops .nd-ops-business-alert .ndvn-quick-btn{
+ background:#fff!important;color:var(--dh-teal)!important;border:1px solid #bfe3df!important;box-shadow:none!important;
+ min-height:40px;padding:8px 14px!important;border-radius:11px!important;font-size:13.5px;font-weight:700;
+}
+
+/* Overview split + insights */
+body.ndvn-app-ops .nd-ops .ndvn-overview-split,
+body.ndvn-app-ops .nd-ops .ndvn-insights-grid{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important;gap:14px!important;align-items:start;margin:0!important}
+body.ndvn-app-ops .nd-ops .ndvn-overview-split>.nd-ops-panel,
+body.ndvn-app-ops .nd-ops .ndvn-insights-grid>.nd-ops-panel{margin:0 0 14px!important;padding:16px!important;min-height:0!important}
+body.ndvn-app-ops .nd-ops .ndvn-quick-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+body.ndvn-app-ops .nd-ops .ndvn-quick-grid a{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px!important;border-radius:11px!important;background:#f6f9fb!important;border:1px solid var(--dh-line)!important;color:var(--dh-ink)!important;font-size:13.5px;font-weight:650}
+body.ndvn-app-ops .nd-ops .ndvn-quick-grid a .dashicons{color:var(--dh-teal);font-size:18px;width:18px;height:18px}
+body.ndvn-app-ops .nd-ops .ndvn-quick-grid a:last-child:nth-child(odd){grid-column:1/-1}
+body.ndvn-app-ops .nd-ops .ndvn-bar-chart{height:150px!important;gap:8px}
+body.ndvn-app-ops .nd-ops .ndvn-queue-item{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--dh-line);color:var(--dh-ink)}
+body.ndvn-app-ops .nd-ops .ndvn-queue-item:last-child{border-bottom:0}
+body.ndvn-app-ops .nd-ops .ndvn-queue-main{min-width:0;flex:1;display:grid}
+body.ndvn-app-ops .nd-ops .ndvn-queue-main strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+body.ndvn-app-ops .nd-ops .ndvn-queue-main small{color:var(--dh-muted);font-size:12px}
+
+/* ---------- Empty states ---------- */
+body.ndvn-app-ops .nd-ops :is(.ndvn-empty,.ndvn-ops-empty,.ndb-ops-empty){
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
+ padding:22px 16px!important;border-radius:14px!important;background:#f8fafb!important;border:1px dashed #d6e2e7!important;color:var(--dh-muted)!important;min-height:0!important;
+}
+body.ndvn-app-ops .nd-ops :is(.ndvn-empty,.ndvn-ops-empty,.ndb-ops-empty) .dashicons{font-size:26px;width:26px;height:26px;color:var(--dh-ok)}
+body.ndvn-app-ops .nd-ops :is(.ndvn-empty,.ndvn-ops-empty,.ndb-ops-empty) strong{font-size:14.5px;color:var(--dh-ink)}
+body.ndvn-app-ops .nd-ops :is(.ndvn-empty,.ndvn-ops-empty,.ndb-ops-empty) :is(small,p){font-size:13px;margin:0!important;color:var(--dh-muted)}
+
+/* ---------- Review queue (Duyệt tin): clean table on laptop ---------- */
+body.ndvn-app-ops .nd-ops .nd-ops-table{min-width:0!important;width:100%;border-collapse:separate;border-spacing:0}
+body.ndvn-app-ops .nd-ops .nd-ops-table th{font-size:12px!important;font-weight:700;color:var(--dh-muted);background:#f8fafb;border-bottom:1px solid var(--dh-line)!important;padding:10px 12px!important;white-space:nowrap}
+body.ndvn-app-ops .nd-ops .nd-ops-table td{padding:12px!important;font-size:14px!important;border-bottom:1px solid var(--dh-line)!important}
+body.ndvn-app-ops .nd-ops .nd-ops-table tr:last-child td{border-bottom:0!important}
+body.ndvn-app-ops .nd-ops .nd-ops-table-wrap{border:1px solid var(--dh-line);border-radius:12px;overflow:hidden}
+body.ndvn-app-ops .nd-ops .nd-ops-table td:has(>[colspan]),body.ndvn-app-ops .nd-ops .nd-ops-table td[colspan]{text-align:center;color:var(--dh-muted);padding:20px!important}
+body.ndvn-app-ops .nd-ops .nd-ops-table details summary{cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid #bfe3df;background:var(--dh-teal-soft);color:var(--dh-teal);font-weight:700;font-size:13px;list-style:none}
+body.ndvn-app-ops .nd-ops .nd-ops-table details[open] summary{margin-bottom:8px}
+body.ndvn-app-ops .nd-ops .nd-ops-table td:nth-child(3){white-space:nowrap}
+body.ndvn-app-ops .nd-ops .nd-ops-table td:last-child{width:38%}
+body.ndvn-app-ops .nd-ops .nd-ops-table td:first-child small{color:var(--dh-muted)}
+body.ndvn-app-ops .nd-ops .nd-ops-inline{margin:4px 6px 0 0!important}
+body.ndvn-app-ops .nd-ops .nd-ops-inline+.nd-ops-inline button{background:#fff!important;color:var(--dh-bad)!important;border:1px solid #f3c5c0!important}
+body.ndvn-app-ops .nd-ops .nd-ops-description{font-size:13px;color:#334155;background:#f8fafb;border-radius:10px;padding:8px 10px;max-height:160px;overflow:auto}
+
+/* ---------- Buttons & forms ---------- */
+body.ndvn-app-ops .nd-ops button,
+body.ndvn-app-ops .nd-ops .ndvn-app-primary{min-height:44px;padding:10px 16px!important;border-radius:11px!important;font-weight:700;font-size:14px}
+body.ndvn-app-ops .nd-ops .nd-ops-form{gap:12px!important}
+body.ndvn-app-ops .nd-ops :is(.nd-ops-form,.nd-verify-card,.ndvn-push-form,.nd-cp-form,.ndb-ops-search) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select){
+ min-height:46px;border:1px solid var(--dh-input)!important;border-radius:11px!important;padding:10px 12px!important;background:#fff;font-size:15px;
+}
+body.ndvn-app-ops .nd-ops :is(.nd-ops-form,.nd-verify-card,.ndvn-push-form,.nd-cp-form) textarea{border:1px solid var(--dh-input)!important;border-radius:11px!important;padding:10px 12px!important;font-size:15px}
+body.ndvn-app-ops .nd-ops .nd-ops-form label{font-size:13.5px;font-weight:600;color:#334155}
+body.ndvn-app-ops .nd-ops .nd-ops-form .nd-ops-checkbox{min-height:44px;padding:0 12px;border:1px solid var(--dh-line);border-radius:11px;font-weight:600}
+body.ndvn-app-ops .nd-ops .nd-ops-form .nd-ops-checkbox input{width:20px;height:20px;accent-color:var(--dh-teal)}
+
+/* Status filter chips */
+body.ndvn-app-ops .nd-ops :is(.nd-ops-filter,.ndb-ops-filters,.ndb-ops-tabs){display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;scrollbar-width:none;margin:8px 0 12px!important;padding:0 0 2px!important}
+body.ndvn-app-ops .nd-ops :is(.nd-ops-filter,.ndb-ops-filters,.ndb-ops-tabs)::-webkit-scrollbar{display:none}
+body.ndvn-app-ops .nd-ops :is(.nd-ops-filter,.ndb-ops-filters,.ndb-ops-tabs) a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px!important;border-radius:999px!important;border:1px solid var(--dh-line)!important;background:#fff!important;color:#334155!important;font-size:13.5px!important;font-weight:650!important;white-space:nowrap;box-shadow:none!important}
+body.ndvn-app-ops .nd-ops :is(.nd-ops-filter,.ndb-ops-filters,.ndb-ops-tabs) a[aria-current]{background:var(--dh-teal)!important;border-color:var(--dh-teal)!important;color:#fff!important}
+body.ndvn-app-ops .nd-ops .ndb-ops-tabs a span{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#eef2f5;color:#334155;font-size:12px;line-height:20px;text-align:center}
+body.ndvn-app-ops .nd-ops .ndb-ops-tabs a[aria-current] span{background:rgba(255,255,255,.25);color:#fff}
+
+/* ---------- Payments (Duyệt đơn): grouped compact sections ---------- */
+body.ndvn-app-ops .nd-ops .ndvn-order-group{border-top:1px solid var(--dh-line);padding:10px 0 4px}
+body.ndvn-app-ops .nd-ops .ndvn-order-group h4{display:flex;align-items:center;gap:8px;margin:0 0 6px!important;font-size:14.5px}
+body.ndvn-app-ops .nd-ops .nd-ops-panel h3 .ndvn-count{display:inline-block;vertical-align:2px;margin-left:4px;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--dh-warn-bg);color:var(--dh-warn);font-size:12px;line-height:22px;text-align:center}
+body.ndvn-app-ops .nd-ops .ndvn-order-group h4 .ndvn-count{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#eef2f5;color:#334155;font-size:12px;line-height:22px;text-align:center}
+body.ndvn-app-ops .nd-ops .ndvn-order-group h4 .ndvn-count.is-hot{background:var(--dh-warn-bg);color:var(--dh-warn)}
+body.ndvn-app-ops .nd-ops .ndvn-order-empty{margin:0 0 6px!important;font-size:13px!important;color:var(--dh-muted)}
+body.ndvn-app-ops .nd-ops .nd-ops-order{padding:12px!important;border-radius:12px!important;border:1px solid var(--dh-line)!important;margin:8px 0!important;gap:12px!important;background:#fff}
+body.ndvn-app-ops .nd-ops .nd-ops-order small{color:var(--dh-muted)}
+body.ndvn-app-ops .nd-ops .nd-ops-actions{flex-wrap:nowrap!important;gap:8px!important}
+body.ndvn-app-ops .nd-ops .nd-ops-actions form{margin:0}
+body.ndvn-app-ops .nd-ops .nd-ops-actions form+form button{background:#fff!important;color:var(--dh-bad)!important;border:1px solid #f3c5c0!important}
+
+/* ---------- Packages / commerce catalog ---------- */
+/* packages tab catalog (panel > catalog); the commerce tab keeps commerce-admin-polish.css */
+body.ndvn-app-ops .nd-ops-main>.nd-ops-panel>.nd-ops-catalog{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:10px!important}
+body.ndvn-app-ops .nd-ops-main>.nd-ops-panel>.nd-ops-catalog .nd-ops-plan{padding:12px!important;border-radius:12px!important;border:1px solid var(--dh-line)!important}
+body.ndvn-app-ops .nd-ops-main>.nd-ops-panel>.nd-ops-catalog .nd-ops-plan>strong:first-child{font-size:12px;color:var(--dh-muted);font-weight:700}
+body.ndvn-app-ops .nd-ops-main>.nd-ops-panel>.nd-ops-catalog .nd-ops-plan h4{margin:2px 0 4px!important;font-size:14.5px!important}
+body.ndvn-app-ops .nd-commerce-admin .nd-ops-plan{border-radius:14px!important;padding:16px!important;box-shadow:none!important}
+
+/* ---------- Sources: 2-column cards on laptop ---------- */
+body.ndvn-app-ops .ndvn-source-search{max-width:640px}
+body.ndvn-app-ops .ndvn-source-search input{min-height:46px}
+body.ndvn-app-ops .ndvn-source-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+body.ndvn-app-ops .ndvn-source-item{padding:10px!important;border-radius:14px!important;gap:10px!important;align-items:flex-start}
+body.ndvn-app-ops .ndvn-source-thumb,body.ndvn-app-ops .ndvn-source-thumb img{flex-basis:72px!important;width:72px!important;height:72px!important;border-radius:10px}
+body.ndvn-app-ops .ndvn-source-title{font-size:14px}
+body.ndvn-app-ops .ndvn-source-who{font-size:13px!important}
+body.ndvn-app-ops .ndvn-source-note{font-size:12.5px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.ndvn-app-ops .ndvn-act{min-height:34px;padding:6px 11px!important}
+
+/* ---------- Push + feedback lists ---------- */
+body.ndvn-app-ops .ndvn-push-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin:0 0 10px}
+body.ndvn-app-ops .ndvn-push-stats>div{padding:10px!important;border-radius:12px!important;background:#f6f9fb!important;border:1px solid var(--dh-line);text-align:left!important}
+body.ndvn-app-ops .ndvn-push-stats strong{display:block;font-size:20px!important;color:var(--dh-ink)!important;line-height:1.2}
+body.ndvn-app-ops .ndvn-push-stats span{font-size:12.5px;color:var(--dh-muted)}
+body.ndvn-app-ops .ndvn-push-testbtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+body.ndvn-app-ops .ndvn-push-testbtns form{margin:0}
+body.ndvn-app-ops .nd-ops .ndvn-push-devices{list-style:none;margin:0;padding:0;border:1px solid var(--dh-line);border-radius:12px;overflow:hidden}
+body.ndvn-app-ops .nd-ops .ndvn-push-devices>li{margin:0!important;padding:9px 12px!important;border:0!important;border-bottom:1px solid var(--dh-line)!important;border-radius:0!important;background:#fff!important;font-size:13.5px;line-height:1.4}
+body.ndvn-app-ops .nd-ops .ndvn-push-devices>li:last-child{border-bottom:0!important}
+body.ndvn-app-ops .nd-ops .ndvn-push-devices>li>b{font-weight:650}
+body.ndvn-app-ops .nd-ops .ndvn-push-devices>li small{display:block;font-size:12px;color:var(--dh-muted);margin-top:2px}
+/* Log (the panel without test buttons): scrollable, "0 thiết bị" is neutral info, not an error */
+body.ndvn-app-ops .nd-ops .nd-ops-panel:not(:has(.ndvn-push-testbtns)):not(:has(.ndvn-hint)) > .ndvn-push-devices{max-height:420px;overflow-y:auto}
+body.ndvn-app-ops .nd-ops .nd-ops-panel:not(:has(.ndvn-push-testbtns)):not(:has(.ndvn-hint)) > .ndvn-push-devices small span[style*="b42318"]{
+ display:inline-block;padding:0 7px;border-radius:999px;background:#eef2f5;color:var(--dh-muted)!important;font-weight:600;font-size:11.5px;line-height:18px
+}
+body.ndvn-app-ops .nd-ops .nd-ops-panel:not(:has(.ndvn-push-testbtns)):not(:has(.ndvn-hint)) > .ndvn-push-devices>li>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ndvn-app-ops .ndvn-push-form{display:grid;gap:10px;max-width:640px}
+
+/* ---------- Business tab ---------- */
+body.ndvn-app-ops .ndb-ops>.ndvn-section-title{display:none!important} /* repeats the H1 */
+body.ndvn-app-ops .ndb-ops .ndb-ops-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:0 0 12px!important}
+body.ndvn-app-ops .ndb-ops .ndb-ops-metric{padding:12px!important;border-radius:14px!important;border:1px solid var(--dh-line)!important;box-shadow:var(--dh-shadow)!important;min-height:0!important}
+
+/* ---------- Verification ---------- */
+body.ndvn-app-ops .nd-ops .nd-verify-card{border:1px solid var(--dh-line)!important;border-radius:12px!important;padding:12px!important;margin:10px 0!important}
+body.ndvn-app-ops .nd-ops .nd-verify-card h2{font-size:17px!important;margin:0 0 6px!important}
+body.ndvn-app-ops .nd-ops .nd-verify-card h3{font-size:15px!important;margin:0 0 4px!important}
+body.ndvn-app-ops .nd-ops .nd-verify-card form{max-width:520px}
+
+/* ================= Tablet & mobile (≤900px, the app tab bar is shown) ================= */
+@media (max-width:900px){
+ body.ndvn-app-ops .nd-page:has(.nd-ops){width:calc(100% - 24px)!important;padding-top:12px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ body.ndvn-app-ops .nd-ops-layout{display:block!important}
+ /* Sidebar → horizontally scrolling tab chips */
+ body.ndvn-app-ops .nd-ops-sidebar{
+  display:block!important;position:static!important;max-height:none;overflow:visible;
+  padding:0!important;margin:0 -12px 12px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+ }
+ body.ndvn-app-ops .nd-ops-sidehead,body.ndvn-app-ops .nd-ops-back{display:none!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-nav{flex-direction:row!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto!important;padding:2px 12px 4px!important;scrollbar-width:none;scroll-padding-inline:12px}
+ body.ndvn-app-ops .nd-ops .nd-ops-nav::-webkit-scrollbar{display:none}
+ body.ndvn-app-ops .nd-ops .nd-ops-nav a{flex:0 0 auto;white-space:nowrap!important;min-height:38px!important;padding:6px 12px 6px 10px!important;gap:6px!important;border-radius:999px!important;background:#fff!important;border:1px solid var(--dh-line)!important;font-size:13.5px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-nav a[aria-current="page"]{background:var(--dh-teal)!important;border-color:var(--dh-teal)!important;color:#fff!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-nav a[aria-current="page"] .dashicons{color:#fff}
+ body.ndvn-app-ops .nd-ops-navicon{width:18px;height:18px;flex-basis:18px}
+ body.ndvn-app-ops .nd-ops-navicon .dashicons{font-size:16px;width:16px;height:16px}
+
+ body.ndvn-app-ops .ndvn-app-topbar{display:none!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-hero{margin:0 0 12px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-hero :is(h1,h2){font-size:22px!important}
+ /* On mobile the site header has no "Đăng tin": keep a compact, visible create button */
+ body.ndvn-app-ops .nd-ops-hero .ndvn-quick-btn{
+  display:inline-flex!important;align-items:center;gap:4px;min-height:40px;padding:8px 12px!important;border-radius:11px!important;
+  background:#ff6b4a!important;color:#fff!important;border:0!important;box-shadow:none!important;font-size:14px!important;font-weight:700!important;
+ }
+ body.ndvn-app-ops .nd-ops-hero .ndvn-quick-btn .dashicons{color:#fff!important;font-size:18px;width:18px;height:18px}
+
+ body.ndvn-app-ops .nd-ops .nd-ops-panel{padding:14px!important;border-radius:16px!important;margin-bottom:12px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-panel h3{font-size:16px!important}
+
+ /* Launcher: 4-up app icons */
+ body.ndvn-app-ops .ndvn-launcher .ndvn-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;background:#fff;border:1px solid var(--dh-line);border-radius:16px;padding:10px 6px;box-shadow:var(--dh-shadow)}
+ body.ndvn-app-ops .ndvn-launcher .ndvn-tile{flex-direction:column!important;justify-content:flex-start;gap:6px!important;min-height:0!important;padding:4px 2px!important;border:0!important;box-shadow:none!important;background:none!important;text-align:center}
+ body.ndvn-app-ops .ndvn-launcher .ndvn-tile strong{font-size:12px!important;font-weight:650;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ body.ndvn-app-ops .ndvn-launcher .ndvn-tile .ndvn-tile-icon.dashicons{flex:0 0 auto;width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important;border-radius:14px!important}
+ body.ndvn-app-ops .ndvn-launcher .ndvn-tile-badge{top:0!important;right:calc(50% - 30px)!important}
+ /* Tools tab: each group is one card of 4-up app icons */
+ body.ndvn-app-ops .ndvn-tools .ndvn-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;background:#fff;border:1px solid var(--dh-line);border-radius:16px;padding:10px 6px;box-shadow:var(--dh-shadow)}
+ body.ndvn-app-ops .ndvn-tools .ndvn-tile{flex-direction:column!important;flex-wrap:nowrap;justify-content:flex-start;text-align:center;gap:6px!important;min-height:0!important;padding:4px 2px!important;border:0!important;box-shadow:none!important;background:none!important}
+ body.ndvn-app-ops .ndvn-tools .ndvn-tile small{display:none!important}
+ body.ndvn-app-ops .ndvn-tools .ndvn-tile strong{flex:0 0 auto;font-size:12px!important;font-weight:650;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ body.ndvn-app-ops .ndvn-tools .ndvn-tile .ndvn-tile-icon.dashicons{flex:0 0 auto;width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important;border-radius:14px!important}
+ body.ndvn-app-ops .ndvn-tool-group{margin:0 0 12px!important}
+
+ /* KPIs: 2 per row, last odd one spans full row (flex-grow does it) */
+ body.ndvn-app-ops .nd-ops .nd-ops-kpis{gap:8px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-kpi{flex:1 1 calc(50% - 4px);padding:10px!important;grid-template-columns:32px minmax(0,1fr);column-gap:8px}
+ body.ndvn-app-ops .nd-ops .nd-ops-kpi .ndvn-kpi-icon{width:32px!important;height:32px!important;line-height:32px!important;font-size:16px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-kpi strong{font-size:20px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-kpi small{font-size:12px!important}
+
+ body.ndvn-app-ops .nd-ops .ndvn-overview-split,
+ body.ndvn-app-ops .nd-ops .ndvn-insights-grid{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+ body.ndvn-app-ops .nd-ops .ndvn-section-title{margin-top:14px!important}
+ body.ndvn-app-ops .nd-ops .ndvn-live-tag{display:none}
+ body.ndvn-app-ops .nd-ops .nd-ops-business-alert{text-align:left!important;flex-direction:row!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-business-alert p{font-size:12.5px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-business-alert .ndvn-quick-btn{flex:0 0 auto;font-size:0!important;width:44px;min-height:44px;padding:0!important;justify-content:center}
+ body.ndvn-app-ops .nd-ops .nd-ops-business-alert .ndvn-quick-btn::after{content:"›";font-size:24px;line-height:1}
+
+ /* Review queue: table rows → compact cards */
+ body.ndvn-app-ops .nd-ops .nd-ops-table-wrap{border:0;border-radius:0;overflow:visible}
+ body.ndvn-app-ops .nd-ops .nd-ops-table thead{display:none}
+ body.ndvn-app-ops .nd-ops .nd-ops-table,body.ndvn-app-ops .nd-ops .nd-ops-table tbody{display:block;width:100%}
+ body.ndvn-app-ops .nd-ops .nd-ops-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px;margin:0 0 8px;border:1px solid var(--dh-line);border-radius:14px;background:#fff}
+ body.ndvn-app-ops .nd-ops .nd-ops-table td{display:block;padding:0!important;border:0!important;font-size:13px!important;color:var(--dh-muted)}
+ body.ndvn-app-ops .nd-ops .nd-ops-table td:first-child{grid-column:1/-1;color:var(--dh-ink);font-size:14px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-table td:last-child{width:auto}
+ body.ndvn-app-ops .nd-ops .nd-ops-table td:first-child br{display:none}
+ body.ndvn-app-ops .nd-ops .nd-ops-table td:first-child small{display:block;margin-top:2px}
+ body.ndvn-app-ops .nd-ops .nd-ops-table td:first-child strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ body.ndvn-app-ops .nd-ops .nd-ops-table td:last-child{grid-column:1/-1;margin-top:8px}
+ body.ndvn-app-ops .nd-ops .nd-ops-table td[colspan]{grid-column:1/-1;text-align:center}
+ body.ndvn-app-ops .nd-ops .nd-ops-table details summary{width:100%;justify-content:center;min-height:44px}
+ body.ndvn-app-ops .nd-ops .nd-ops-inline{display:block!important;margin:6px 0 0!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-inline button{width:100%;min-height:46px}
+
+ /* Orders: stack, full-width action buttons */
+ body.ndvn-app-ops .nd-ops .nd-ops-order{flex-direction:column;align-items:stretch!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-actions{display:grid!important;grid-template-columns:1fr 1fr}
+ body.ndvn-app-ops .nd-ops .nd-ops-actions button{width:100%;min-height:46px}
+
+ body.ndvn-app-ops .ndvn-source-list{grid-template-columns:minmax(0,1fr)!important}
+ body.ndvn-app-ops .ndb-ops .ndb-ops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ body.ndvn-app-ops .nd-ops-main>.nd-ops-panel>.nd-ops-catalog{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.ndvn-app-ops .nd-commerce-admin .nd-ops-catalog{grid-template-columns:minmax(0,1fr)!important}
+ body.ndvn-app-ops .nd-ops :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}
+ body.ndvn-app-ops .nd-ops .nd-ops-form,body.ndvn-app-ops .ndvn-push-form{max-width:none}
+ body.ndvn-app-ops .nd-ops .nd-ops-form button[type=submit],body.ndvn-app-ops .ndvn-push-form button{width:100%;min-height:48px}
+ body.ndvn-app-ops .ndvn-push-testbtns form{flex:1 1 100%}
+ body.ndvn-app-ops .ndvn-push-testbtns button{width:100%;justify-content:center}
+ body.ndvn-app-ops .nd-ops .nd-ops-panel:not(:has(.ndvn-push-testbtns)):not(:has(.ndvn-hint)) > .ndvn-push-devices{max-height:360px}
+
+ /* App tab bar: 64px, active state clear */
+ body.ndvn-app-ops .ndvn-app-tabbar{padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;border-top:1px solid var(--dh-line)!important;box-shadow:0 -4px 14px rgba(15,23,42,.06)!important}
+ body.ndvn-app-ops .ndvn-app-tabbar a{min-height:48px;justify-content:center;font-size:11px!important;font-weight:600!important;color:#64748b!important}
+ body.ndvn-app-ops .ndvn-app-tabbar a[aria-current=page]{color:var(--dh-teal)!important;font-weight:700!important}
+ body.ndvn-app-ops .ndvn-app-tabbar a b{background:var(--dh-bad)!important}
+ body.ndvn-app-ops .ndvn-app-tabbar a.ndvn-tab-main .dashicons{width:42px!important;height:42px!important;line-height:42px!important;margin-top:-16px!important;border-radius:14px!important;background:var(--dh-teal)!important;color:#fff!important;box-shadow:0 6px 14px rgba(0,142,131,.30)!important}
+ body.ndvn-app-ops .ndvn-app-tabbar a.ndvn-tab-main{color:var(--dh-teal)!important}
+}
+@media (max-width:380px){
+ body.ndvn-app-ops .ndvn-launcher .ndvn-tile strong{font-size:11.5px!important}
+ body.ndvn-app-ops .ndvn-tools .ndvn-tile strong{font-size:11.5px!important}
+ body.ndvn-app-ops .ndvn-push-stats strong{font-size:18px!important}
+}
+/* Laptop tuning between 901 and 1100px: tighter sidebar */
+@media (min-width:901px) and (max-width:1100px){
+ body.ndvn-app-ops .nd-ops-layout{grid-template-columns:196px minmax(0,1fr)!important;gap:14px!important}
+ body.ndvn-app-ops .ndvn-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.ndvn-app-ops .ndvn-source-list{grid-template-columns:minmax(0,1fr)!important}
+}
+/* Push: second test button is secondary */
+body.ndvn-app-ops .nd-ops .ndvn-push-testbtns button.ndvn-act{background:#fff!important;color:var(--dh-teal)!important;border:1px solid #bfe3df!important;border-radius:11px!important;min-height:44px;font-size:14px}
+/* Verification fee: one compact row (field + save) */
+body.ndvn-app-ops .nd-ops .nd-verify-card>form:has(input[name=nd_fee]){display:grid!important;grid-template-columns:minmax(0,260px) auto;align-items:end;gap:10px;max-width:none}
+body.ndvn-app-ops .nd-ops .nd-verify-card>form:has(input[name=nd_fee]) button{min-height:46px}
+body.ndvn-app-ops .nd-ops .nd-verify-card .nd-verify-card{background:#f8fafb!important}
+.nd-auto-settings{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 12px;padding:12px 14px;border:1px solid #dfeced;border-radius:14px;background:#f7fbfb;font-size:14px}
+.nd-auto-settings label{display:flex;align-items:center;gap:6px}.nd-auto-settings select{min-height:38px}.nd-auto-settings button{min-height:38px;padding:0 14px;border-radius:10px;border:0;background:#008e83;color:#fff;font-weight:700}
+.nd-auto-flags{margin:0 0 6px;padding:6px 10px;border-radius:10px;background:#fff6ec;color:#7a3f00;font-size:13px}.nd-auto-flags ul{margin:2px 0 0;padding-left:18px}

@@ -1,0 +1,113 @@
+/* NHADATVN discovery and consent-based buyer matching – Core 3.5.9 */
+.ndvn-discovery{max-width:1240px;width:100%;margin:22px auto 50px;color:#16364a;font-size:15px}
+.ndvn-discovery *{box-sizing:border-box}
+.ndvn-discovery-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(116deg,#eef9f7,#f7fbfc);border:1px solid #d8eae7;border-radius:20px;padding:23px 26px;margin-bottom:18px}
+.ndvn-eyebrow{font-size:11px;letter-spacing:.9px;color:#07877c;font-weight:800}
+.ndvn-discovery-hero h1{margin:6px 0;font-size:clamp(26px,2.5vw,36px);line-height:1.22;color:#112e42}
+.ndvn-discovery-hero p{margin:5px 0 0;color:#587282;max-width:710px;line-height:1.6}
+.ndvn-button,.ndvn-secondary-link,.ndvn-offer-form button,.ndvn-map-filters button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 16px;background:#008e83;border:1px solid #008e83;color:white!important;border-radius:12px;text-decoration:none!important;font-weight:800;white-space:nowrap;cursor:pointer}
+.ndvn-secondary-link{background:white;color:#06776f!important}
+.ndvn-map-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;padding:16px;background:#fff;border:1px solid #e0e9ed;border-radius:17px;margin-bottom:15px;box-shadow:0 7px 24px #113b4a09}
+.ndvn-map-filters label,.ndvn-need-form label,.ndvn-offer-form label{display:flex;flex-direction:column;gap:5px;color:#516b7c;font-size:13px;font-weight:700;min-width:0}
+.ndvn-map-filters select,.ndvn-map-filters input,.ndvn-need-form input,.ndvn-need-form select,.ndvn-offer-form select{width:100%;max-width:100%;min-width:0;min-height:44px;background:#fff;color:#142f41;border:1px solid #d1e0e6;border-radius:10px;padding:9px 11px;outline-color:#079a90}
+.ndvn-map-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:14px;align-items:start}
+.ndvn-map-results-panel{height:575px;border:1px solid #dfe8ec;border-radius:17px;background:white;display:flex;flex-direction:column;overflow:hidden}
+.ndvn-results-head{display:grid;gap:2px;padding:14px;border-bottom:1px solid #e2eaee}
+.ndvn-results-head strong{font-size:14px}.ndvn-results-head span{font-size:11px;color:#6b8091}
+.ndvn-map-list{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.ndvn-map-result{display:flex;gap:10px;align-items:flex-start;padding:12px;border-bottom:1px solid #eff2f5;color:#17374a!important;text-decoration:none!important}
+.ndvn-map-result:hover{background:#f2fbf9}
+.ndvn-map-result img,.ndvn-map-placeholder{width:105px;height:86px;object-fit:cover;flex-shrink:0;background:#e6f4f2;border-radius:10px;display:grid;place-items:center}
+.ndvn-map-result-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ndvn-map-result-body strong{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ndvn-map-result-price{color:#00877b;font-size:16px;font-weight:850}
+.ndvn-map-result-body small{color:#5e7480;font-size:11px}
+.ndvn-map-canvas{position:relative;min-width:0}
+#ndvn-property-map{height:575px;width:100%;border-radius:17px;border:1px solid #dbe6eb;z-index:1}
+.ndvn-locate{position:absolute;top:12px;right:12px;z-index:400;padding:9px 12px;background:#fff;border:1px solid #d1e1e5;border-radius:12px;box-shadow:0 5px 12px #173c461f;font-weight:800}
+.ndvn-map-hint{color:#6e8190;font-size:12px;margin:7px 2px}
+.ndvn-marker-popup{display:grid;gap:5px;max-width:240px}.ndvn-marker-popup strong{font-size:13px}.ndvn-popup-link{color:#007d70!important;font-weight:750}
+.ndvn-need-form,.ndvn-request-card,.ndvn-login-needed{background:#fff;border:1px solid #deeaee;border-radius:18px;padding:23px;margin-bottom:16px;box-shadow:0 4px 20px #102b3a08}
+.ndvn-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:18px}
+.ndvn-need-form .ndvn-check{display:flex;align-items:flex-start;flex-direction:row;gap:10px;margin:11px 0;color:#415d6d;font-weight:500;line-height:1.55}
+.ndvn-check input{width:18px;height:18px;flex:none;min-height:0;margin-top:3px}
+.ndvn-need-form>.ndvn-button{margin-top:12px}
+.ndvn-request-top{display:flex;justify-content:space-between;gap:14px;align-items:start}
+.ndvn-request-card h2{font-size:19px;line-height:1.4;margin:9px 0 4px}
+.ndvn-request-card h3{font-size:15px;margin:21px 0 10px}
+.ndvn-request-card h3 span{font-weight:500;color:#7a8d99}
+.ndvn-request-card p,.ndvn-muted{margin:5px 0;color:#5e7582;font-size:13px}
+.ndvn-pill{display:inline-flex;background:#e9f8f4;border-radius:999px;padding:4px 10px;color:#08776b;font-size:11px;font-weight:800}
+.ndvn-request-actions,.ndvn-offer-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ndvn-request-actions a,.ndvn-request-actions button,.ndvn-offer-actions button{display:inline-flex;justify-content:center;align-items:center;border:1px solid #d5e2e7;border-radius:10px;padding:9px 12px;min-height:38px;background:#fff;color:#0b7068!important;font-size:13px;font-weight:700;text-decoration:none!important;cursor:pointer}
+.ndvn-request-actions form,.ndvn-offer-actions form{margin:0}
+.ndvn-match-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ndvn-match-item{display:flex;gap:10px;padding:9px;border:1px solid #e2ebee;border-radius:12px;text-decoration:none!important;min-width:0}
+.ndvn-match-item img,.ndvn-match-placeholder{width:74px;height:67px;object-fit:cover;border-radius:9px;background:#e8f3f0;flex:none;display:grid;place-items:center}
+.ndvn-match-item>span:last-child{display:grid;align-content:start;gap:5px;min-width:0}
+.ndvn-match-item b{font-size:13px;line-height:1.35;color:#1d3947;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ndvn-match-item small{color:#0a8075;font-size:11px}
+.ndvn-offer{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid #edf1f3}
+.ndvn-offer>div:first-child{font-size:13px;min-width:0}
+.ndvn-offer a{color:#068378;text-decoration:none;font-weight:700}
+.ndvn-offer small{display:block;color:#6a7e8c;margin-top:5px}
+.ndvn-offer-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:12px}
+.ndvn-empty,.ndvn-alert,.ndvn-success{padding:15px;border-radius:11px;background:#f1f8f8;color:#546e7d;line-height:1.5}
+.ndvn-alert{background:#fff1e8;color:#96522f;margin:10px 0}
+.ndvn-success{background:#e8f8ef;color:#147452;margin:10px 0}
+.ndvn-pages{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.ndvn-pages a{padding:8px 12px;border:1px solid #d8e7ea;border-radius:9px;text-decoration:none}
+.ndvn-pages [aria-current=page]{background:#e3f6f1;color:#087e70}
+@media(max-width:1020px){.ndvn-map-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.ndvn-map-layout{grid-template-columns:310px minmax(0,1fr)}}
+@media(max-width:760px){
+ .ndvn-discovery{margin:12px auto 30px}.ndvn-discovery-hero{flex-direction:column;align-items:stretch;padding:16px}
+ .ndvn-map-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px;gap:9px}
+ .ndvn-map-filters button{grid-column:1/-1}
+ .ndvn-map-layout{grid-template-columns:1fr;display:flex;flex-direction:column}
+ .ndvn-map-canvas{order:0;width:100%}.ndvn-map-results-panel{order:1;width:100%;height:auto;max-height:620px}
+ #ndvn-property-map{height:390px}
+ .ndvn-map-list{max-height:560px}
+ .ndvn-form-grid{grid-template-columns:1fr;gap:12px}.ndvn-need-form,.ndvn-request-card{padding:14px}
+ .ndvn-request-top,.ndvn-offer{flex-direction:column}.ndvn-match-grid{grid-template-columns:1fr}.ndvn-offer-form{grid-template-columns:1fr}
+}
+@media(max-width:390px){.ndvn-map-filters{grid-template-columns:1fr}}
+
+.ndvn-board-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:11px;align-items:end;background:#fff;border:1px solid #dfe9ec;border-radius:16px;padding:14px;margin-bottom:17px}
+.ndvn-board-filter label{display:grid;gap:5px;font-size:13px;color:#56707f;font-weight:700}
+.ndvn-board-filter select{width:100%;min-width:0;min-height:44px;padding:9px 10px;border:1px solid #d6e5e8;border-radius:10px;background:#fff}
+.ndvn-board-filter button{min-height:44px;border:0;border-radius:10px;padding:0 15px;background:#008e83;color:#fff;font-weight:800}
+@media(max-width:760px){.ndvn-board-filter{grid-template-columns:1fr 1fr}.ndvn-board-filter button{grid-column:1/-1}}
+@media(max-width:420px){.ndvn-board-filter{grid-template-columns:1fr}}
+
+/* Fix responsive Leaflet tile sizing; show diagnostics when base-map tiles are blocked */
+#ndvn-property-map.leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important}
+#ndvn-property-map .leaflet-control-attribution{font-size:10px}
+.ndvn-tile-error{position:absolute;z-index:405;left:12px;right:12px;bottom:53px;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.96);border:1px solid #ecc7ae;box-shadow:0 8px 23px #122e4222;font-size:12px;line-height:1.5;color:#8b4b23}
+.ndvn-tile-error[hidden]{display:none!important}
+.ndvn-map-unglocated-head{padding:11px 12px;font-size:13px;background:#f4f8fa;color:#36566b;border-top:1px solid #e1e9ee;font-weight:800}
+.ndvn-map-result.is-unglocated{background:#fbfcfd}
+.ndvn-map-result.is-unglocated .ndvn-map-result-body:after{content:'Chưa gắn ghim bản đồ';font-size:11px;color:#935a22}
+.ndvn-map-empty-guide{padding:11px 12px;font-size:12px;line-height:1.55;color:#587385;background:#f5fafa}
+
+/* v3.5.16: buyer-board supports province + dependent ward filters. */
+.ndvn-board-filter{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+@media(max-width:1050px){.ndvn-board-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.ndvn-board-filter>button{grid-column:1/-1}}
+@media(max-width:420px){.ndvn-board-filter{grid-template-columns:1fr}}
+
+/* v3.5.18: multiple location chips + near-match reasoning */
+.ndvn-extra-area-panel{grid-column:1/-1;background:#f3faf9;border:1px solid #cfe7e2;border-radius:14px;padding:15px;min-width:0}
+.ndvn-extra-area-head{display:grid;gap:4px;margin-bottom:12px}
+.ndvn-extra-area-head strong{color:#12374b;font-size:15px}
+.ndvn-extra-area-head small{color:#5a7582;font-size:12px}
+.ndvn-extra-area-fields{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px}
+.ndvn-extra-area-fields label{min-width:0}
+.ndvn-extra-add{min-height:44px;background:#078e82;color:white;border:0;border-radius:10px;padding:8px 16px;font-weight:750}
+.ndvn-extra-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ndvn-extra-chip{display:inline-flex;align-items:center;gap:8px;background:white;border:1px solid #b8ded5;border-radius:999px;padding:5px 8px 5px 13px;color:#0a7068;font-size:13px}
+.ndvn-extra-chip button{border:0;background:#e3f3ef;border-radius:50%;width:26px;height:26px;color:#0a7068;font-size:18px;line-height:1}
+.ndvn-near-match{margin-top:16px;border:1px solid #dce8ee;border-radius:12px;padding:14px;background:#fafcfc}
+.ndvn-near-match>strong{display:block;margin-bottom:10px;color:#44606f}
+.ndvn-near-item{padding:8px 0;border-top:1px solid #e3edf0}
+.ndvn-near-item>small{display:block;font-size:12px;color:#aa6226;padding:4px 0}
+@media(max-width:720px){.ndvn-extra-area-fields{grid-template-columns:1fr}.ndvn-extra-add{width:100%}}
+

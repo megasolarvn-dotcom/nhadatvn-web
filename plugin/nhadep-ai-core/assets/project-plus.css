@@ -1,0 +1,66 @@
+/* NHADATVN Core 3.7.0 – Trang dự án */
+.ndpp-page{--ink:#132d42;--mut:#5f7183;--line:#e3eaef;--teal:#008e83;--soft:#f4f9fa;color:var(--ink);padding-bottom:80px}
+.ndpp-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start;margin:10px 0 16px}
+.ndpp-cover img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block}
+.ndpp-head h1{font-size:clamp(26px,3.2vw,38px);line-height:1.15;margin:8px 0 6px;letter-spacing:-.6px}
+.ndpp-loc{color:var(--mut);margin:0 0 8px;font-size:14.5px}
+.ndpp-price{font-size:24px;font-weight:850;color:#d4380d;margin:0 0 12px}
+.ndpp-badges{display:flex;flex-wrap:wrap;gap:6px}
+.ndpp-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#eef1f4;color:#38505f}
+.ndpp-selling{background:#e3f5ef;color:#17694f}.ndpp-upcoming{background:#fff3dc;color:#9a6200}.ndpp-building{background:#e8f0fe;color:#2f6bd8}.ndpp-handed{background:#eef1f4;color:#38505f}.ndpp-ver{background:#e3f5f2;color:#006d66}.ndpp-promo{background:#d4380d;color:#fff}
+.ndpp-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.ndpp-facts div{background:var(--soft);border-radius:12px;padding:9px 11px}.ndpp-facts small{display:block;color:var(--mut);font-size:12px}.ndpp-facts b{font-size:14.5px}
+.ndpp-cta{display:flex;flex-wrap:wrap;gap:8px}
+.ndpp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:var(--teal);color:#fff!important;font-weight:800;font-size:15px;text-decoration:none!important;cursor:pointer}
+.ndpp-btn:hover{background:#006d66}.ndpp-zalo{background:#0068ff}.ndpp-zalo:hover{background:#0052cc}.ndpp-ghost{background:#fff;color:var(--teal)!important;border:1.5px solid #bfe3df}.ndpp-ghost:hover{background:#f2fbf9}
+.ndpp-tabs{position:sticky;top:76px;z-index:10;display:flex;gap:4px;overflow-x:auto;margin:0 0 14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;scrollbar-width:none}
+.ndpp-tabs a{flex:none;padding:8px 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut);text-decoration:none!important}.ndpp-tabs a:hover{background:var(--soft);color:var(--teal)}
+.ndpp-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:0 0 16px}
+.ndpp-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.ndpp-plans{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.ndpp-plans img{aspect-ratio:auto;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.ndpp-sec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px;scroll-margin-top:140px}
+.ndpp-sec h2{font-size:20px;margin:0 0 10px}.ndpp-sec h3{font-size:16px;margin:14px 0 6px}
+.ndpp-video{position:relative;aspect-ratio:16/9;margin-top:12px}.ndpp-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px}
+.ndpp-tablewrap{overflow-x:auto}.ndpp-table{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 12px}
+.ndpp-table th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:700;padding:8px;border-bottom:2px solid var(--line)}.ndpp-table td{padding:10px 8px;border-bottom:1px solid var(--line)}.ndpp-table td b{color:#d4380d}
+.ndpp-policy{background:linear-gradient(180deg,#fff8ec,#fff)}
+.ndpp-countdown{display:inline-block;padding:8px 12px;border-radius:10px;background:#d4380d;color:#fff;font-weight:700;margin:0 0 10px}
+.ndpp-ticks{list-style:none;padding:0;margin:0 0 10px}.ndpp-ticks li{padding:5px 0 5px 26px;position:relative}.ndpp-ticks li::before{content:"✓";position:absolute;left:4px;color:#17694f;font-weight:900}
+.ndpp-steps{padding-left:22px;margin:0}.ndpp-steps li{padding:4px 0}
+.ndpp-map{height:320px;border-radius:14px;border:1px solid var(--line);margin:0 0 10px;z-index:1;background:var(--soft)}
+.ndpp-near{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ndpp-near li{display:flex;gap:8px;align-items:baseline;padding:9px 11px;border-radius:10px;background:var(--soft)}.ndpp-near b{color:var(--teal);white-space:nowrap}
+.ndpp-chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.ndpp-chips li{padding:6px 11px;border-radius:999px;background:#e3f5f2;color:#006d66;font-weight:650;font-size:13.5px}
+.ndpp-timeline{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid #bfe3df}.ndpp-timeline li{position:relative;padding:0 0 12px 12px}.ndpp-timeline li::before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2px solid #fff}
+.ndpp-timeline b{display:block;color:var(--teal);font-size:13.5px}
+.ndpp-faq{border-bottom:1px solid var(--line);padding:10px 0}.ndpp-faq summary{cursor:pointer;font-weight:750}.ndpp-faq p{margin:8px 0 0;color:#38505f}
+.ndpp-lead{background:linear-gradient(135deg,#0c243d,#0b4c5c);color:#fff;border:0}.ndpp-lead h2{color:#fff}.ndpp-lead .ndpp-muted{color:#cfe4ea}
+.ndpp-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ndpp-form label{display:grid;gap:4px;font-weight:700;font-size:13.5px}
+.ndpp-form input,.ndpp-form select{width:100%;box-sizing:border-box;border:0;border-radius:10px;padding:12px;font-size:16px;color:var(--ink)}
+.ndpp-form .ndpp-consent{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:13px;color:#cfe4ea}.ndpp-consent input{width:18px;height:18px;margin-top:2px}
+.ndpp-form .ndpp-btn{grid-column:1/-1;background:#14c2ae;color:#052b33!important}.ndpp-hp{position:absolute;left:-9999px}
+.ndpp-ok{padding:14px;border-radius:12px;background:#e3f5ef;color:#17584c;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ndpp-err{padding:12px;border-radius:12px;background:#fde8e8;color:#8a1c1c;font-weight:650;margin:0 0 10px}
+.ndpp-muted{color:var(--mut);font-size:14px}
+.ndpp-sticky{display:none}
+/* Danh sách */
+.ndpp-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.ndpp-filter .nd-btn{min-height:46px}
+.ndpp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
+.ndpp-card{border:1px solid #e3eaef;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(16,40,60,.05),0 6px 18px rgba(16,40,60,.06);transition:transform .18s,box-shadow .18s}
+.ndpp-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(16,40,60,.1)}
+.ndpp-card-img{position:relative;display:block;aspect-ratio:16/10;background:#e6eef1}.ndpp-card-img img{width:100%;height:100%;object-fit:cover;display:block}.ndpp-card-img>span:first-child{display:grid;place-items:center;height:100%;font-size:48px}
+.ndpp-card-img .ndpp-badge{position:absolute;top:10px;left:10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.ndpp-card-img .ndpp-promo{left:auto;right:10px}
+.ndpp-card-body{padding:14px 16px 16px}.ndpp-card-body small{color:#008e83;font-weight:750;font-size:12px}.ndpp-card-body h3{margin:4px 0 6px;font-size:17px;line-height:1.35}
+.ndpp-card .ndpp-price{font-size:18px;margin:4px 0}.ndpp-dev{color:#5f7183;font-size:13px;margin:0}.ndpp-card .ndpp-loc{font-size:13px;margin:0}
+.ndpp-myleads{margin-top:22px;padding:16px;border:1px solid #e3eaef;border-radius:16px;background:#fff}.ndpp-myleads ul{list-style:none;margin:0;padding:0}.ndpp-myleads li{padding:10px 0;border-top:1px solid #e3eaef}.ndpp-myleads small{display:block;color:#5f7183;font-size:12.5px}
+/* Form đăng dự án */
+.ndpp .ndpp-table small{display:block;color:#5f7183;font-size:12px;margin:2px 0 6px}
+.ndpp-row{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr;gap:6px;margin:0 0 6px}.ndpp-head span{font-size:12px;font-weight:700;color:#5f7183}
+@media (max-width:900px){.ndpp-hero{grid-template-columns:1fr}.ndpp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ndpp-filter{grid-template-columns:1fr 1fr}.ndpp-tabs{top:64px}}
+@media (max-width:600px){
+ .ndpp-cards{grid-template-columns:1fr}.ndpp-form{grid-template-columns:1fr}.ndpp-filter{grid-template-columns:1fr}
+ .ndpp-cta{display:none}.ndpp-sec{padding:14px}
+ .ndpp-sticky{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:55;padding:8px 10px;background:#fff;border-top:1px solid #e3eaef;box-shadow:0 -6px 18px rgba(12,36,61,.08)}
+ .ndpp-sticky a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#eef6f5;color:#006d66;font-weight:800;text-decoration:none!important}
+ .ndpp-sticky a.is-main{background:#008e83;color:#fff}
+ .ndpp-row{grid-template-columns:1fr 1fr}
+}

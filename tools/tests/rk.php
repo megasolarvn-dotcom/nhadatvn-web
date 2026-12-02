@@ -1,0 +1,11 @@
+<?php require $argv[1].'/wp-load.php';global $wpdb;$ok=function($c,$m){echo ($c?'PASS ':'FAIL ').$m."\n";};require_once ABSPATH.'wp-admin/includes/user.php';
+$f=wp_create_user('rk_f'.wp_rand(),'x'.wp_rand(),'rkf'.wp_rand().'@ex.test');$m=wp_create_user('rk_m'.wp_rand(),'x'.wp_rand(),'rkm'.wp_rand().'@ex.test');
+update_user_meta($m,'_ndvn_tier','pro');update_user_meta($m,'_ndvn_tier_until',time()+30*86400);
+$d=function($days){return ['post_date'=>date('Y-m-d H:i:s',time()-$days*86400),'post_date_gmt'=>gmdate('Y-m-d H:i:s',time()-$days*86400)];};
+$a=wp_insert_post(['post_type'=>'nd_property','post_title'=>'RK free newer','post_status'=>'publish','post_author'=>$f]+$d(2));
+$b=wp_insert_post(['post_type'=>'nd_property','post_title'=>'RK member older','post_status'=>'publish','post_author'=>$m]+$d(8));
+$q=new WP_Query(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>200,'fields'=>'ids','nd_rank_home'=>1,'post__in'=>[$a,$b],'orderby'=>'post__in']);
+$ok($wpdb->last_error==='','SQL không lỗi '.$wpdb->last_error);$ok($q->posts===[$b,$a],'tin thành viên (8 ngày) xếp trên tin miễn phí (2 ngày): '.implode(',',$q->posts));
+update_user_meta($m,'_ndvn_tier_until',time()-10);$q=new WP_Query(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>200,'fields'=>'ids','nd_rank_home'=>1,'post__in'=>[$a,$b]]);
+$ok($q->posts===[$a,$b],'hết gói → không còn ưu tiên: '.implode(',',$q->posts));
+wp_delete_post($a,true);wp_delete_post($b,true);wp_delete_user($f);wp_delete_user($m);

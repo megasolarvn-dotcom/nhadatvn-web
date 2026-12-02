@@ -1,0 +1,14 @@
+<?php require $argv[1].'/wp-load.php';$ok=function($c,$m){echo ($c?'PASS ':'FAIL ').$m."\n";};$D='NDVN_Daily_Ops';require_once ABSPATH.'wp-admin/includes/user.php';
+$D::schedule();$ok((bool)wp_next_scheduled($D::HOOK)&&(bool)wp_next_scheduled($D::DIGEST),'đã đặt lịch 6:00 và 6:30');
+$at=wp_next_scheduled($D::DIGEST);$ok(wp_date('H:i',$at)==='06:30','báo cáo lúc '.wp_date('H:i d/m',$at).' giờ VN');
+$u=wp_create_user('do_u'.wp_rand(),'x'.wp_rand(),'dou'.wp_rand().'@ex.test');
+$p=wp_insert_post(['post_type'=>'nd_property','post_title'=>'DO test nhà','post_content'=>'ngắn','post_status'=>'publish','post_author'=>$u]);wp_set_object_terms($p,'nha-rieng','nd_type');
+$l=wp_insert_post(['post_type'=>'nd_lead','post_status'=>'private','post_title'=>'lead','post_date_gmt'=>gmdate('Y-m-d H:i:s',time()-2*DAY_IN_SECONDS),'post_date'=>date('Y-m-d H:i:s',time()-2*DAY_IN_SECONDS)]);update_post_meta($l,'_nd_property',$p);
+$r=$D::run();$n=get_user_meta($u,NhaDep_AI_Notifications::META,true);$t=function($s)use($n){return (bool)array_filter((array)$n,function($x)use($s){return strpos($x['title'],$s)!==false;});};
+$ok($t('chờ bạn gọi lại'),'nhắc gọi lại khách >24h');$ok($t('Gợi ý để tin'),'gợi ý sửa tin mới');
+$c=count((array)$n);$D::run();$ok(count((array)get_user_meta($u,NhaDep_AI_Notifications::META,true))===$c,'chạy lại không nhắc trùng');
+update_user_meta($u,'_ndvn_tier','pro');update_user_meta($u,'_ndvn_tier_until',time()+3*DAY_IN_SECONDS);$D::run();$n=get_user_meta($u,NhaDep_AI_Notifications::META,true);$ok($t('hết hạn ngày')||(bool)array_filter((array)$n,function($x){return strpos($x['title'],'hết hạn ngày')!==false;}),'nhắc gia hạn gói');
+$txt=$D::digest();echo "  BÁO CÁO: $txt\n";$ok(strpos($txt,'Hôm qua:')===0,'báo cáo sáng tạo được');
+$a=get_user_meta(1,NhaDep_AI_Notifications::META,true);$ok((bool)array_filter((array)$a,function($x){return strpos($x['title'],'Báo cáo sáng')!==false;}),'quản trị nhận báo cáo sáng');
+$k=$D::indexnow_key();$ok(preg_match('/^[a-f0-9]{32}$/',$k)===1,'có khóa IndexNow');
+wp_delete_post($p,true);wp_delete_post($l,true);wp_delete_user($u);

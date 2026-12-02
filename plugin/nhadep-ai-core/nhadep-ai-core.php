@@ -2,7 +2,7 @@
 /**
  * Plugin Name: NHADATVN.VN Core
  * Description: Quan ly bat dong san, bo loc, tiep nhan khach hang va dang tin cho WordPress.
- * Version: 3.26.1
+ * Version: 3.27.0
  * Requires PHP: 7.4
  * Text Domain: nhadep-ai
  */
@@ -518,6 +518,7 @@ require_once __DIR__.'/includes/broker-assist.php';
 require_once __DIR__.'/includes/consignment.php';
 require_once __DIR__.'/includes/daily-ops.php';
 require_once __DIR__.'/includes/agent-api.php';
+require_once __DIR__.'/includes/news.php';
 require_once __DIR__.'/includes/facebook-page.php';
 /* 3.18: phone photos are shrunk in the browser before every image upload. */
 add_action('wp_enqueue_scripts',function(){if(is_user_logged_in()||is_page(['dang-tin','dang-nhu-cau']))wp_enqueue_script('ndvn-image-shrink',plugins_url('assets/image-shrink.js',__FILE__),[],(string)filemtime(__DIR__.'/assets/image-shrink.js'),false);},1);

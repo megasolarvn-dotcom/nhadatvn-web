@@ -26,7 +26,15 @@ final class NDVN_FB_Page {
  static function o(){$o=get_option(self::OPT,[]);$o=is_array($o)?$o:[];$o+=['app_id'=>'','secret'=>'','user_token'=>'','pages'=>[],'log'=>[]];
   // migrate 3.24 single page
   if(!empty($o['page_id'])&&!empty($o['token'])&&!isset($o['pages'][$o['page_id']])){$o['pages'][$o['page_id']]=['name'=>$o['page_name']??'Fanpage','token'=>$o['token'],'auto'=>(int)($o['auto']??0),'per_day'=>(int)($o['per_day']??3),'hour'=>10,'area'=>0,'last'=>'','legacy'=>1];unset($o['page_id'],$o['page_name'],$o['token'],$o['auto'],$o['per_day']);update_option(self::OPT,$o,false);}
+  if(($o['v']??0)<2){foreach($o['pages'] as $k=>$pg){$o['pages'][$k]['hour']=0;$o['pages'][$k]['news']=1;}$o['v']=2;update_option(self::OPT,$o,false);}
   return $o;}
+ const GOLD=[12,20,9,17,15];
+ /** Hours of the day this Page posts listings. hour=0 → golden hours (lunch 12h, evening 20h…), staggered by Page. */
+ static function slots($pid,$pg){$n=max(1,min(5,(int)($pg['per_day']??3)));$o=self::o();$i=array_search((string)$pid,array_map('strval',array_keys($o['pages'])),true);$off=((int)$i)%2;
+  if(empty($pg['hour'])){$s=array_slice(self::GOLD,0,$n);foreach($s as &$h)$h+=$off;unset($h);}
+  else{$s=[];for($k=0;$k<$n;$k++)$s[]=min(22,(int)$pg['hour']+$k*3);}
+  $s=array_values(array_unique($s));sort($s);return $s;}
+ static function news_hour($pid){$o=self::o();$i=array_search((string)$pid,array_map('strval',array_keys($o['pages'])),true);return 7+((int)$i)%2;}
  static function put($o){update_option(self::OPT,$o,false);}
  static function cb(){return admin_url('admin-post.php?action=ndvn_fb_callback');}
  static function back($m){wp_safe_redirect(add_query_arg('ndfb',$m,NhaDep_AI_Operations::page_url('fanpage')));exit;}
@@ -62,10 +70,10 @@ final class NDVN_FB_Page {
   return array_values($out);}
  static function perms(){$o=self::o();if(!$o['user_token'])return [];$r=self::api('GET','/me/permissions',['access_token'=>$o['user_token']]);if(is_wp_error($r))return [];$m=[];foreach(($r['data']??[]) as $x)$m[$x['permission']]=$x['status'];return $m;}
  static function act_add(){self::guard('ndvn_fb_add');$want=array_map(function($v){return preg_replace('/\D/','',(string)$v);},(array)wp_unslash($_POST['pids']??[]));$p=self::pages();if(is_wp_error($p))self::back('err:'.$p->get_error_message());
-  $o=self::o();$n=0;$h=[10,14,19,8,16,20,11,17];foreach($p as $x)if(in_array($x['id'],$want,true)&&!isset($o['pages'][$x['id']])){$o['pages'][$x['id']]=['name'=>$x['name'],'token'=>$x['access_token'],'auto'=>1,'per_day'=>3,'hour'=>$h[count($o['pages'])%count($h)],'area'=>0,'last'=>''];$n++;}
+  $o=self::o();$n=0;$h=[10,14,19,8,16,20,11,17];foreach($p as $x)if(in_array($x['id'],$want,true)&&!isset($o['pages'][$x['id']])){$o['pages'][$x['id']]=['name'=>$x['name'],'token'=>$x['access_token'],'auto'=>1,'per_day'=>3,'hour'=>0,'news'=>1,'area'=>0,'last'=>''];$n++;}
   self::put($o);self::back($n?'added':'nopage');}
  static function act_pset(){self::guard('ndvn_fb_pset');$o=self::o();$id=self::pid();if(!isset($o['pages'][$id]))self::back('nopage');
-  $o['pages'][$id]['auto']=!empty($_POST['auto'])?1:0;$o['pages'][$id]['per_day']=max(1,min(5,(int)($_POST['per_day']??3)));$o['pages'][$id]['hour']=max(6,min(22,(int)($_POST['hour']??10)));
+  $o['pages'][$id]['auto']=!empty($_POST['auto'])?1:0;$o['pages'][$id]['per_day']=max(1,min(5,(int)($_POST['per_day']??3)));$hr=(int)($_POST['hour']??0);$o['pages'][$id]['hour']=$hr?max(6,min(22,$hr)):0;$o['pages'][$id]['news']=!empty($_POST['news'])?1:0;
   $a=absint($_POST['area']??0);$o['pages'][$id]['area']=($a&&get_term($a,'nd_location'))?$a:0;self::put($o);self::back('saved');}
  static function act_remove(){self::guard('ndvn_fb_remove');$o=self::o();unset($o['pages'][self::pid()]);self::put($o);self::back('removed');}
  static function act_forget(){self::guard('ndvn_fb_forget');$o=self::o();$o['user_token']='';self::put($o);self::back('saved');}
@@ -88,6 +96,7 @@ final class NDVN_FB_Page {
   arsort($sc);return array_slice(array_keys($sc),0,$n);
  }
  static function caption($id,$pid=''){
+  if(get_post_type($id)==='post'){$ex=trim(wp_strip_all_tags(get_the_excerpt($id)));if($ex==='')$ex=mb_substr(trim(preg_replace('/\s+/u',' ',wp_strip_all_tags(strip_shortcodes((string)get_post_field('post_content',$id))))),0,260).'…';$tg=wp_get_post_tags($id,['fields'=>'names']);$tg=$tg?' #'.implode(' #',array_map(function($x){return preg_replace('/[^\p{L}\p{N}]/u','',$x);},array_slice($tg,0,3))):'';return '📰 '.wp_strip_all_tags(get_the_title($id))."\n\n".$ex."\n\n👉 Đọc tiếp: ".get_permalink($id)."\n#tintucnhadat #batdongsan".$tg;}
   $t=wp_strip_all_tags(get_the_title($id));$price=function_exists('nd_price')?wp_strip_all_tags(nd_price($id)):'';$area=(float)get_post_meta($id,'_nd_area',true);
   $loc=function_exists('nd_location_label')?wp_strip_all_tags(nd_location_label($id,'')):'';$ty=wp_get_post_terms($id,'nd_type',['fields'=>'names']);$ty=is_wp_error($ty)||!$ty?'':$ty[0];
   $d=trim(preg_replace('/\s+/u',' ',wp_strip_all_tags((string)get_post_field('post_content',$id))));$d=mb_substr(preg_replace('/(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){8,9}/','',$d),0,220);$d.=mb_strlen($d)>=220?'…':'';
@@ -107,12 +116,18 @@ final class NDVN_FB_Page {
  }
  static function hourly(){
   $o=self::o();$h=(int)wp_date('G');$today=wp_date('Ymd');$errs=[];
-  foreach($o['pages'] as $pid=>$pg){if(empty($pg['auto'])||empty($pg['token'])||(int)$pg['hour']!==$h||($pg['last']??'')===$today)continue;
-   $o=self::o();$o['pages'][$pid]['last']=$today;self::put($o);
-   foreach(self::pick($pid,(int)$pg['per_day']) as $id){$r=self::post($pid,$id);if(is_wp_error($r)){$errs[]=$pg['name'].': '.$r->get_error_message();break;}sleep(3);}}
+  foreach($o['pages'] as $pid=>$pg){if(empty($pg['auto'])||empty($pg['token']))continue;$pid=(string)$pid;
+   $d=(is_array($pg['done']??null)&&($pg['done']['d']??'')===$today)?$pg['done']:['d'=>$today,'n'=>0,'news'=>0];
+   // news article of the morning
+   if(!empty($pg['news'])&&!$d['news']&&$h>=self::news_hour($pid)&&$h<12&&($a=self::news_pick($pid))){$d['news']=1;self::save_done($pid,$d);$r=self::post($pid,$a);if(is_wp_error($r))$errs[]=$pg['name'].': '.$r->get_error_message();}
+   // listings: one post per golden hour that has come
+   $due=count(array_filter(self::slots($pid,$pg),function($x)use($h){return $x<=$h;}));
+   if($d['n']<$due&&$h<=22){$ids=self::pick($pid,1);$d['n']=$due;self::save_done($pid,$d);if($ids){$r=self::post($pid,$ids[0]);if(is_wp_error($r))$errs[]=$pg['name'].': '.$r->get_error_message();}}}
   if($errs&&class_exists('NhaDep_AI_Notifications'))foreach(get_users(['role'=>'administrator','fields'=>'ID']) as $a)NhaDep_AI_Notifications::add((int)$a,'crm','⚠️ Đăng Fanpage bị lỗi',mb_substr(implode(' · ',$errs),0,250).' – vào Điều hành → Fanpage, bấm “Kết nối Facebook” để làm mới quyền.',NhaDep_AI_Operations::page_url('fanpage'));
  }
-
+ static function save_done($pid,$d){$o=self::o();if(isset($o['pages'][$pid])){$o['pages'][$pid]['done']=$d;$o['pages'][$pid]['last']=$d['d'];self::put($o);}}
+ /** Newest Tin tức article (≤36h) not yet shared on this Page. */
+ static function news_pick($pid){if(!class_exists('NDVN_News'))return 0;foreach(get_posts(['post_type'=>'post','post_status'=>'publish','category_name'=>NDVN_News::CAT,'numberposts'=>3,'fields'=>'ids','date_query'=>[['after'=>gmdate('Y-m-d H:i:s',time()-36*HOUR_IN_SECONDS),'column'=>'post_date_gmt']]]) as $id)if(!get_post_meta($id,'_ndvn_fb_p_'.$pid,true))return (int)$id;return 0;}
  /* ---------- tab ---------- */
  static function area_options($sel){$o='<option value="0">Mọi khu vực</option>';$prov=get_terms(['taxonomy'=>'nd_location','hide_empty'=>true,'parent'=>0]);
   if(!is_wp_error($prov))foreach($prov as $p){$o.='<option value="'.(int)$p->term_id.'"'.selected($sel,$p->term_id,false).'>'.esc_html($p->name).' (toàn tỉnh/thành)</option>';
@@ -124,14 +139,14 @@ final class NDVN_FB_Page {
   $msg=strpos($f,'err:')===0?'Facebook báo lỗi: '.sanitize_text_field(substr($f,4)):($m[sanitize_key($f)]??'');
   $nf=function($n){return wp_nonce_field($n,'_ndfb',true,false);};$hid=function($k,$v){return '<input type="hidden" name="'.$k.'" value="'.esc_attr($v).'">';};
   echo '<div class="nd-ops-panel ndfb"><h3>📘 Đăng tin lên Fanpage</h3>'.($msg?'<p class="ndfb-flash">'.esc_html($msg).'</p>':'');
-  echo '<p class="ndfb-sub">Web tự đăng tin mới đẹp nhất (≥2 ảnh, có giá; ưu tiên ký gửi & thành viên) lên các Fanpage <b>của bạn</b> qua API chính thức của Facebook. Mỗi trang có khu vực, giờ đăng và số tin riêng; cùng một tin sang trang khác sẽ được viết khác đi và đăng giờ khác để Facebook không coi là spam. Số điện thoại trong mô tả được bỏ đi.</p>';
+  echo '<p class="ndfb-sub">Web tự đăng tin mới đẹp nhất (≥2 ảnh, có giá; ưu tiên ký gửi & thành viên) lên các Fanpage <b>của bạn</b> qua API chính thức của Facebook. Mỗi trang có khu vực, giờ đăng và số tin riêng; mặc định đăng vào <b>giờ vàng</b> (12h trưa, 20h tối, 9h, 17h…) – mỗi giờ 1 tin, không dồn cùng lúc; bài Tin tức mới được chia sẻ lúc 7h sáng; cùng một tin sang trang khác sẽ được viết khác đi và đăng giờ khác để Facebook không coi là spam. Số điện thoại trong mô tả được bỏ đi.</p>';
   // connected pages
   if($o['pages']){echo '<h4>Fanpage đang đăng ('.count($o['pages']).')</h4><ul class="ndfb-pages">';
    foreach($o['pages'] as $pid=>$pg){$n=0;foreach($o['log'] as $l)if(($l['pid']??'')===(string)$pid&&$l['ok']&&$l['at']>time()-7*DAY_IN_SECONDS)$n++;
-    echo '<li><div class="ndfb-ph"><b>'.esc_html($pg['name']).'</b><small>'.(!empty($pg['auto'])?'Đang tự đăng · '.(int)$pg['per_day'].' tin lúc '.(int)$pg['hour'].':05':'Đang tắt').' · '.$n.' bài/7 ngày</small></div>'
+    echo '<li><div class="ndfb-ph"><b>'.esc_html($pg['name']).'</b><small>'.(!empty($pg['auto'])?'Đang tự đăng · '.(int)$pg['per_day'].' tin/ngày lúc '.implode('h, ',self::slots($pid,$pg)).'h'.(!empty($pg['news'])?' · tin tức '.self::news_hour($pid).'h sáng':''):'Đang tắt').' · '.$n.' bài/7 ngày</small></div>'
      .'<details><summary>Cài đặt</summary><form class="ndfb-form" method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_pset').$hid('pid',$pid).$nf('ndvn_fb_pset')
      .'<label class="ndfb-chk"><input type="checkbox" name="auto" value="1"'.checked(!empty($pg['auto']),true,false).'> Tự đăng mỗi ngày</label>'
-     .'<label>Khu vực tin<select name="area">'.self::area_options((int)$pg['area']).'</select></label><label>Giờ đăng<select name="hour">';$hs='';for($i=6;$i<=22;$i++)$hs.='<option value="'.$i.'"'.selected((int)$pg['hour'],$i,false).'>'.$i.':05</option>';
+     .'<label>Khu vực tin<select name="area">'.self::area_options((int)$pg['area']).'</select></label><label class="ndfb-chk"><input type="checkbox" name="news" value="1"'.checked(!empty($pg['news']),true,false).'> Chia sẻ bài Tin tức mới (buổi sáng)</label><label>Giờ đăng tin<select name="hour">';$hs='<option value="0"'.selected((int)$pg['hour'],0,false).'>Tự động – giờ vàng (12h trưa, 20h tối…)</option>';for($i=6;$i<=22;$i++)$hs.='<option value="'.$i.'"'.selected((int)$pg['hour'],$i,false).'>Bắt đầu từ '.$i.'h (cách nhau 3 tiếng)</option>';
     echo $hs.'</select></label><label>Số tin mỗi ngày<select name="per_day">';for($i=1;$i<=5;$i++)echo '<option'.selected((int)$pg['per_day'],$i,false).'>'.$i.'</option>';
     echo '</select></label><button class="ndvn-app-primary">Lưu</button></form><div class="ndfb-row"><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_test').$hid('pid',$pid).$nf('ndvn_fb_test').'<button>Đăng thử 1 tin</button></form><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_remove').$hid('pid',$pid).$nf('ndvn_fb_remove').'<button onclick="return confirm(\'Gỡ trang này?\')">Gỡ trang</button></form></div></details></li>';}
    echo '</ul>';}

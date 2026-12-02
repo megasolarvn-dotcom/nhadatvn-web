@@ -17,7 +17,7 @@
    <?php endforeach; ?>
   </nav>
   <nav aria-label="Về NHADATVN" class="ndvn-footer-links"><h2>Hỗ trợ &amp; thông tin</h2>
-   <?php foreach(['ve-chung-toi'=>'Về chúng tôi','gop-y-bao-loi'=>'Góp ý / Báo lỗi','sitemap'=>'Sitemap','thi-truong-bat-dong-san'=>'Giá thị trường tham khảo','goi-thuong-mai'=>'Gói đăng tin & quảng bá','dang-tin'=>'Đăng tin bất động sản'] as $slug=>$label): ?>
+   <?php foreach(['ve-chung-toi'=>'Về chúng tôi','gop-y-bao-loi'=>'Góp ý / Báo lỗi','sitemap'=>'Sitemap','thi-truong-bat-dong-san'=>'Giá thị trường tham khảo','tin-tuc'=>'Tin tức nhà đất','goi-thuong-mai'=>'Gói đăng tin & quảng bá','dang-tin'=>'Đăng tin bất động sản'] as $slug=>$label): ?>
      <a href="<?php echo esc_url(home_url('/'.$slug.'/')); ?>"><?php echo esc_html($label); ?></a>
    <?php endforeach; ?>
   </nav>

@@ -8,6 +8,7 @@ require_once __DIR__.'/performance.php';
 add_action('after_setup_theme',function(){add_theme_support('title-tag');add_theme_support('post-thumbnails');add_theme_support('html5',['search-form','gallery','caption','style','script']);register_nav_menus(['primary'=>'Menu chính']);add_image_size('nd-card',800,550,true);});
 add_action('wp_enqueue_scripts',function(){wp_enqueue_style('nd-main',get_stylesheet_uri(),[], (string)filemtime(get_stylesheet_directory().'/style.css'));});
 add_action('wp_enqueue_scripts',function(){$f=get_template_directory().'/brand-colors.css';if(is_readable($f))wp_enqueue_style('nd-brand-colors',get_template_directory_uri().'/brand-colors.css',[],(string)filemtime($f));},200);
+add_action('wp_enqueue_scripts',function(){if(!(is_singular('post')||is_category()||is_home()||is_front_page()))return;$f=get_template_directory().'/news.css';if(is_readable($f))wp_enqueue_style('nd-news',get_template_directory_uri().'/news.css',['nd-main'],(string)filemtime($f));},45);
 add_action('wp_enqueue_scripts',function(){$f=get_template_directory().'/ui-refresh.css';if(is_readable($f))wp_enqueue_style('nd-ui-refresh',get_template_directory_uri().'/ui-refresh.css',['nd-main'],(string)filemtime($f));},40);
 function nd_money_format($value){
  $v=(float)$value;if($v<=0)return 'Liên hệ';

@@ -33,6 +33,7 @@ $nd_listing_url = home_url('/dang-tin/');
     <a href="<?php echo esc_url(home_url('/du-an/')); ?>"<?php echo $ndvn_cur(home_url('/du-an/')); ?>>Dự án</a>
     <a href="<?php echo esc_url(home_url('/moi-gioi/')); ?>"<?php echo $ndvn_cur(home_url('/moi-gioi/')); ?>>Môi giới</a>
     <a href="<?php echo esc_url(home_url('/thi-truong-bat-dong-san/')); ?>"<?php echo $ndvn_cur(home_url('/thi-truong-bat-dong-san/')); ?>>Giá thị trường</a>
+    <a href="<?php echo esc_url(home_url('/tin-tuc/')); ?>"<?php echo $ndvn_cur(home_url('/tin-tuc/')); ?>>Tin tức</a>
    <?php } ?>
   </nav>
   <div class="nd-header-actions">

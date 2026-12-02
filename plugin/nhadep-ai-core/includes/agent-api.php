@@ -36,6 +36,7 @@ final class NDVN_Agent_API {
   register_rest_route(self::NS,'/seo',$p+['methods'=>'GET','callback'=>[__CLASS__,'seo']]);
   register_rest_route(self::NS,'/notify',$p+['methods'=>'POST','callback'=>[__CLASS__,'notify']]);
   register_rest_route(self::NS,'/draft',$p+['methods'=>'POST','callback'=>[__CLASS__,'draft']]);
+  register_rest_route(self::NS,'/article',$p+['methods'=>'POST','callback'=>[__CLASS__,'article']]);
   register_rest_route(self::NS,'/deploy',$p+['methods'=>'POST','callback'=>[__CLASS__,'deploy']]);
   register_rest_route(self::NS,'/backups',$p+['methods'=>'GET','callback'=>[__CLASS__,'backups']]);
   register_rest_route(self::NS,'/restore',$p+['methods'=>'POST','callback'=>[__CLASS__,'restore']]);
@@ -92,6 +93,13 @@ final class NDVN_Agent_API {
   if(is_wp_error($id))return $id;update_post_meta($id,'_ndvn_ai_draft',time());
   $kw=sanitize_text_field((string)$r->get_param('keyword'));if($kw)update_post_meta($id,'_ndvn_ai_keyword',$kw);
   self::log('draft',$t);return ['id'=>$id,'edit'=>get_edit_post_link($id,''),'status'=>'draft'];
+ }
+ /** Publish a news article into Tin tức (AI editor). Max 2/day. */
+ static function article(WP_REST_Request $r){
+  if(!class_exists('NDVN_News'))return new WP_Error('ndvn_off','Chưa bật mục Tin tức.',['status'=>400]);
+  if(!self::limit('article',2))return new WP_Error('ndvn_rl','Quá 2 bài/ngày.',['status'=>429]);
+  $res=NDVN_News::publish(['title'=>$r->get_param('title'),'content'=>$r->get_param('content'),'excerpt'=>$r->get_param('excerpt'),'keyword'=>$r->get_param('keyword'),'tags'=>$r->get_param('tags'),'sources'=>$r->get_param('sources')]);
+  if(!is_wp_error($res))self::log('article',$res['url']);return $res;
  }
  static function bkdir(){$d=WP_CONTENT_DIR.'/'.self::BK;if(!is_dir($d)){wp_mkdir_p($d);@file_put_contents($d.'/index.php','<?php // silence');@file_put_contents($d.'/.htaccess',"Require all denied\nDeny from all\n");}return $d;}
  static function target($kind){return $kind==='theme'?get_theme_root().'/nhadep-ai-theme':dirname(__DIR__);}

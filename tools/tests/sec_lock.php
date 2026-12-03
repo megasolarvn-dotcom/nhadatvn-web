@@ -1,0 +1,15 @@
+<?php define('WP_USE_THEMES',false);$_SERVER['REMOTE_ADDR']='125.212.1.1';require $argv[1].'/wp-load.php';
+update_option('ndvn_sec_ips',['ips'=>[md5('125.212.1.1')=>1],'n'=>50]);
+$a=get_users(['role'=>'administrator','number'=>1])[0];$L=$a->user_login;
+foreach(['HTTP_X_REAL_IP','HTTP_X_FORWARDED_FOR'] as $h)unset($_SERVER[$h]);
+echo (NDVN_Security::ip_unknown()?'PASS':'FAIL')." ip unknown when shared, no header\n";
+delete_transient(NDVN_Security::lock_key($L));
+for($i=0;$i<5;$i++)NDVN_Security::failed($L);
+$st=get_transient(NDVN_Security::lock_key($L));$m=round(($st['until']-time())/60);echo ($m==15?'PASS':'FAIL')." lock 15 min ($m)\n";
+$r=NDVN_Security::gate(null,$L,'x');echo (is_wp_error($r)?'PASS':'FAIL')." locked without cookie\n";
+$_COOKIE['ndvn_td']=NDVN_Security::td_sig($a->ID);$r=NDVN_Security::gate(null,$L,'x');echo (!is_wp_error($r)?'PASS':'FAIL')." trusted device passes\n";
+$_COOKIE['ndvn_td']='bad';$r=NDVN_Security::gate(null,$L,'x');echo (is_wp_error($r)?'PASS':'FAIL')." bad cookie blocked\n";unset($_COOKIE['ndvn_td']);
+$_SERVER['HTTP_X_FORWARDED_FOR']='1.2.3.4, 8.8.4.4';echo (NDVN_Security::ip()==='8.8.4.4'?'PASS':'FAIL')." real ip from XFF (last)\n";
+$_SERVER['HTTP_X_REAL_IP']='9.9.9.9';echo (NDVN_Security::ip()==='9.9.9.9'?'PASS':'FAIL')." real ip from X-Real-IP\n";
+echo (!NDVN_Security::ip_unknown()?'PASS':'FAIL')." ip known with header\n";
+delete_transient(NDVN_Security::lock_key($L));delete_option('ndvn_sec_ips');

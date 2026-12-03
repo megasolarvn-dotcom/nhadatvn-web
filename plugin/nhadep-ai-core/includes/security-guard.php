@@ -47,14 +47,21 @@ final class NDVN_Security {
  }
 
  /* ---------- IP ---------- */
+ /** IP thật của khách. Nếu web đứng sau proxy/WAF (REMOTE_ADDR riêng tư, hoặc mọi yêu cầu cùng 1 IP) thì đọc header do proxy gắn. */
  static function ip(){
   $r=(string)($_SERVER['REMOTE_ADDR']??'');
-  $private=!filter_var($r,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE);
-  if($private)foreach(['HTTP_X_REAL_IP','HTTP_X_FORWARDED_FOR','HTTP_CF_CONNECTING_IP'] as $h)if(!empty($_SERVER[$h])){foreach(explode(',',(string)$_SERVER[$h]) as $c){$c=trim($c);if(filter_var($c,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))return $c;}}
+  $pub=function($c){$c=trim($c);return filter_var($c,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE)?$c:'';};
+  $behind=!$pub($r)||self::shared_ip();
+  if($behind){
+   foreach(['HTTP_X_REAL_IP','HTTP_CF_CONNECTING_IP','HTTP_TRUE_CLIENT_IP'] as $h)if(!empty($_SERVER[$h])&&($c=$pub((string)$_SERVER[$h]))&&$c!==$r)return $c;
+   if(!empty($_SERVER['HTTP_X_FORWARDED_FOR'])){$l=array_reverse(explode(',',(string)$_SERVER['HTTP_X_FORWARDED_FOR']));foreach($l as $c)if(($c=$pub($c))&&$c!==$r)return $c;} // proxy gắn IP thật ở CUỐI
+  }
   return $r;
  }
+ /** true khi không biết IP thật (mọi người chung 1 IP) → chỉ khóa ngắn để kẻ dò không khóa được chủ web lâu */
+ static function ip_unknown(){return self::shared_ip()&&self::ip()===(string)($_SERVER['REMOTE_ADDR']??'');}
  static function mask($ip){return preg_replace('/(\d+)\.(\d+)$/','x.x',preg_replace('/:[0-9a-f]*:[0-9a-f]*$/i',':x:x',$ip));}
- static function key($ip){return 'ndvn_sec_f_'.md5($ip.wp_salt());}
+ static function key($ip){return 'ndvn_sec_f2_'.md5($ip.wp_salt());} // f2: 3.31.1 bỏ các lần khóa cũ
  /** Khi mọi yêu cầu đều đến từ cùng 1 IP (proxy giấu IP thật) → khóa theo IP + tên đăng nhập để không khóa nhầm mọi người. */
  static function shared_ip(){$s=get_option('ndvn_sec_ips',[]);return is_array($s)&&count($s['ips']??[])===1&&($s['n']??0)>=30;}
  static function seen($ip){$s=get_option('ndvn_sec_ips',['ips'=>[],'n'=>0]);if(!is_array($s))$s=['ips'=>[],'n'=>0];$h=md5($ip);if(count($s['ips'])<20)$s['ips'][$h]=1;$s['n']=min(1000,(int)$s['n']+1);update_option('ndvn_sec_ips',$s,false);}
@@ -64,22 +71,29 @@ final class NDVN_Security {
  static function gate($user,$username,$password){
   if($username===''||$username===null)return $user;
   $k=self::lock_key($username);$st=get_transient($k);
-  if(is_array($st)&&($st['until']??0)>time()){
+  if(is_array($st)&&($st['until']??0)>time()&&!self::trusted($username)){
    $min=max(1,(int)ceil(($st['until']-time())/60));
    return new WP_Error('ndvn_locked','Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau '.$min.' phút.');
   }
   return $user;
  }
  static function failed($username){
-  $ip=self::ip();self::seen($ip);$k=self::lock_key($username);$st=get_transient($k);$st=is_array($st)?$st:['n'=>0,'until'=>0,'locks'=>0];
+  $ip=self::ip();self::seen((string)($_SERVER['REMOTE_ADDR']??''));$k=self::lock_key($username);$st=get_transient($k);$st=is_array($st)?$st:['n'=>0,'until'=>0,'locks'=>0];
   $st['n']++;
-  if($st['n']>=self::MAX){$st['locks']++;$mins=$st['locks']>=3?24*60:($st['locks']==2?120:30);$st['until']=time()+$mins*MINUTE_IN_SECONDS;$st['n']=0;
+  if($st['n']>=self::MAX){$st['locks']++;$mins=self::ip_unknown()?15:($st['locks']>=3?24*60:($st['locks']==2?120:30));$st['until']=time()+$mins*MINUTE_IN_SECONDS;$st['n']=0;
    self::log('lock','Khóa đăng nhập '.$mins.' phút · IP '.self::mask($ip).' · tên thử: '.mb_substr(sanitize_user((string)$username),0,40));}
   set_transient($k,$st,DAY_IN_SECONDS);
   $c='ndvn_sec_fails_'.wp_date('Ymd');set_transient($c,(int)get_transient($c)+1,3*DAY_IN_SECONDS);
  }
+ /** Thiết bị tin cậy: trình duyệt đã đăng nhập thành công trước đây không bị khóa vì người khác dò mật khẩu */
+ const TD='ndvn_td';
+ static function td_sig($uid){return hash_hmac('sha256','td|'.$uid,wp_salt('auth'));}
+ static function trusted($username){
+  $u=get_user_by('login',(string)$username);if(!$u&&is_email($username))$u=get_user_by('email',$username);if(!$u)return false;
+  $c=(string)($_COOKIE[self::TD]??'');return $c!==''&&hash_equals(self::td_sig($u->ID),$c);}
  static function ok($login,$user){
-  $ip=self::ip();self::seen($ip);delete_transient(self::lock_key($login));
+  if(!headers_sent())setcookie(self::TD,self::td_sig($user->ID),['expires'=>time()+180*DAY_IN_SECONDS,'path'=>'/','secure'=>is_ssl(),'httponly'=>true,'samesite'=>'Lax']);
+  $ip=self::ip();self::seen((string)($_SERVER['REMOTE_ADDR']??''));delete_transient(self::lock_key($login));
   if(in_array('administrator',(array)$user->roles,true)){
    $known=(array)get_user_meta($user->ID,'_ndvn_sec_ips',true);$h=md5($ip.wp_salt());
    if(!in_array($h,$known,true)){
@@ -165,7 +179,7 @@ final class NDVN_Security {
   global $wp_version;$s=get_option(self::SCAN,[]);$l=array_slice((array)get_option(self::LOG,[]),-30);
   $locks=count(array_filter($l,function($x){return ($x['t']??'')==='lock'&&$x['at']>time()-DAY_IN_SECONDS;}));
   $admins=get_users(['role'=>'administrator']);$weak=[];foreach($admins as $u)if(in_array(strtolower($u->user_login),['admin','administrator','adminseo','root','test'],true))$weak[]=$u->user_login;
-  return ['wp'=>$wp_version,'php'=>PHP_VERSION,'ssl'=>is_ssl(),'scan'=>$s,'locks_24h'=>$locks,'fails_today'=>(int)get_transient('ndvn_sec_fails_'.wp_date('Ymd')),'shared_ip_mode'=>self::shared_ip(),
+  return ['wp'=>$wp_version,'php'=>PHP_VERSION,'ssl'=>is_ssl(),'scan'=>$s,'locks_24h'=>$locks,'fails_today'=>(int)get_transient('ndvn_sec_fails_'.wp_date('Ymd')),'shared_ip_mode'=>self::shared_ip(),'ip_known'=>!self::ip_unknown(),'proxy_headers'=>array_values(array_filter(['HTTP_X_REAL_IP','HTTP_X_FORWARDED_FOR','HTTP_CF_CONNECTING_IP','HTTP_TRUE_CLIENT_IP'],function($h){return !empty($_SERVER[$h]);})),
    'admins'=>count($admins),'guessable_admin_names'=>$weak,'file_edit_disabled'=>true,'xmlrpc'=>'off','user_enum'=>'blocked','mail'=>get_option('ndvn_mail_stat',[]),'log'=>$l];
  }
 
@@ -178,7 +192,7 @@ final class NDVN_Security {
   $row=function($ok,$t,$d=''){return '<li class="'.($ok?'ok':'bad').'"><b>'.($ok?'✓':'⚠').' '.esc_html($t).'</b>'.($d?'<small>'.esc_html($d).'</small>':'').'</li>';};
   echo '<div class="nd-ops-panel ndsec"><h3>🛡️ An ninh web</h3>'.(!empty($_GET['ndsec'])?'<p class="ndsec-flash">Đã quét xong.</p>':'');
   echo '<ul class="ndsec-list">';
-  echo $row(true,'Chống dò mật khẩu','Sai 5 lần → khóa 30 phút, lần 2: 2 giờ, lần 3: 24 giờ. 24h qua: '.$r['locks_24h'].' lần khóa, '.$r['fails_today'].' lần sai hôm nay.');
+  echo $row(true,'Chống dò mật khẩu','Sai 5 lần → khóa 30 phút, lần 2: 2 giờ, lần 3: 24 giờ (khi web không biết IP thật: khóa 15 phút). Máy đã từng đăng nhập thành công không bị khóa. 24h qua: '.$r['locks_24h'].' lần khóa, '.$r['fails_today'].' lần sai hôm nay.');
   echo $row(true,'Ẩn tên đăng nhập quản trị','Chặn dò tên qua ?author= và /wp-json/wp/v2/users.');
   $ms=$r['mail'];$mf=(int)($ms['fail']??0);$ml=$ms['last']??null;
   echo $row($mf===0,'Gửi email (quên mật khẩu, thông báo)','Hôm nay: '.(int)($ms['ok']??0).' email gửi được, '.$mf.' lỗi.'.(!empty($ms['last_ok'])?' Lần gửi được gần nhất: '.wp_date('H:i d/m',$ms['last_ok']).'.':'').($ml?' Lỗi gần nhất ('.wp_date('H:i d/m',$ml['at']).'): '.esc_html($ml['err']):''));

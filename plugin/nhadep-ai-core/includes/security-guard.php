@@ -14,7 +14,11 @@ final class NDVN_Security {
   add_filter('authenticate',[__CLASS__,'gate'],99,3);
   add_action('wp_login_failed',[__CLASS__,'failed']);
   add_action('wp_login',[__CLASS__,'ok'],10,2);
-  add_filter('login_errors',function(){return '<strong>Lỗi:</strong> Tên đăng nhập hoặc mật khẩu chưa đúng.';});
+  // chỉ che lỗi ở form ĐĂNG NHẬP; trang Quên mật khẩu / Đặt lại mật khẩu giữ thông báo thật (vd không gửi được email)
+  add_filter('login_errors',function($m){$a=$_REQUEST['action']??'login';return in_array($a,['login',''],true)&&empty($_GET['checkemail'])?'<strong>Lỗi:</strong> Tên đăng nhập hoặc mật khẩu chưa đúng.':$m;});
+  // --- email: ghi lại lần gửi lỗi/thành công (không lưu địa chỉ email) ---
+  add_action('wp_mail_failed',[__CLASS__,'mail_fail']);
+  add_action('wp_mail_succeeded',function(){self::mail_count('ok');});
   add_filter('xmlrpc_enabled','__return_false');
   add_filter('xmlrpc_methods',function(){return [];});
   // --- hide usernames ---
@@ -152,12 +156,17 @@ final class NDVN_Security {
  static function versions(){$f=WP_PLUGIN_DIR.'/nhadep-ai-core/nhadep-ai-core.php';$d=is_file($f)?get_file_data($f,['v'=>'Version']):['v'=>''];return $d['v'].'|'.wp_get_theme()->get('Version');}
 
  /** Tóm tắt cho trợ lý AI và tab. Không chứa mật khẩu/khóa. */
+ static function mail_count($k){$o=get_option('ndvn_mail_stat',[]);$d=wp_date('Ymd');if(($o['d']??'')!==$d)$o=['d'=>$d,'ok'=>0,'fail'=>0,'last'=>$o['last']??null,'last_ok'=>$o['last_ok']??null];$o[$k]=(int)($o[$k]??0)+1;if($k==='ok')$o['last_ok']=time();update_option('ndvn_mail_stat',$o,false);}
+ static function mail_fail($e){self::mail_count('fail');$o=get_option('ndvn_mail_stat',[]);
+  $msg=is_wp_error($e)?$e->get_error_message():'';$msg=preg_replace('/[^\s@<>]+@[^\s@<>]+/','[email]',wp_strip_all_tags((string)$msg));
+  $d=is_wp_error($e)?(array)$e->get_error_data():[];$subj=isset($d['subject'])?mb_substr(wp_strip_all_tags($d['subject']),0,80):'';
+  $o['last']=['at'=>time(),'err'=>mb_substr($msg,0,200),'subject'=>$subj];update_option('ndvn_mail_stat',$o,false);}
  static function report(){
   global $wp_version;$s=get_option(self::SCAN,[]);$l=array_slice((array)get_option(self::LOG,[]),-30);
   $locks=count(array_filter($l,function($x){return ($x['t']??'')==='lock'&&$x['at']>time()-DAY_IN_SECONDS;}));
   $admins=get_users(['role'=>'administrator']);$weak=[];foreach($admins as $u)if(in_array(strtolower($u->user_login),['admin','administrator','adminseo','root','test'],true))$weak[]=$u->user_login;
   return ['wp'=>$wp_version,'php'=>PHP_VERSION,'ssl'=>is_ssl(),'scan'=>$s,'locks_24h'=>$locks,'fails_today'=>(int)get_transient('ndvn_sec_fails_'.wp_date('Ymd')),'shared_ip_mode'=>self::shared_ip(),
-   'admins'=>count($admins),'guessable_admin_names'=>$weak,'file_edit_disabled'=>true,'xmlrpc'=>'off','user_enum'=>'blocked','log'=>$l];
+   'admins'=>count($admins),'guessable_admin_names'=>$weak,'file_edit_disabled'=>true,'xmlrpc'=>'off','user_enum'=>'blocked','mail'=>get_option('ndvn_mail_stat',[]),'log'=>$l];
  }
 
  /* ---------- tab ---------- */
@@ -171,6 +180,8 @@ final class NDVN_Security {
   echo '<ul class="ndsec-list">';
   echo $row(true,'Chống dò mật khẩu','Sai 5 lần → khóa 30 phút, lần 2: 2 giờ, lần 3: 24 giờ. 24h qua: '.$r['locks_24h'].' lần khóa, '.$r['fails_today'].' lần sai hôm nay.');
   echo $row(true,'Ẩn tên đăng nhập quản trị','Chặn dò tên qua ?author= và /wp-json/wp/v2/users.');
+  $ms=$r['mail'];$mf=(int)($ms['fail']??0);$ml=$ms['last']??null;
+  echo $row($mf===0,'Gửi email (quên mật khẩu, thông báo)','Hôm nay: '.(int)($ms['ok']??0).' email gửi được, '.$mf.' lỗi.'.(!empty($ms['last_ok'])?' Lần gửi được gần nhất: '.wp_date('H:i d/m',$ms['last_ok']).'.':'').($ml?' Lỗi gần nhất ('.wp_date('H:i d/m',$ml['at']).'): '.esc_html($ml['err']):''));
   echo $row(true,'Tắt XML-RPC & sửa code trong trang quản trị','Hacker có mật khẩu cũng không sửa được file PHP từ trang quản trị.');
   echo $row(true,'Header bảo mật trình duyệt','Chống nhúng trang lừa đảo (clickjacking), ép HTTPS.');
   echo $row(true,'Báo ngay khi có quản trị viên mới / đăng nhập quản trị từ nơi lạ');

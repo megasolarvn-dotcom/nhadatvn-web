@@ -21,6 +21,12 @@ final class NDVN_Security {
   add_action('wp_mail_succeeded',function(){self::mail_count('ok');});
   add_filter('xmlrpc_enabled','__return_false');
   add_filter('xmlrpc_methods',function(){return [];});
+  // --- tắt bình luận/pingback (web không dùng bình luận; bot hay gửi bình luận dò lỗ hổng) ---
+  add_filter('comments_open','__return_false',99);add_filter('pings_open','__return_false',99);
+  add_action('pre_comment_on_post',function(){wp_die('Web không nhận bình luận.','Đã tắt bình luận',['response'=>403]);},1);
+  add_filter('rest_endpoints',function($e){if(!current_user_can('moderate_comments'))foreach(array_keys($e) as $r)if(strpos($r,'/wp/v2/comments')===0)unset($e[$r]);return $e;});
+  add_filter('wp_headers',function($h){unset($h['X-Pingback']);return $h;});
+  add_filter('pre_option_default_comment_status',function(){return 'closed';});add_filter('pre_option_default_ping_status',function(){return 'closed';});
   // --- hide usernames ---
   add_action('template_redirect',[__CLASS__,'no_author_scan'],1);
   add_filter('rest_endpoints',[__CLASS__,'rest_users']);
@@ -180,7 +186,7 @@ final class NDVN_Security {
   $locks=count(array_filter($l,function($x){return ($x['t']??'')==='lock'&&$x['at']>time()-DAY_IN_SECONDS;}));
   $admins=get_users(['role'=>'administrator']);$weak=[];foreach($admins as $u)if(in_array(strtolower($u->user_login),['admin','administrator','adminseo','root','test'],true))$weak[]=$u->user_login;
   return ['wp'=>$wp_version,'php'=>PHP_VERSION,'ssl'=>is_ssl(),'scan'=>$s,'locks_24h'=>$locks,'fails_today'=>(int)get_transient('ndvn_sec_fails_'.wp_date('Ymd')),'shared_ip_mode'=>self::shared_ip(),'ip_known'=>!self::ip_unknown(),'proxy_headers'=>array_values(array_filter(['HTTP_X_REAL_IP','HTTP_X_FORWARDED_FOR','HTTP_CF_CONNECTING_IP','HTTP_TRUE_CLIENT_IP'],function($h){return !empty($_SERVER[$h]);})),
-   'admins'=>count($admins),'guessable_admin_names'=>$weak,'file_edit_disabled'=>true,'xmlrpc'=>'off','user_enum'=>'blocked','mail'=>get_option('ndvn_mail_stat',[]),'log'=>$l];
+   'admins'=>count($admins),'guessable_admin_names'=>$weak,'file_edit_disabled'=>true,'xmlrpc'=>'off','comments'=>'off','user_enum'=>'blocked','mail'=>get_option('ndvn_mail_stat',[]),'log'=>$l];
  }
 
  /* ---------- tab ---------- */
@@ -193,6 +199,7 @@ final class NDVN_Security {
   echo '<div class="nd-ops-panel ndsec"><h3>🛡️ An ninh web</h3>'.(!empty($_GET['ndsec'])?'<p class="ndsec-flash">Đã quét xong.</p>':'');
   echo '<ul class="ndsec-list">';
   echo $row(true,'Chống dò mật khẩu','Sai 5 lần → khóa 30 phút, lần 2: 2 giờ, lần 3: 24 giờ (khi web không biết IP thật: khóa 15 phút). Máy đã từng đăng nhập thành công không bị khóa. 24h qua: '.$r['locks_24h'].' lần khóa, '.$r['fails_today'].' lần sai hôm nay.');
+  echo $row(true,'Đã tắt bình luận & pingback','Bot không gửi được bình luận dò lỗ hổng/quảng cáo. Bình luận cũ vẫn xem/xóa được ở mục Bình luận.');
   echo $row(true,'Ẩn tên đăng nhập quản trị','Chặn dò tên qua ?author= và /wp-json/wp/v2/users.');
   $ms=$r['mail'];$mf=(int)($ms['fail']??0);$ml=$ms['last']??null;
   echo $row($mf===0,'Gửi email (quên mật khẩu, thông báo)','Hôm nay: '.(int)($ms['ok']??0).' email gửi được, '.$mf.' lỗi.'.(!empty($ms['last_ok'])?' Lần gửi được gần nhất: '.wp_date('H:i d/m',$ms['last_ok']).'.':'').($ml?' Lỗi gần nhất ('.wp_date('H:i d/m',$ml['at']).'): '.esc_html($ml['err']):''));

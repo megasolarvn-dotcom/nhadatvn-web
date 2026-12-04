@@ -94,6 +94,7 @@ final class NDVN_Workspace {
    ['update','Đẩy tin','mua-luot-day-tin','Gói & quảng bá',['agent','owner','admin']],
    ['cart','Đơn của tôi','don-vip-cua-toi','Gói & quảng bá',['agent','owner','developer','admin']],
    ['businessperson','Gói môi giới','goi-moi-gioi-cua-toi','Gói & quảng bá',['agent','admin']],
+   ['book','Hướng dẫn','huong-dan','Tiện ích',$all],
    ['chart-line','Giá thị trường','thi-truong-bat-dong-san','Tiện ích',$all],
    ['location-alt','Bản đồ','ban-do-nha-dat','Tiện ích',$all],
    ['bell','Thông báo','thong-bao','Tiện ích',$all],

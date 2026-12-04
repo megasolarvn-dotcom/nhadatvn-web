@@ -2,7 +2,7 @@
 /** Idempotent provisioning of front-office pages. Never overwrites existing page content. */
 if (!defined('ABSPATH')) exit;
 final class NhaDep_AI_Site_Pages {
- const VERSION='3.20.0';
+ const VERSION='3.33.0';
  public static function canonical_account_redirect(){
   if(is_admin() || !is_user_logged_in() || !is_page('tai-khoan') || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST))return;
   $profile=(string)get_user_meta(get_current_user_id(),'nd_profile_type',true);
@@ -37,6 +37,7 @@ final class NhaDep_AI_Site_Pages {
   'khach-mua-cua-toi'=>['Nhu cầu khách mua và thuê','[nd_agent_buyers]'],
   'thong-ke-tin'=>['Thống kê tin đăng','[nd_listing_stats]'],
   'tin-yeu-thich'=>['Tin đã lưu','[nd_favorites]'],
+  'huong-dan'=>['Hướng dẫn sử dụng','[ndvn_user_guide]'],
   'thi-truong-bat-dong-san'=>['Giá thị trường & định giá tham khảo','[nd_market_insights]'],
   'thong-bao'=>['Thông báo của tôi','[nd_notifications]'],
   'tin-nhan'=>['Tin nhắn','[ndvn_inbox]'],

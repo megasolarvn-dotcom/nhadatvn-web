@@ -12,7 +12,7 @@
    <p><strong>Điện thoại:</strong> <a href="tel:0914117879">0914 117 879</a></p>
   </section>
   <nav aria-label="Quy định và chính sách" class="ndvn-footer-links"><h2>Quy định &amp; chính sách</h2>
-   <?php foreach(['quy-che-dang-tin'=>'Quy chế đăng tin','quy-che-hoat-dong'=>'Quy chế hoạt động','dieu-khoan-thoa-thuan'=>'Điều khoản thỏa thuận','chinh-sach-bao-mat'=>'Chính sách bảo mật','giai-quyet-khieu-nai'=>'Giải quyết khiếu nại'] as $slug=>$label): ?>
+   <?php foreach(['huong-dan'=>'Hướng dẫn sử dụng','quy-che-dang-tin'=>'Quy chế đăng tin','quy-che-hoat-dong'=>'Quy chế hoạt động','dieu-khoan-thoa-thuan'=>'Điều khoản thỏa thuận','chinh-sach-bao-mat'=>'Chính sách bảo mật','giai-quyet-khieu-nai'=>'Giải quyết khiếu nại'] as $slug=>$label): ?>
      <a href="<?php echo esc_url(home_url('/'.$slug.'/')); ?>"><?php echo esc_html($label); ?></a>
    <?php endforeach; ?>
   </nav>

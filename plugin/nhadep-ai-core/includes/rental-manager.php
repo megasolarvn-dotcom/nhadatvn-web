@@ -609,7 +609,7 @@ final class NDVN_Rental {
   $uid=self::uid();$tab=sanitize_key($_GET['tab']??'overview');
   $tabs=['overview'=>['dashboard','Tổng quan'],'rooms'=>['admin-home','Phòng'],'readings'=>['lightbulb','Chốt điện nước'],'invoices'=>['media-spreadsheet','Hóa đơn'],'tenants'=>['groups','Khách thuê'],'docs'=>['id-alt','Giấy tờ & tạm trú'],'building'=>['admin-generic','Khu trọ']];
   ob_start();
-  echo '<div class="rh-app"><header class="rh-top"><div><small>QUẢN LÝ NHÀ TRỌ</small><h1>'.esc_html($tabs[$tab][1]??($tab==='room'?'Chi tiết phòng':($tab==='invoice'?'Hóa đơn':'Quản lý nhà trọ'))).'</h1></div></header>';
+  echo '<div class="rh-app"><header class="rh-top"><div><small>QUẢN LÝ NHÀ TRỌ</small><h1>'.esc_html($tabs[$tab][1]??($tab==='room'?'Chi tiết phòng':($tab==='invoice'?'Hóa đơn':'Quản lý nhà trọ'))).'</h1></div><a class="rh-help" href="'.esc_url(home_url('/huong-dan/#chu-tro')).'" style="margin-left:auto;align-self:center;font-size:13px;font-weight:700;color:#007d74;background:#e8f6f4;border-radius:999px;padding:6px 12px;text-decoration:none;white-space:nowrap">❓ Hướng dẫn</a></header>';
   echo '<nav class="rh-tabs" aria-label="Quản lý nhà trọ">';foreach($tabs as $k=>$v)echo '<a href="'.esc_url(self::url($k)).'"'.($tab===$k||($tab==='room'&&$k==='rooms')||($tab==='invoice'&&$k==='invoices')?' aria-current="page"':'').'><span class="dashicons dashicons-'.$v[0].'"></span><span>'.esc_html($v[1]).'</span></a>';echo '</nav><script>(function(){var a=document.querySelector(".rh-tabs [aria-current]");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"center"});})();</script>';
   echo self::flash();
   $bs=self::buildings($uid);

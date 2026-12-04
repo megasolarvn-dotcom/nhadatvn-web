@@ -43,3 +43,10 @@
 .ndr-item small.ndr-auto{color:#0369a1}
 .ndr-item.is-busy{opacity:.75}
 .ndr-item button:disabled{cursor:wait;opacity:.8}
+/* 3.34.1: chờ quét ảnh khi bấm Đăng */
+.ndr-wait{position:fixed;inset:0;z-index:100001;background:#06121bb3;display:flex;align-items:center;justify-content:center;padding:18px}
+.ndr-wait-box{background:#fff;border-radius:18px;padding:22px 20px;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;color:#183146}
+.ndr-wait-box b{font-size:17px}.ndr-wait-n{font-weight:700;color:#007d74}.ndr-wait-box small{color:#5d7282;font-size:13.5px;line-height:1.5}
+.ndr-wait-box button{margin-top:6px;border:1px solid #cfe3e0;background:#f4fbfa;color:#007d74;font-weight:700;border-radius:999px;padding:9px 16px;cursor:pointer}
+.ndr-spin{width:38px;height:38px;border-radius:50%;border:4px solid #d6ece9;border-top-color:#008e83;animation:ndrspin .9s linear infinite}
+@keyframes ndrspin{to{transform:rotate(360deg)}}

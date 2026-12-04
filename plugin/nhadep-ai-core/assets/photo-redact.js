@@ -126,10 +126,14 @@
   function autoProcess(){
    if(!OCR.base||typeof DataTransfer==='undefined')return;
    var todo=[].slice.call(inp.files||[]).filter(function(f){return !SEEN.has(f)&&/^image\//.test(f.type);});if(!todo.length)return;
-   todo.forEach(function(f){SEEN.add(f);BUSY.add(f);});inp.dataset.ndrBusy='1';render();
-   todo.reduce(function(p,f){return p.then(function(){return autoScan(f).then(function(rs){if(!rs.length)return;return applyRects(f,rs).then(function(blob){
-     var nf=new File([blob],slug(f.name).replace(/-tuche$/,'')+'-tuche.jpg',{type:'image/jpeg'});SEEN.add(nf);AUTO.set(nf,{orig:f,rects:rs});setFile(f,nf);});}).catch(function(){}).then(function(){BUSY.delete(f);});});},Promise.resolve())
-   .then(function(){delete inp.dataset.ndrBusy;inp.dispatchEvent(new Event('change',{bubbles:true}));});
+   todo.forEach(function(f){SEEN.add(f);BUSY.add(f);});inp.dataset.ndrBusy='1';inp._ndrAbort=false;
+   var prog=inp._ndrProg=inp._ndrProg&&inp._ndrProg.left?inp._ndrProg:{total:0,left:0};prog.total+=todo.length;prog.left+=todo.length;render();
+   /* 3.34.1: mỗi ảnh tối đa ~20 giây (ảnh đầu 35 giây vì phải tải bộ đọc chữ); quá giờ thì bỏ qua, không chặn đăng tin. */
+   var first=!wk;
+   todo.reduce(function(p,f,ix){return p.then(function(){if(inp._ndrAbort){BUSY.delete(f);prog.left--;return;}
+    return limit(autoScan(f),first&&ix===0?35000:20000).then(function(rs){if(!rs.length||inp._ndrAbort)return;return applyRects(f,rs).then(function(blob){
+     var nf=new File([blob],slug(f.name).replace(/-tuche$/,'')+'-tuche.jpg',{type:'image/jpeg'});SEEN.add(nf);AUTO.set(nf,{orig:f,rects:rs});setFile(f,nf);});}).catch(function(){}).then(function(){BUSY.delete(f);prog.left--;tick(inp.form);});});},Promise.resolve())
+   .then(function(){delete inp.dataset.ndrBusy;prog.total=0;prog.left=0;inp.dispatchEvent(new Event('change',{bubbles:true}));tick(inp.form);});
   }
   function render(){
    list.replaceChildren();var fs=inp.files?[].slice.call(inp.files):[];
@@ -153,11 +157,34 @@
   var form=inp.form;
   if(form&&!form.dataset.ndrGuard){form.dataset.ndrGuard='1';
    form.addEventListener('submit',function(e){
-    if(form.querySelector('[data-ndr-busy]')){e.preventDefault();e.stopImmediatePropagation();alert('Hệ thống đang tự kiểm tra ảnh (số điện thoại, logo web khác). Vui lòng đợi vài giây rồi bấm lại.');return;}
+    if(form.querySelector('[data-ndr-busy]')){e.preventDefault();e.stopImmediatePropagation();wait(form,e.submitter||null);return;}
     var bad=[].slice.call(form.querySelectorAll(SEL)).some(function(x){return x.files&&[].slice.call(x.files).some(function(f){return !/-che\.jpg$/i.test(f.name)&&DOC.test(slug(f.name));});});
     if(bad&&!confirm('Có ảnh tên giống ảnh giấy tờ (sổ, CCCD) chưa được che thông tin.\n\nBấm "Hủy" để quay lại che, hoặc "OK" nếu chắc chắn ảnh không chứa thông tin cá nhân.')){e.preventDefault();e.stopImmediatePropagation();}
    },true);
   }
+ }
+ function limit(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},ms);})]);}
+ /* 3.34.1: bấm Đăng khi đang quét ảnh → hiện tiến độ, quét xong tự đăng (tối đa ~30 giây, quá thì đăng luôn). */
+ function busyInputs(form){return [].slice.call(form.querySelectorAll('[data-ndr-busy]'));}
+ function tick(form){
+  if(!form||!form._ndrWait)return;var w=form._ndrWait,ins=busyInputs(form),t=0,l=0;
+  [].slice.call(form.querySelectorAll(SEL)).forEach(function(x){if(x._ndrProg){t+=x._ndrProg.total;l+=x._ndrProg.left;}});
+  if(!ins.length){finish(form);return;}
+  w.el.querySelector('.ndr-wait-n').textContent=t?('Ảnh '+Math.min(t,t-l+1)+'/'+t):'';
+ }
+ function finish(form,force){
+  var w=form._ndrWait;if(!w)return;form._ndrWait=null;clearTimeout(w.timer);w.el.remove();
+  if(force)busyInputs(form).forEach(function(x){x._ndrAbort=true;delete x.dataset.ndrBusy;});
+  var sb=w.submitter;setTimeout(function(){if(form.requestSubmit){try{sb?form.requestSubmit(sb):form.requestSubmit();return;}catch(err){}}if(sb)sb.click();else form.submit();},50);
+ }
+ function wait(form,submitter){
+  if(form._ndrWait){form._ndrWait.submitter=submitter||form._ndrWait.submitter;return;}
+  var el=document.createElement('div');el.className='ndr-wait';el.setAttribute('role','status');
+  el.innerHTML='<div class="ndr-wait-box"><div class="ndr-spin" aria-hidden="true"></div><b>Đang kiểm tra ảnh…</b><span class="ndr-wait-n"></span><small>Hệ thống đang tự che số điện thoại, logo web khác trên ảnh. Tin sẽ <b>tự đăng</b> ngay khi xong, bạn không cần bấm lại.</small><button type="button">Đăng luôn, không chờ</button></div>';
+  document.body.appendChild(el);
+  form._ndrWait={el:el,submitter:submitter,timer:setTimeout(function(){finish(form,true);},30000)};
+  el.querySelector('button').addEventListener('click',function(){finish(form,true);});
+  tick(form);
  }
  function scan(root){[].slice.call((root||document).querySelectorAll(SEL)).forEach(enhance);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan();});else scan();

@@ -19,6 +19,7 @@ final class NDVN_Agent_API {
   add_action('ndvn_ops_tab_agent',[__CLASS__,'tab']);
   add_action('admin_post_ndvn_agent_key',[__CLASS__,'new_key']);
   add_action('admin_post_ndvn_agent_restore',[__CLASS__,'restore_post']);
+  add_action('admin_post_ndvn_agent_rl_reset',[__CLASS__,'rl_reset']);
  }
  /* ---------- auth ---------- */
  static function auth(WP_REST_Request $r){
@@ -116,7 +117,8 @@ final class NDVN_Agent_API {
   if(!@rename($inner,$dir)){@rename($old,$dir);$wp_filesystem->delete($tmp,true);return new WP_Error('ndvn_mv','Không thay được thư mục.');}
   $wp_filesystem->delete($old,true);$wp_filesystem->delete($tmp,true);if(function_exists('opcache_reset'))@opcache_reset();return true;}
  static function deploy(WP_REST_Request $r){
-  if(!self::limit('deploy',6))return new WP_Error('ndvn_rl','Quá 6 lần cập nhật/ngày.',['status'=>429]);
+  /* 3.34.2: 20 lần/ngày (chủ web đồng ý); chủ web có thể mở thêm lượt trong tab Trợ lý AI. */
+  if(!self::limit('deploy',self::DEPLOY_MAX))return new WP_Error('ndvn_rl','Quá '.self::DEPLOY_MAX.' lần cập nhật/ngày. Chủ web có thể bấm “Mở thêm lượt cập nhật hôm nay” trong Điều hành → Trợ lý AI.',['status'=>429]);
   $kind=$r->get_param('kind')==='theme'?'theme':'plugin';$f=$r->get_file_params()['zip']??null;
   if(!$f||!is_uploaded_file($f['tmp_name'])||(int)$f['size']>40*MB_IN_BYTES)return new WP_Error('ndvn_bad','Thiếu tệp zip.',['status'=>400]);
   $before=self::versions();$bk=self::bkdir().'/'.$kind.'-'.($kind==='theme'?$before['theme']:$before['core']).'-'.gmdate('Ymd-His').'.zip';
@@ -127,6 +129,9 @@ final class NDVN_Agent_API {
   $all=glob(self::bkdir().'/'.$kind.'-*.zip')?:[];rsort($all);foreach(array_slice($all,10) as $old)@unlink($old);
   self::log('deploy',$kind.' '.basename($bk));return ['ok'=>true,'kind'=>$kind,'backup'=>basename($bk),'health'=>$h===null?'unknown':'ok','note'=>'Kiểm tra lại trang chủ và phiên bản mới bằng /report.'];
  }
+ const DEPLOY_MAX=20;
+ static function rl_reset(){if(!current_user_can('manage_options')||!check_admin_referer('ndvn_agent_rl_reset','_ndag'))wp_die('Không có quyền.',403);delete_transient('ndvn_agent_rl_deploy_'.wp_date('Ymd'));self::log('rl-reset','deploy');
+  wp_safe_redirect(add_query_arg('ndag','rlreset',NhaDep_AI_Operations::page_url('agent')));exit;}
  static function backups(){$o=[];foreach(glob(self::bkdir().'/*.zip')?:[] as $f)$o[]=['file'=>basename($f),'size'=>filesize($f),'at'=>filemtime($f)];usort($o,function($a,$b){return $b['at']<=>$a['at'];});return $o;}
  static function do_restore($file){$file=basename((string)$file);if(!preg_match('/^(plugin|theme)-[\w.\-]+\.zip$/',$file))return new WP_Error('ndvn_bad','Tên bản sao lưu không hợp lệ.');$p=self::bkdir().'/'.$file;if(!is_file($p))return new WP_Error('ndvn_404','Không có bản sao lưu.');
   $kind=strpos($file,'theme-')===0?'theme':'plugin';$r=self::unpack_to($p,$kind);if(!is_wp_error($r))self::log('restore',$file);return $r;}
@@ -147,7 +152,9 @@ final class NDVN_Agent_API {
   $once=get_transient('ndvn_agent_key_once_'.get_current_user_id());
   if($f==='key'&&$once){delete_transient('ndvn_agent_key_once_'.get_current_user_id());echo '<div class="ndag-key"><b>Khóa mới (chỉ hiện 1 lần):</b><input readonly value="'.esc_attr($once).'" onclick="this.select()"><small>Chép khóa này và dán vào ô bảo mật “X-Ndvn-Agent-Key” khi Claude hỏi. Không gửi qua chat/Zalo.</small></div>';}
   if($f==='revoked')echo '<p class="ndag-flash">Đã thu hồi khóa – trợ lý không truy cập được nữa.</p>';
-  if($f==='restored')echo '<p class="ndag-flash">Đã khôi phục bản sao lưu.</p>';if($f==='rfail')echo '<p class="ndag-flash">Khôi phục thất bại.</p>';
+  if($f==='restored')echo '<p class="ndag-flash">Đã khôi phục bản sao lưu.</p>';if($f==='rfail')echo '<p class="ndag-flash">Khôi phục thất bại.</p>';if($f==='rlreset')echo '<p class="ndag-flash">Đã mở thêm lượt cập nhật cho hôm nay.</p>';
+  $used=(int)get_transient('ndvn_agent_rl_deploy_'.wp_date('Ymd'));
+  echo '<form method="post" action="'.esc_url($b).'" class="ndag-rl"><input type="hidden" name="action" value="ndvn_agent_rl_reset">'.wp_nonce_field('ndvn_agent_rl_reset','_ndag',true,false).'<span>Lượt cập nhật hôm nay: <b>'.$used.'/'.self::DEPLOY_MAX.'</b> </span>'.($used>=self::DEPLOY_MAX?'<button class="button">Mở thêm lượt cập nhật hôm nay</button>':'').'</form>';
   $has=(bool)get_option(self::HASH);
   echo '<p>Trạng thái khóa: <b>'.($has?'✓ Đang có khóa':'Chưa có khóa').'</b></p><form method="post" action="'.esc_url($b).'"><input type="hidden" name="action" value="ndvn_agent_key">'.wp_nonce_field('ndvn_agent_key','_ndag',true,false).'<button class="ndvn-app-primary">'.($has?'Tạo khóa mới (khóa cũ hết hiệu lực)':'Tạo khóa cho trợ lý').'</button>'.($has?' <button name="revoke" value="1" onclick="return confirm(\'Thu hồi khóa?\')">Thu hồi khóa</button>':'').'</form>';
   $d=get_option('ndvn_daily_digest_last');if(is_array($d))echo '<h4>Báo cáo sáng gần nhất ('.esc_html(wp_date('d/m H:i',(int)$d['at'])).')</h4><p>'.esc_html($d['text']).'</p>';

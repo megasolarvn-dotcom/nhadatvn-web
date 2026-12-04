@@ -71,7 +71,7 @@ final class NDVN_Agent_API {
   $types=[];foreach(get_terms(['taxonomy'=>'nd_type','hide_empty'=>true]) as $t)if(!is_wp_error($t))$types[]=['name'=>$t->name,'count'=>(int)$t->count];
   $articles=[];foreach(get_posts(['post_type'=>'post','post_status'=>['publish','draft','pending'],'numberposts'=>100]) as $p)$articles[]=['title'=>$p->post_title,'status'=>$p->post_status,'url'=>get_permalink($p),'date'=>$p->post_date];
   $thin=get_posts(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>500,'fields'=>'ids','no_found_rows'=>true]);$short=0;$noimg=0;foreach($thin as $id){if(mb_strlen(trim(wp_strip_all_tags((string)get_post_field('post_content',$id))))<200)$short++;if(!get_post_thumbnail_id($id))$noimg++;}
-  return ['sitemap'=>home_url('/wp-sitemap.xml'),'robots'=>home_url('/robots.txt'),'indexnow'=>get_option('ndvn_indexnow_last'),'locations'=>array_slice($locs,0,60),'types'=>$types,'articles'=>$articles,
+  return ['demand'=>class_exists('NDVN_Demand')?NDVN_Demand::summary(90):null,'sitemap'=>home_url('/wp-sitemap.xml'),'robots'=>home_url('/robots.txt'),'indexnow'=>get_option('ndvn_indexnow_last'),'locations'=>array_slice($locs,0,60),'types'=>$types,'articles'=>$articles,
    'listings_total'=>count($thin),'listings_short_description'=>$short,'listings_without_image'=>$noimg,'market_page'=>home_url('/thi-truong-bat-dong-san/')];
  }
 

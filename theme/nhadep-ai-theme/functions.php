@@ -173,11 +173,11 @@ function ndvn_tx_chips(){
  usort($terms,function($a,$b)use($order){return ($order[$a->slug]??9)<=>($order[$b->slug]??9);});
  $total=0;foreach($terms as $t)$total+=(int)$t->count;
  echo '<div class="nd-tx-chips" role="radiogroup" aria-label="Nhu cầu">';
- echo '<label class="nd-tx nd-tx-all"><input type="radio" form="nd-main-filter" name="nd_transaction" value=""'.checked($sel,'',false).'><span><i class="nd-tx-ico">✨</i>Tất cả<em>'.(int)$total.'</em></span></label>';
+ echo '<label class="nd-tx nd-tx-all"><input type="radio" form="nd-main-filter" name="nd_transaction" value=""'.checked($sel,'',false).'><span><i class="nd-tx-ico">✨</i>Tất cả</span></label>';
  foreach($terms as $t){
   if((int)$t->count<1&&$sel!==$t->slug)continue; // ẩn nhóm chưa có tin
   $st=$style[$t->slug]??['🏠',$t->name,'other'];
-  echo '<label class="nd-tx nd-tx-'.esc_attr($st[2]).'"><input type="radio" form="nd-main-filter" name="nd_transaction" value="'.esc_attr($t->slug).'"'.checked($sel,$t->slug,false).'><span><i class="nd-tx-ico">'.$st[0].'</i>'.esc_html($st[1]).'<em>'.(int)$t->count.'</em></span></label>';
+  echo '<label class="nd-tx nd-tx-'.esc_attr($st[2]).'"><input type="radio" form="nd-main-filter" name="nd_transaction" value="'.esc_attr($t->slug).'"'.checked($sel,$t->slug,false).'><span><i class="nd-tx-ico">'.$st[0].'</i>'.esc_html($st[1]).'</span></label>';
  }
  echo '</div><script>document.querySelectorAll(".nd-tx-chips input").forEach(function(i){i.addEventListener("change",function(){var f=document.getElementById("nd-main-filter");if(!f)return;var u=new URL(f.action,location.href),d=new FormData(f);d.forEach(function(v,k){v=String(v).trim();if(v===""||k==="post_type"||(k==="nd_order"&&v==="newest"))return;u.searchParams.set(k,v);});location.href=u.toString();});});</script>';
 }

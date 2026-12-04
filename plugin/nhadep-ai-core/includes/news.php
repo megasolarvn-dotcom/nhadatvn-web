@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) exit;
 final class NDVN_News {
  const CAT='tin-tuc';
  static function boot(){
+  add_filter('the_content',function($c){return strpos($c,' với hỗ trợ của AI')!==false?str_replace(['Bài viết được biên soạn bởi Ban biên tập NHADATVN.VN với hỗ trợ của AI;'],['Bài viết do Ban biên tập NHADATVN.VN biên soạn;'],$c):$c;},5);
   add_action('init',[__CLASS__,'setup'],6);
   add_action('transition_post_status',[__CLASS__,'on_publish'],20,3);
  }
@@ -57,7 +58,7 @@ final class NDVN_News {
   foreach(get_posts(['post_type'=>'post','post_status'=>['publish','draft','pending'],'numberposts'=>60,'fields'=>'ids']) as $p)if(mb_strtolower(html_entity_decode(get_the_title($p),ENT_QUOTES,'UTF-8'))===mb_strtolower($t))return new WP_Error('ndvn_dup','Đã có bài trùng tiêu đề.',['status'=>409]);
   $src=[];foreach((array)($a['sources']??[]) as $s){$u=esc_url_raw(is_array($s)?($s['url']??''):$s);if(!$u)continue;$n=sanitize_text_field(is_array($s)?($s['title']??''):'')?:wp_parse_url($u,PHP_URL_HOST);$src[]='<li><a href="'.esc_url($u).'" target="_blank" rel="nofollow noopener">'.esc_html($n).'</a></li>';}
   if($src)$c.="\n<h2>Nguồn tham khảo</h2>\n<ul class=\"ndvn-sources\">".implode('',array_slice($src,0,8)).'</ul>';
-  $c.="\n<p class=\"ndvn-ai-note\"><em>Bài viết được biên soạn bởi Ban biên tập NHADATVN.VN với hỗ trợ của AI; số liệu thị trường lấy từ tin đăng trên NHADATVN.VN và các nguồn nêu trên. Thông tin mang tính tham khảo, không phải tư vấn pháp lý hay đầu tư.</em></p>";
+  $c.="\n<p class=\"ndvn-ai-note\"><em>Bài viết do Ban biên tập NHADATVN.VN biên soạn; số liệu thị trường lấy từ tin đăng trên NHADATVN.VN và các nguồn nêu trên. Thông tin mang tính tham khảo, không phải tư vấn pháp lý hay đầu tư.</em></p>";
   $author=(int)(get_users(['role'=>'administrator','fields'=>'ID','number'=>1])[0]??0);
   $id=wp_insert_post(['post_type'=>'post','post_status'=>'publish','post_title'=>$t,'post_content'=>$c,'post_author'=>$author,'post_excerpt'=>mb_substr(sanitize_text_field($a['excerpt']??''),0,300),'post_category'=>[self::cat_id()]],true);
   if(is_wp_error($id))return $id;update_post_meta($id,'_ndvn_ai_article',time());

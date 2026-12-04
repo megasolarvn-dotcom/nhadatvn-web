@@ -164,13 +164,31 @@ add_action('created_nd_location','ndvn_flush_ward_cache');add_action('edited_nd_
 function ndvn_flush_ward_cache($term_id=0){global $wpdb;$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_ndvn\\_wards\\_%' OR option_name LIKE '\\_transient\\_timeout\\_ndvn\\_wards\\_%'");}
 /** Trang bản đồ tìm nhà có đang bật không (tùy chọn trong Trung tâm điều hành → Bản đồ). */
 function ndvn_map_on(){return !function_exists('ndvn_map_discovery_enabled')||ndvn_map_discovery_enabled();}
+/** Nút lọc nhanh "Nhu cầu" (Tất cả / Mua bán / Cho thuê…) – nằm ngoài khung lọc để luôn thấy trên điện thoại, bấm là lọc ngay. */
+function ndvn_tx_chips(){
+ $sel=isset($_GET['nd_transaction'])&&is_scalar($_GET['nd_transaction'])?sanitize_title(wp_unslash($_GET['nd_transaction'])):'';
+ $terms=get_terms(['taxonomy'=>'nd_transaction','hide_empty'=>false]);if(is_wp_error($terms))$terms=[];
+ $style=['ban'=>['🏷️','Mua bán','sale'],'cho-thue'=>['🔑','Cho thuê','rent'],'can-mua'=>['🙋','Cần mua','want'],'can-thue'=>['🤝','Cần thuê','want']];
+ $order=['ban'=>1,'cho-thue'=>2,'can-mua'=>3,'can-thue'=>4];
+ usort($terms,function($a,$b)use($order){return ($order[$a->slug]??9)<=>($order[$b->slug]??9);});
+ $total=0;foreach($terms as $t)$total+=(int)$t->count;
+ echo '<div class="nd-tx-chips" role="radiogroup" aria-label="Nhu cầu">';
+ echo '<label class="nd-tx nd-tx-all"><input type="radio" form="nd-main-filter" name="nd_transaction" value=""'.checked($sel,'',false).'><span><i class="nd-tx-ico">✨</i>Tất cả<em>'.(int)$total.'</em></span></label>';
+ foreach($terms as $t){
+  if((int)$t->count<1&&$sel!==$t->slug)continue; // ẩn nhóm chưa có tin
+  $st=$style[$t->slug]??['🏠',$t->name,'other'];
+  echo '<label class="nd-tx nd-tx-'.esc_attr($st[2]).'"><input type="radio" form="nd-main-filter" name="nd_transaction" value="'.esc_attr($t->slug).'"'.checked($sel,$t->slug,false).'><span><i class="nd-tx-ico">'.$st[0].'</i>'.esc_html($st[1]).'<em>'.(int)$t->count.'</em></span></label>';
+ }
+ echo '</div><script>document.querySelectorAll(".nd-tx-chips input").forEach(function(i){i.addEventListener("change",function(){var f=document.getElementById("nd-main-filter");if(!f)return;var u=new URL(f.action,location.href),d=new FormData(f);d.forEach(function(v,k){v=String(v).trim();if(v===""||k==="post_type"||(k==="nd_order"&&v==="newest"))return;u.searchParams.set(k,v);});location.href=u.toString();});});</script>';
+}
 function nd_search_form(){
  $archive=get_post_type_archive_link('nd_property')?:home_url('/');
+ ndvn_tx_chips();
  echo '<button type="button" class="nd-filter-toggle" aria-expanded="false" aria-controls="nd-main-filter"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> Bộ lọc</button>';
  echo '<form id="nd-main-filter" class="nd-search nd-search-v2" data-nd-location-search action="'.esc_url($archive).'" method="get"><input type="hidden" name="post_type" value="nd_property">';
  $keyword=isset($_GET['s'])&&is_scalar($_GET['s'])?sanitize_text_field(wp_unslash($_GET['s'])):'';
  echo '<label class="nd-search-query"><span>Bạn muốn tìm gì?</span><input type="search" name="s" placeholder="Tìm: nhà dưới 5 tỷ, 3 phòng ngủ ở Bà Rịa…" value="'.esc_attr($keyword).'"></label>';
- foreach(['nd_transaction'=>'Nhu cầu','nd_type'=>'Loại nhà đất'] as $tax=>$label){
+ foreach(['nd_type'=>'Loại nhà đất'] as $tax=>$label){
   $sel=isset($_GET[$tax])&&is_scalar($_GET[$tax])?sanitize_title(wp_unslash($_GET[$tax])):'';
   echo '<label><span>'.esc_html($label).'</span><select name="'.esc_attr($tax).'"><option value="">Tất cả</option>';
   $terms=get_terms(['taxonomy'=>$tax,'hide_empty'=>false,'orderby'=>'name']);

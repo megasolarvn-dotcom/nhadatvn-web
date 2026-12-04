@@ -316,3 +316,22 @@ body.post-type-archive-nd_property .nd-section>h1{font-size:clamp(24px,2.6vw,34p
  body .nd-category .nd-category-icon{width:26px!important;height:26px!important}
  body .nd-category strong{font-size:12.5px!important}
 }
+/* 3.3.0 – nút lọc nhanh "Nhu cầu" */
+@media (min-width:1001px){.nd-search.nd-search-v2{grid-template-columns:minmax(0,2.3fr) repeat(3,minmax(0,1fr)) auto}}
+.nd-tx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.nd-tx{position:relative;cursor:pointer;margin:0}
+.nd-tx input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.nd-tx span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 15px;border-radius:999px;font-size:14.5px;font-weight:750;line-height:1;border:1.5px solid var(--c-bd);background:var(--c-bg);color:var(--c-fg);transition:background .15s,color .15s,box-shadow .15s,transform .1s;white-space:nowrap;user-select:none}
+.nd-tx-ico{font-style:normal}.nd-tx span em{font-style:normal;font-size:12px;font-weight:800;min-width:22px;padding:3px 7px;border-radius:999px;background:var(--c-badge);color:var(--c-fg);text-align:center}
+.nd-tx:hover span{box-shadow:0 4px 12px rgba(12,36,61,.12);transform:translateY(-1px)}
+.nd-tx input:focus-visible+span{outline:3px solid var(--c-bd);outline-offset:2px}
+.nd-tx input:checked+span{background:var(--c-on);border-color:var(--c-on);color:#fff;box-shadow:0 6px 16px var(--c-sh)}
+.nd-tx input:checked+span em{background:rgba(255,255,255,.25);color:#fff}
+.nd-tx-all{--c-bg:#eef2f6;--c-bd:#d5dee7;--c-fg:#0c243d;--c-badge:#fff;--c-on:#0c243d;--c-sh:rgba(12,36,61,.28)}
+.nd-tx-sale{--c-bg:#fff3ee;--c-bd:#ffd3c4;--c-fg:#c2410c;--c-badge:#fff;--c-on:#ff6b4a;--c-sh:rgba(255,107,74,.35)}
+.nd-tx-rent{--c-bg:#e8f7f5;--c-bd:#bfe8e2;--c-fg:#00756c;--c-badge:#fff;--c-on:#008e83;--c-sh:rgba(0,142,131,.32)}
+.nd-tx-want,.nd-tx-other{--c-bg:#f1efff;--c-bd:#d9d3fb;--c-fg:#5b3fd0;--c-badge:#fff;--c-on:#6d4ee6;--c-sh:rgba(109,78,230,.3)}
+.nd-hero .nd-tx-chips{margin-bottom:14px}
+.nd-hero .nd-tx span{border-color:transparent;box-shadow:0 4px 14px rgba(3,27,43,.25)}
+@media (max-width:600px){.nd-tx-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:2px 14px 4px}.nd-tx-chips::-webkit-scrollbar{display:none}.nd-tx span{min-height:38px;padding:7px 11px;font-size:13.5px;gap:5px}.nd-tx span em{min-width:20px;padding:2px 6px;font-size:11.5px}}
+@media (max-width:420px){.nd-tx-chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto}.nd-tx span{width:100%;justify-content:center}.nd-tx-ico{display:none}}

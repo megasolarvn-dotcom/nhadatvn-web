@@ -85,7 +85,7 @@ function ndvn_seo_image(){
 /** Robots: noindex cho kết quả lọc giá/từ khóa/sắp xếp, trang tài khoản và trang quản lý. */
 add_filter('wp_robots',function($robots){
  if(ndvn_seo_plugin_active())return $robots;
- $private=['dang-nhap','dang-ky','tai-khoan','quan-ly-moi-gioi','tin-cua-toi','dieu-hanh','thong-bao','tin-yeu-thich','nhu-cau-cua-toi','quyen-loi-cua-toi','luot-day-cua-toi','sua-tin','dang-tin','du-an-cua-toi','khach-dang-tim','sample-page','chu-nha-cua-toi','don-dich-vu-cua-toi','khach-mua-cua-toi','thong-ke-tin','don-vip-cua-toi','xac-thuc-tin','ho-so-moi-gioi','quan-ly-nha-tro','goi-moi-gioi-cua-toi','don-quang-ba-cua-toi','doi-tac-dich-vu-cua-toi','dang-dich-vu','mua-luot-day-tin','dang-ky-vip','dang-ky-goi-moi-gioi'];
+ $private=['dang-nhap','dang-ky','tai-khoan','quan-ly-moi-gioi','tin-cua-toi','dieu-hanh','thong-bao','tin-yeu-thich','nhu-cau-cua-toi','quyen-loi-cua-toi','luot-day-cua-toi','sua-tin','dang-tin','du-an-cua-toi','khach-dang-tim','sample-page','chu-nha-cua-toi','don-dich-vu-cua-toi','khach-mua-cua-toi','thong-ke-tin','don-vip-cua-toi','xac-thuc-tin','ho-so-moi-gioi','quan-ly-nha-tro','goi-moi-gioi-cua-toi','don-quang-ba-cua-toi','doi-tac-dich-vu-cua-toi','dang-dich-vu','mua-luot-day-tin','dang-ky-vip','dang-ky-goi-moi-gioi','trang-mau','tin-nhan','tim-kiem-da-luu','dang-nhieu-tin'];
  if(is_404()||(is_post_type_archive('nd_property')&&ndvn_seo_has_noindex_params())||is_search()||(is_page()&&is_page($private))){
   $robots['noindex']=true;$robots['follow']=true;unset($robots['max-image-preview']);
  }else{$robots['max-image-preview']='large';}
@@ -135,7 +135,7 @@ add_filter('wp_sitemaps_post_types',function($types){unset($types['attachment'])
 add_filter('wp_sitemaps_taxonomies',function($t){return array_intersect_key($t,array_flip(['category']));});
 add_filter('wp_sitemaps_posts_query_args',function($args,$post_type){
  if($post_type==='page'){
-  $ids=[];foreach(['dang-nhap','dang-ky','tai-khoan','quan-ly-moi-gioi','tin-cua-toi','dieu-hanh','thong-bao','tin-yeu-thich','nhu-cau-cua-toi','quyen-loi-cua-toi','luot-day-cua-toi','sua-tin','dang-tin','du-an-cua-toi','khach-dang-tim','sample-page','chu-nha-cua-toi','don-dich-vu-cua-toi','khach-mua-cua-toi','thong-ke-tin','don-vip-cua-toi','xac-thuc-tin','ho-so-moi-gioi','quan-ly-nha-tro','goi-moi-gioi-cua-toi','don-quang-ba-cua-toi','doi-tac-dich-vu-cua-toi','dang-dich-vu','dang-du-an','mua-luot-day-tin','dang-ky-vip','dang-ky-goi-moi-gioi'] as $slug){$p=get_page_by_path($slug);if($p)$ids[]=$p->ID;}if(function_exists('ndvn_map_on')&&!ndvn_map_on()){$p=get_page_by_path('ban-do-nha-dat');if($p)$ids[]=$p->ID;}
+  $ids=[];foreach(['dang-nhap','dang-ky','tai-khoan','quan-ly-moi-gioi','tin-cua-toi','dieu-hanh','thong-bao','tin-yeu-thich','nhu-cau-cua-toi','quyen-loi-cua-toi','luot-day-cua-toi','sua-tin','dang-tin','du-an-cua-toi','khach-dang-tim','sample-page','chu-nha-cua-toi','don-dich-vu-cua-toi','khach-mua-cua-toi','thong-ke-tin','don-vip-cua-toi','xac-thuc-tin','ho-so-moi-gioi','quan-ly-nha-tro','goi-moi-gioi-cua-toi','don-quang-ba-cua-toi','doi-tac-dich-vu-cua-toi','dang-dich-vu','dang-du-an','mua-luot-day-tin','dang-ky-vip','dang-ky-goi-moi-gioi','trang-mau','tin-nhan','tim-kiem-da-luu','dang-nhieu-tin'] as $slug){$p=get_page_by_path($slug);if($p)$ids[]=$p->ID;}if(function_exists('ndvn_map_on')&&!ndvn_map_on()){$p=get_page_by_path('ban-do-nha-dat');if($p)$ids[]=$p->ID;}
   if($ids)$args['post__not_in']=array_merge($args['post__not_in']??[],$ids);
  }
  return $args;

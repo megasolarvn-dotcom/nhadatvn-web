@@ -7,7 +7,7 @@
  */
 if(!defined('ABSPATH'))exit;
 final class NDVN_Rental {
- const DBV='4'; /* 4 = giới tính/quan hệ người ở, thông tin chủ nhà cho biểu mẫu, hoàn cọc khi trả phòng */ /* fix-qa: 3 = hóa đơn theo hợp đồng+kỳ (+loại), nhắc việc chống trùng */const PAGE='quan-ly-nha-tro';
+ const DBV='5'; /* 5 = thông tin khách cọc giữ phòng (rooms.res_*) */ /* 4 = giới tính/quan hệ người ở, thông tin chủ nhà cho biểu mẫu, hoàn cọc khi trả phòng */ /* fix-qa: 3 = hóa đơn theo hợp đồng+kỳ (+loại), nhắc việc chống trùng */const PAGE='quan-ly-nha-tro';
  static $status=['vacant'=>'Trống','reserved'=>'Đã cọc','occupied'=>'Đang thuê','leaving'=>'Báo trả phòng','maintenance'=>'Đang sửa'];
  static function t($n){global $wpdb;return $wpdb->prefix.'ndvn_rh_'.$n;}
  static function boot(){
@@ -83,6 +83,7 @@ final class NDVN_Rental {
   if(!$idx($inv,'room_period'))$wpdb->query("ALTER TABLE `$inv` ADD KEY room_period (room_id,period)");
   $st=self::t('stays');if(!in_array('reminders',$cols($st),true))$wpdb->query("ALTER TABLE `$st` ADD COLUMN reminders text NULL AFTER note");
   $sc=$cols($st);foreach(['refund'=>'int(11) NULL','deduct_note'=>"varchar(190) NOT NULL DEFAULT ''",'elec_end'=>'int(10) unsigned NULL','water_end'=>'int(10) unsigned NULL'] as $k=>$def)if(!in_array($k,$sc,true))$wpdb->query("ALTER TABLE `$st` ADD COLUMN $k $def");
+  $rt=self::t('rooms');$rc=$cols($rt);foreach(['res_name'=>"varchar(120) NOT NULL DEFAULT ''",'res_phone'=>"varchar(20) NOT NULL DEFAULT ''",'res_amount'=>'int(10) unsigned NOT NULL DEFAULT 0','res_until'=>'date NULL','res_date'=>'date NULL'] as $k=>$def)if(!in_array($k,$rc,true))$wpdb->query("ALTER TABLE `$rt` ADD COLUMN $k $def");
   $ot=self::t('occupants');$oc=$cols($ot);foreach(['gender'=>"varchar(5) NOT NULL DEFAULT ''",'relation'=>"varchar(40) NOT NULL DEFAULT ''"] as $k=>$def)if(!in_array($k,$oc,true))$wpdb->query("ALTER TABLE `$ot` ADD COLUMN $k $def");
   $bt=self::t('buildings');$bc=$cols($bt);foreach(['owner_name'=>"varchar(120) NOT NULL DEFAULT ''",'owner_idno'=>"varchar(20) NOT NULL DEFAULT ''",'owner_phone'=>"varchar(20) NOT NULL DEFAULT ''",'owner_dob'=>'date NULL'] as $k=>$def)if(!in_array($k,$bc,true))$wpdb->query("ALTER TABLE `$bt` ADD COLUMN $k $def");
   // Chuyển dữ liệu cũ: người đứng tên các hợp đồng đang ở → danh sách người ở.
@@ -249,6 +250,29 @@ final class NDVN_Rental {
  /** fix-qa F4: tháng đầu (vào ở trong kỳ) hoặc tháng cuối (báo trả trong kỳ) → cho phép tính theo ngày. */
  static function can_prorate($s,$period){return substr((string)$s->start_date,0,7)===$period||($s->leave_date&&substr((string)$s->leave_date,0,7)===$period);}
  static function invoice_by_token($tok){global $wpdb;return $wpdb->get_row($wpdb->prepare('SELECT * FROM '.self::t('invoices').' WHERE token=%s',$tok));}
+ /** 3.34: các hóa đơn CŨ HƠN của cùng hợp đồng còn nợ (nợ kỳ trước) – tính động, không cộng vào tổng hóa đơn để không bị tính trùng. */
+ static function older_due($i){global $wpdb;return $wpdb->get_results($wpdb->prepare('SELECT * FROM '.self::t('invoices').' WHERE stay_id=%d AND id<>%d AND status<>\'paid\' AND (period<%s OR (period=%s AND id<%d)) ORDER BY period,id',$i->stay_id,$i->id,$i->period,$i->period,$i->id));}
+ static function due($i){return max(0,(int)$i->total-(int)$i->paid);}
+ static function sum_due($rows){$t=0;foreach($rows as $x)$t+=self::due($x);return $t;}
+ static function plabel($i){return 'T'.substr($i->period,5).'/'.substr($i->period,0,4).(($i->kind??'')==='final'?' (trả phòng)':'');}
+ /** Tất cả hóa đơn còn nợ của một hợp đồng (cũ trước). */
+ static function stay_due($stay_id){global $wpdb;return $wpdb->get_results($wpdb->prepare('SELECT * FROM '.self::t('invoices').' WHERE stay_id=%d AND status<>\'paid\' ORDER BY period,id',$stay_id));}
+ /** Ghi nhận thu cho một hóa đơn (không vượt số còn nợ). Trả về số tiền đã ghi. */
+ static function apply_pay($i,$amt,$method){
+  global $wpdb;$amt=min((int)$amt,self::due($i));if($amt<=0)return 0;
+  $log=json_decode((string)$i->payments,true)?:[];$log[]=['at'=>current_time('mysql'),'amount'=>$amt,'method'=>$method];
+  $paid=(int)$i->paid+$amt;$st=$paid>=(int)$i->total?'paid':'partial';
+  $ok=$wpdb->update(self::t('invoices'),['paid'=>$paid,'status'=>$st,'payments'=>wp_json_encode($log,JSON_UNESCAPED_UNICODE),'paid_at'=>$st==='paid'?current_time('mysql'):null],['id'=>$i->id,'paid'=>(int)$i->paid]);
+  return $ok?$amt:0;
+ }
+ /** Tin nhắn nhắc nợ ngắn (dùng cho SMS/Zalo). */
+ static function remind_text($s,$rows,$b=null){
+  $tot=self::sum_due($rows);if(!$rows)return '';$last=end($rows);$parts=[];foreach($rows as $x)$parts[]=self::plabel($x).': '.self::money(self::due($x));
+  $rn=$s->room??(($rr=self::room($last->room_id))?$rr->name:'');
+  $t='Chào '.$s->tenant_name.', phòng '.$rn.' còn '.self::money($tot).' chưa thanh toán ('.implode('; ',$parts).').';
+  if($b&&$b->bank_acc)$t.=' CK: '.$b->bank_code.' '.$b->bank_acc.' – '.$b->bank_name.', ND: '.self::transfer_info($b,$last,self::room($last->room_id)).'.';
+  return $t.' Chi tiết: '.add_query_arg('hd',$last->token,home_url('/'.self::PAGE.'/')).' Cảm ơn anh/chị!';
+ }
  static function invoice_text($i){
   $r=self::room($i->room_id);$b=$r?self::building($r->building_id):null;$s=null;global $wpdb;$s=$wpdb->get_row($wpdb->prepare('SELECT * FROM '.self::t('stays').' WHERE id=%d',$i->stay_id));
   [$y,$m]=explode('-',$i->period);
@@ -259,13 +283,14 @@ final class NDVN_Rental {
   foreach(json_decode((string)$i->services_detail,true)?:[] as $d)$t.='• '.$d['name'].': '.self::money($d['amount'])."\n";
   if((int)$i->other_amount)$t.='• '.($i->other_note?:'Khác').': '.self::money($i->other_amount)."\n";
   $t.='TỔNG CỘNG: '.self::money($i->total).((int)$i->paid?' · Đã trả: '.self::money($i->paid).' · Còn lại: '.self::money(max(0,(int)$i->total-(int)$i->paid)):'')."\n";
+  $old=self::older_due($i);if($old){$od=self::sum_due($old);$ps=[];foreach($old as $x)$ps[]=self::plabel($x).' '.self::money(self::due($x));$t.='• Nợ kỳ trước ('.implode(', ',$ps).'): '.self::money($od)."\nTỔNG CẦN THANH TOÁN: ".self::money(self::due($i)+$od)."\n";}
   if($b&&$b->bank_acc)$t.='Chuyển khoản: '.$b->bank_code.' '.$b->bank_acc.' – '.$b->bank_name."\nNội dung CK: ".self::transfer_info($b,$i,$r)."\n"; /* fix-qa F8 */
   $t.='Xem chi tiết: '.add_query_arg('hd',$i->token,home_url('/'.self::PAGE.'/'));
   return $t;
  }
- static function qr_url($b,$i){
+ static function qr_url($b,$i,$due=null){
   if(!$b||!$b->bank_code||!$b->bank_acc)return '';
-  $due=max(0,(int)$i->total-(int)$i->paid);
+  $due=$due===null?max(0,(int)$i->total-(int)$i->paid):(int)$due;
   return 'https://img.vietqr.io/image/'.rawurlencode(strtolower($b->bank_code)).'-'.rawurlencode($b->bank_acc).'-compact2.png?'.http_build_query(['amount'=>$due,'addInfo'=>self::transfer_info($b,$i),'accountName'=>$b->bank_name]); /* fix-qa F8: nội dung CK có mã khu */
  }
 
@@ -340,13 +365,18 @@ final class NDVN_Rental {
      'start_date'=>$start,'end_date'=>self::date_in('end_date'),'rent'=>self::int_in('rent')?:(int)$r->price,'deposit'=>self::int_in('deposit'),'elec_start'=>self::int_in('elec_start'),'water_start'=>self::int_in('water_start'),'status'=>'active','note'=>mb_substr(sanitize_textarea_field(self::in('note')),0,1000),'created'=>$now]);
     $sid=$wpdb->insert_id;
     $wpdb->insert(self::t('occupants'),['stay_id'=>$sid,'owner_id'=>$uid,'is_main'=>1,'name'=>mb_substr(sanitize_text_field(self::in('tenant_name')),0,120)?:'Khách thuê','idno'=>mb_substr(preg_replace('/\D/','',(string)self::in('tenant_idno')),0,20),'dob'=>self::date_in('tenant_dob'),'phone'=>mb_substr(preg_replace('/[^\d+]/','',(string)self::in('tenant_phone')),0,20),'address'=>mb_substr(sanitize_text_field(self::in('tenant_address')),0,255),'residence'=>self::in('tenant_residence')?'done':'none','residence_date'=>self::in('tenant_residence')?current_time('Y-m-d'):null,'gender'=>in_array(self::in('tenant_gender'),['nam','nu'],true)?self::in('tenant_gender'):'','relation'=>'Chủ hộ','created'=>$now]);
-    $wpdb->update(self::t('rooms'),['status'=>'occupied','available_from'=>null,'elec_last'=>self::int_in('elec_start'),'water_last'=>self::int_in('water_start')],['id'=>$id]);
+    $wpdb->update(self::t('rooms'),['status'=>'occupied','available_from'=>null,'elec_last'=>self::int_in('elec_start'),'water_last'=>self::int_in('water_start'),'res_name'=>'','res_phone'=>'','res_amount'=>0,'res_until'=>null,'res_date'=>null],['id'=>$id]); /* 3.34: tiền cọc giữ chỗ đã chuyển vào hợp đồng */
     $ls=self::sync_listing($id);self::back('room',['id'=>$id,'ok'=>'checkin','ls'=>$ls]); /* fix-qa F7 */
    case 'reserve':
     $id=absint(self::in('id'));$r=self::room($id,$uid);if(!$r)wp_die('Không có quyền.',403);
     if(self::stay($id))self::fail('room',['id'=>$id],'Phòng đang có khách thuê – không thể đánh dấu “đã cọc giữ phòng”.'); /* fix-qa F5 */
     if($r->status==='maintenance')self::fail('room',['id'=>$id],'Phòng đang sửa – bấm “Sửa xong” trước.');
-    $wpdb->update(self::t('rooms'),['status'=>$r->status==='reserved'?'vacant':'reserved'],['id'=>$id]);$ls=self::sync_listing($id);self::back('room',['id'=>$id,'ok'=>'status','ls'=>$ls]);
+    /* 3.34: lưu người cọc giữ chỗ, số tiền, hạn giữ phòng → khi nhận khách tự điền sẵn. */
+    $res=['status'=>'reserved','res_name'=>mb_substr(sanitize_text_field(self::in('res_name')),0,120),'res_phone'=>mb_substr(preg_replace('/[^\d+]/','',(string)self::in('res_phone')),0,20),'res_amount'=>self::int_in('res_amount'),'res_until'=>self::date_in('res_until'),'res_date'=>$r->status==='reserved'&&$r->res_date?$r->res_date:current_time('Y-m-d')];
+    $wpdb->update(self::t('rooms'),$res,['id'=>$id]);$ls=self::sync_listing($id);self::back('room',['id'=>$id,'ok'=>'reserved','ls'=>$ls]);
+   case 'unreserve':
+    $id=absint(self::in('id'));$r=self::room($id,$uid);if(!$r||$r->status!=='reserved')wp_die('Phòng không ở trạng thái giữ chỗ.',403);
+    $wpdb->update(self::t('rooms'),['status'=>'vacant','res_name'=>'','res_phone'=>'','res_amount'=>0,'res_until'=>null,'res_date'=>null],['id'=>$id]);$ls=self::sync_listing($id);self::back('room',['id'=>$id,'ok'=>'unreserved','ls'=>$ls]);
    case 'leaving':
     $id=absint(self::in('id'));$r=self::room($id,$uid);$s=self::stay($id);if(!$r||!$s)wp_die('Phòng không có khách.',403);
     $d=self::date_in('leave_date');
@@ -381,18 +411,31 @@ final class NDVN_Rental {
     if($b->water_mode==='person')$w=(int)$r->water_last;
     $er=[];if($e<(int)$r->elec_last)$er[]='chỉ số điện cuối ('.$e.') thấp hơn chỉ số đã chốt ('.(int)$r->elec_last.')';if($w<(int)$r->water_last)$er[]='chỉ số nước cuối ('.$w.') thấp hơn chỉ số đã chốt ('.(int)$r->water_last.')';
     if($er)self::fail('room',['id'=>$id],'Chưa trả phòng '.$r->name.': '.implode('; ',$er).'.');
-    $rf=preg_replace('/\D/','',(string)self::in('refund'));
+    /* 3.34 quyết toán cọc: khấu trừ hư hỏng → ghi vào hóa đơn trả phòng; tích "Trừ vào cọc" → lấy tiền cọc trả các hóa đơn còn nợ (cũ trước), phần còn lại hoàn cho khách. */
+    $damage=self::int_in('damage');$dnote=mb_substr(sanitize_text_field(self::in('deduct_note')),0,120);$offset=(bool)self::in('offset');
+    $rf=$offset?'':preg_replace('/\D/','',(string)self::in('refund'));
     if($rf!==''&&(int)$rf>(int)$s->deposit)self::fail('room',['id'=>$id],'Số tiền hoàn cọc '.self::money((int)$rf).' lớn hơn tiền cọc đã nhận '.self::money($s->deposit).'. Sửa lại số tiền hoặc cập nhật tiền cọc ở mục “Sửa hợp đồng”.');
     /* fix-qa F4: lập hóa đơn trả phòng cho kỳ hiện tại – điện nước từ lần chốt trước; tiền phòng + phí dịch vụ chỉ tính khi kỳ này chưa có hóa đơn tháng. */
-    $inv_id=0;$period=current_time('Y-m');
-    if(self::in('final_invoice')){
+    $inv_id=0;$period=current_time('Y-m');$fi=(bool)self::in('final_invoice');
+    if($fi||$damage>0){
      $has_month=(int)$wpdb->get_var($wpdb->prepare('SELECT id FROM '.self::t('invoices').' WHERE stay_id=%d AND period=%s AND kind=\'month\'',$s->id,$period));
-     $c=self::calc($b,$r,$s,$e,$w,0,'',['fixed'=>!$has_month,'prorate'=>(bool)self::in('prorate'),'period'=>$period,'until'=>current_time('Y-m-d')]);if($has_month)$c['rent_note']='đã tính trong hóa đơn tháng';
-     if((int)$c['total']>0&&$wpdb->insert(self::t('invoices'),array_merge($c,['room_id'=>$id,'stay_id'=>$s->id,'owner_id'=>$uid,'period'=>$period,'kind'=>'final','status'=>'unpaid','token'=>wp_generate_password(24,false,false),'created'=>$now])))$inv_id=(int)$wpdb->insert_id;
+     $dn=$damage>0?('Bồi thường'.($dnote!==''?': '.$dnote:' hư hỏng')):'';
+     if($fi){$c=self::calc($b,$r,$s,$e,$w,$damage,$dn,['fixed'=>!$has_month,'prorate'=>(bool)self::in('prorate'),'period'=>$period,'until'=>current_time('Y-m-d')]);if($has_month)$c['rent_note']='đã tính trong hóa đơn tháng';}
+     else{$c=self::calc($b,$r,$s,(int)$r->elec_last,(int)$r->water_last,$damage,$dn,['fixed'=>false]);$c['rent_note']='chỉ khấu trừ';}
+     $ex=$wpdb->get_row($wpdb->prepare('SELECT id FROM '.self::t('invoices').' WHERE stay_id=%d AND period=%s AND kind=\'final\'',$s->id,$period));
+     if(!$ex&&(int)$c['total']>0&&$wpdb->insert(self::t('invoices'),array_merge($c,['room_id'=>$id,'stay_id'=>$s->id,'owner_id'=>$uid,'period'=>$period,'kind'=>'final','status'=>'unpaid','token'=>wp_generate_password(24,false,false),'created'=>$now])))$inv_id=(int)$wpdb->insert_id;
     }
-    $wpdb->update(self::t('stays'),['status'=>'ended','ended_at'=>$now,'leave_date'=>$s->leave_date?:current_time('Y-m-d'),'elec_end'=>$e,'water_end'=>$w,'refund'=>$rf===''?null:min((int)$rf,4294967295),'deduct_note'=>mb_substr(sanitize_text_field(self::in('deduct_note')),0,190),'note'=>trim($s->note.(trim((string)self::in('checkout_note'))!==''?"\nTrả phòng: ".sanitize_textarea_field(self::in('checkout_note')):''))],['id'=>$s->id]);
+    $notes=[];
+    if($offset){
+     $left=(int)$s->deposit;
+     foreach(self::stay_due($s->id) as $x){if($left<=0)break;$got=self::apply_pay($x,min($left,self::due($x)),'Trừ tiền cọc');if($got){$left-=$got;$notes[]=self::plabel($x).' '.self::money($got);}}
+     $rf=(string)$left;
+    }
+    $remain=self::sum_due(self::stay_due($s->id));
+    $dn_save=$notes?'Trừ cọc: '.implode('; ',$notes).($damage>0?' (gồm khấu trừ '.self::money($damage).($dnote!==''?' – '.$dnote:'').')':''):($damage>0?'Khấu trừ '.self::money($damage).($dnote!==''?' – '.$dnote:''):$dnote);
+    $wpdb->update(self::t('stays'),['status'=>'ended','ended_at'=>$now,'leave_date'=>$s->leave_date?:current_time('Y-m-d'),'elec_end'=>$e,'water_end'=>$w,'refund'=>$rf===''?null:min((int)$rf,4294967295),'deduct_note'=>mb_substr($dn_save,0,190),'note'=>trim($s->note.(trim((string)self::in('checkout_note'))!==''?"\nTrả phòng: ".sanitize_textarea_field(self::in('checkout_note')):''))],['id'=>$s->id]);
     $up=['status'=>self::in('next')==='maintenance'?'maintenance':'vacant','available_from'=>null,'elec_last'=>$e,'water_last'=>$w];
-    $wpdb->update(self::t('rooms'),$up,['id'=>$id]);self::unlock('co'.$id);$ls=self::sync_listing($id);self::back('room',['id'=>$id,'ok'=>'checkout','ls'=>$ls,'inv'=>$inv_id,'fi'=>self::in('final_invoice')?1:0,'sid'=>$s->id]);
+    $wpdb->update(self::t('rooms'),$up,['id'=>$id]);self::unlock('co'.$id);$ls=self::sync_listing($id);self::back('room',['id'=>$id,'ok'=>'checkout','ls'=>$ls,'inv'=>$inv_id,'fi'=>$fi?1:0,'sid'=>$s->id,'rf'=>$rf===''?'':(int)$rf,'rm'=>$remain]);
    case 'maintenance':
     $id=absint(self::in('id'));$r=self::room($id,$uid);if(!$r||self::stay($id))wp_die('Không đổi được trạng thái.',403);
     $wpdb->update(self::t('rooms'),['status'=>$r->status==='maintenance'?'vacant':'maintenance'],['id'=>$id]);$ls=self::sync_listing($id);self::back('room',['id'=>$id,'ok'=>'status','ls'=>$ls]); /* fix-qa F7 */
@@ -444,6 +487,13 @@ final class NDVN_Rental {
     $paid=(int)$i->paid+$amt;$st=$paid>=(int)$i->total?'paid':'partial';
     $wpdb->update(self::t('invoices'),['paid'=>$paid,'status'=>$st,'payments'=>wp_json_encode($log,JSON_UNESCAPED_UNICODE),'paid_at'=>$st==='paid'?$now:null],['id'=>$id,'paid'=>(int)$i->paid]);
     self::unlock('pay'.$id);self::back('invoice',['id'=>$id,'ok'=>'paid']);
+   case 'pay_all':
+    /* 3.34: thu đủ hóa đơn này + toàn bộ nợ kỳ trước của cùng hợp đồng (cũ trước). */
+    $id=absint(self::in('id'));$i=$wpdb->get_row($wpdb->prepare('SELECT * FROM '.self::t('invoices').' WHERE id=%d AND owner_id=%d',$id,$uid));if(!$i)wp_die('Không có quyền.',403);
+    if(!self::lock('payst'.$i->stay_id))self::fail('invoice',['id'=>$id],'Đang ghi nhận một khoản thu khác, thử lại sau vài giây.');
+    $method=sanitize_text_field(self::in('method','Tiền mặt'));$n=0;
+    foreach(array_merge(self::older_due($i),[$i]) as $x){$x=$wpdb->get_row($wpdb->prepare('SELECT * FROM '.self::t('invoices').' WHERE id=%d',$x->id));if($x&&self::apply_pay($x,self::due($x),$method))$n++;}
+    self::unlock('payst'.$i->stay_id);self::back('invoice',['id'=>$id,'ok'=>'paidall','n'=>$n]);
    case 'delete_invoice':
     $id=absint(self::in('id'));$i=$wpdb->get_row($wpdb->prepare('SELECT * FROM '.self::t('invoices').' WHERE id=%d AND owner_id=%d',$id,$uid));if(!$i||$i->status!=='unpaid')wp_die('Chỉ xóa được hóa đơn chưa thu.',403);
     $last=$wpdb->get_var($wpdb->prepare('SELECT MAX(id) FROM '.self::t('invoices').' WHERE room_id=%d',$i->room_id));
@@ -593,28 +643,38 @@ final class NDVN_Rental {
   $out='';$e=self::take_err();if($e&&!empty($_GET['err']))$out.='<div class="rh-flash rh-flash-err" role="alert">'.esc_html($e['msg']).'</div>';
   $ok=sanitize_key($_GET['ok']??'');$n=absint($_GET['n']??0);$sk=absint($_GET['sk']??0);
   $m=['building'=>'Đã lưu khu trọ.','room'=>'Đã thêm '.max(1,$n).' phòng.','saved'=>'Đã lưu phòng.','checkin'=>'Đã nhận khách.','checkout'=>'Đã trả phòng.','status'=>'Đã cập nhật trạng thái phòng.','relist'=>'Đã cập nhật tin đăng.','deleted'=>'Đã xóa.',
-   'made'=>($n?'Đã tạo/cập nhật '.$n.' hóa đơn.':'Chưa tạo hóa đơn nào – chưa nhập chỉ số mới.').($sk?' '.$sk.' phòng đã thu tiền kỳ này nên không lập lại.':''),'paid'=>'Đã ghi nhận thanh toán.','occupant'=>'Đã lưu thông tin người ở.','stay'=>'Đã lưu hợp đồng.'];
+   'made'=>($n?'Đã tạo/cập nhật '.$n.' hóa đơn.':'Chưa tạo hóa đơn nào – chưa nhập chỉ số mới.').($sk?' '.$sk.' phòng đã thu tiền kỳ này nên không lập lại.':''),'paid'=>'Đã ghi nhận thanh toán.','paidall'=>'Đã ghi nhận thu đủ '.max(1,$n).' hóa đơn (gồm nợ kỳ trước).','reserved'=>'Đã lưu thông tin khách cọc giữ phòng.','unreserved'=>'Đã hủy giữ phòng – phòng trống lại.','occupant'=>'Đã lưu thông tin người ở.','stay'=>'Đã lưu hợp đồng.'];
   if(!isset($m[$ok]))return $out;
   $txt=['new'=>'Đã tự đăng tin – tin mới chờ duyệt lần đầu.','newpub'=>'Đã tự đăng tin.','shown'=>'Tin đăng đang hiển thị.','reshown'=>'Tin đăng đã tự hiện lại.','pending'=>'Tin đăng đang chờ duyệt.',
    'quota'=>'Chưa đăng tin vì vượt giới hạn tin mới trong ngày hoặc hạn mức tin.','noprov'=>'Chưa đăng tin: khu trọ chưa chọn tỉnh/thành.','err'=>'Chưa đăng được tin, bấm “Cập nhật / đăng lại tin”.','hidden'=>'Tin đăng của phòng đã tự ẩn.','off'=>'Tự đăng tin đang tắt.'];
   $codes=array_filter(explode('.',sanitize_text_field(wp_unslash($_GET['ls']??''))),function($c)use($txt){return isset($txt[$c]);});
   $msg=$m[$ok];$cnt=array_count_values($codes);$many=count($codes)>1;
   foreach($cnt as $c=>$k)$msg.=' '.($many?$k.' phòng: ':'').$txt[$c];
+  if($ok==='checkout'&&isset($_GET['rf'])&&$_GET['rf']!=='')$msg.=' Hoàn cọc cho khách: '.self::money(absint($_GET['rf'])).'.';
+  if($ok==='checkout'&&absint($_GET['rm']??0))$msg.=' Khách còn nợ '.self::money(absint($_GET['rm'])).' (tiền cọc không đủ trừ).';
+  if($ok==='made'&&$n)$msg.=' ';
   $inv=absint($_GET['inv']??0);
+  if($ok==='made'&&$n)return $out.'<div class="rh-flash">'.esc_html($msg).'<a href="'.esc_url(self::url('send')).'"><b>📤 Gửi hóa đơn cho khách →</b></a></div>';
   return $out.'<div class="rh-flash">'.esc_html($msg).($inv?' <a href="'.esc_url(self::url('invoice',['id'=>$inv])).'">Xem hóa đơn trả phòng →</a>':($ok==='checkout'&&!empty($_GET['fi'])?' Không có khoản nào cần lập hóa đơn trả phòng.':'')).($ok==='checkout'&&absint($_GET['sid']??0)?' <a href="'.esc_url(self::print_url('handover',['stay'=>absint($_GET['sid'])])).'" target="_blank">In biên bản trả phòng →</a>':'').'</div>';
  }
  static function shortcode(){
   if(!empty($_GET['hd']))return self::public_invoice(sanitize_text_field(wp_unslash($_GET['hd'])));
   if(!is_user_logged_in())return '<div class="rh-empty"><h2>Quản lý nhà trọ miễn phí</h2><p>Quản lý phòng, khách thuê, điện nước, hóa đơn và tự đăng tin khi phòng trống.</p><p><a class="rh-btn" href="'.esc_url(function_exists('ndvn_account_login_url')?ndvn_account_login_url(home_url('/'.self::PAGE.'/')):wp_login_url(home_url('/'.self::PAGE.'/'))).'">Đăng nhập để bắt đầu</a></p></div>';
   $uid=self::uid();$tab=sanitize_key($_GET['tab']??'overview');
-  $tabs=['overview'=>['dashboard','Tổng quan'],'rooms'=>['admin-home','Phòng'],'readings'=>['lightbulb','Chốt điện nước'],'invoices'=>['media-spreadsheet','Hóa đơn'],'tenants'=>['groups','Khách thuê'],'docs'=>['id-alt','Giấy tờ & tạm trú'],'building'=>['admin-generic','Khu trọ']];
+  /* 3.34: gộp 7 thẻ → 4 thẻ chính. Thu tiền = Chốt điện nước · Hóa đơn · Gửi & nhắc nợ; Thêm = Khách thuê · Giấy tờ · Khu trọ. */
+  $tabs=['overview'=>['dashboard','Tổng quan',self::url('overview'),['overview']],'rooms'=>['admin-home','Phòng',self::url('rooms'),['rooms','room']],
+   'money'=>['money-alt','Thu tiền',self::url('invoices',['period'=>current_time('Y-m'),'view'=>'receivable']),['money','readings','invoices','invoice','send']],'more'=>['menu-alt','Thêm',self::url('more'),['more','tenants','docs','building']]];
+  if($tab==='money'){$tab='invoices';if(empty($_GET['period'])&&empty($_GET['status'])){$_GET['period']=current_time('Y-m');$_GET['view']='receivable';}}
+  $titles=['overview'=>'Tổng quan','rooms'=>'Phòng','room'=>'Chi tiết phòng','readings'=>'Chốt điện nước','invoices'=>'Hóa đơn','invoice'=>'Hóa đơn','send'=>'Gửi hóa đơn & nhắc nợ','more'=>'Thêm','tenants'=>'Khách thuê','docs'=>'Giấy tờ & tạm trú','building'=>'Khu trọ'];
   ob_start();
-  echo '<div class="rh-app"><header class="rh-top"><div><small>QUẢN LÝ NHÀ TRỌ</small><h1>'.esc_html($tabs[$tab][1]??($tab==='room'?'Chi tiết phòng':($tab==='invoice'?'Hóa đơn':'Quản lý nhà trọ'))).'</h1></div><a class="rh-help" href="'.esc_url(home_url('/huong-dan/#chu-tro')).'" style="margin-left:auto;align-self:center;font-size:13px;font-weight:700;color:#007d74;background:#e8f6f4;border-radius:999px;padding:6px 12px;text-decoration:none;white-space:nowrap">❓ Hướng dẫn</a></header>';
-  echo '<nav class="rh-tabs" aria-label="Quản lý nhà trọ">';foreach($tabs as $k=>$v)echo '<a href="'.esc_url(self::url($k)).'"'.($tab===$k||($tab==='room'&&$k==='rooms')||($tab==='invoice'&&$k==='invoices')?' aria-current="page"':'').'><span class="dashicons dashicons-'.$v[0].'"></span><span>'.esc_html($v[1]).'</span></a>';echo '</nav><script>(function(){var a=document.querySelector(".rh-tabs [aria-current]");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"center"});})();</script>';
+  echo '<div class="rh-app"><header class="rh-top"><div><small>QUẢN LÝ NHÀ TRỌ</small><h1>'.esc_html($titles[$tab]??'Quản lý nhà trọ').'</h1></div><a class="rh-help" href="'.esc_url(home_url('/huong-dan/#chu-tro')).'" style="margin-left:auto;align-self:center;font-size:13px;font-weight:700;color:#007d74;background:#e8f6f4;border-radius:999px;padding:6px 12px;text-decoration:none;white-space:nowrap">❓ Hướng dẫn</a></header>';
+  echo '<nav class="rh-tabs rh-tabs4" aria-label="Quản lý nhà trọ">';foreach($tabs as $k=>$v)echo '<a href="'.esc_url($v[2]).'"'.(in_array($tab,$v[3],true)?' aria-current="page"':'').'><span class="dashicons dashicons-'.$v[0].'"></span><span>'.esc_html($v[1]).'</span></a>';echo '</nav>';
+  if(in_array($tab,['readings','invoices','invoice','send'],true)){$cur=$tab==='invoice'?'invoices':$tab;echo '<nav class="rh-subnav" aria-label="Thu tiền">';foreach(['readings'=>['⚡','Chốt điện nước',self::url('readings')],'invoices'=>['🧾','Hóa đơn',self::url('invoices',['period'=>current_time('Y-m'),'view'=>'receivable'])],'send'=>['📤','Gửi & nhắc nợ',self::url('send')]] as $k=>$v)echo '<a href="'.esc_url($v[2]).'"'.($cur===$k?' aria-current="page"':'').'><span aria-hidden="true">'.$v[0].'</span> '.esc_html($v[1]).'</a>';echo '</nav>';}
+  if(in_array($tab,['tenants','docs','building'],true))echo '<a class="rh-back" href="'.esc_url(self::url('more')).'">← Thêm</a>';
   echo self::flash();
   $bs=self::buildings($uid);
   if(!$bs&&$tab!=='building'){echo '<div class="rh-empty"><h2>Bắt đầu: tạo khu trọ đầu tiên</h2><p>Nhập địa chỉ, giá điện nước và phí dịch vụ một lần. Sau đó thêm phòng – phòng trống sẽ tự đăng tin cho thuê.</p><a class="rh-btn" href="'.esc_url(self::url('building')).'">+ Tạo khu trọ</a></div></div>';return ob_get_clean();}
-  switch($tab){case 'rooms':self::v_rooms($uid,$bs);break;case 'room':self::v_room($uid);break;case 'readings':self::v_readings($uid);break;case 'invoices':self::v_invoices($uid);break;case 'invoice':self::v_invoice($uid);break;case 'tenants':self::v_tenants($uid);break;case 'docs':self::v_docs($uid);break;case 'building':self::v_building($uid,$bs);break;default:self::v_overview($uid,$bs);}
+  switch($tab){case 'rooms':self::v_rooms($uid,$bs);break;case 'room':self::v_room($uid);break;case 'readings':self::v_readings($uid);break;case 'invoices':self::v_invoices($uid);break;case 'invoice':self::v_invoice($uid);break;case 'tenants':self::v_tenants($uid);break;case 'send':self::v_send($uid);break;case 'more':self::v_more($uid,$bs);break;case 'docs':self::v_docs($uid);break;case 'building':self::v_building($uid,$bs);break;default:self::v_overview($uid,$bs);}
   echo '</div>';return ob_get_clean();
  }
  /** Phòng đang thuê chưa lập hóa đơn của tháng: tạm tính tiền phòng + dịch vụ (+ nước theo người). Chưa gồm điện/nước theo đồng hồ. */
@@ -648,7 +708,9 @@ final class NDVN_Rental {
    .$it(self::url('invoices',['status'=>'due']),$debt?'is-red':'',self::short($debt),'Còn nợ')
    .'</div></div></section>';
   $cc=self::compliance_counts($uid);if($cc['rooms'])echo '<a class="rh-alert" href="'.esc_url(self::url('docs')).'">⚠ <b>'.$cc['rooms'].' phòng</b> chưa đủ giấy tờ: '.($cc['undeclared']?$cc['undeclared'].' người chưa khai, ':'').$cc['no_id'].' thiếu/sai CCCD, '.$cc['no_res'].' chưa khai báo tạm trú → Xem báo cáo</a>';
-  echo '<div class="rh-quick rh-quick-2"><a class="rh-btn" href="'.esc_url(self::url('readings')).'">⚡ Chốt điện nước</a><a class="rh-btn rh-btn-ghost" href="'.esc_url(self::url('rooms').'#rh-add').'">+ Thêm phòng</a></div>';
+  $rx=array_filter($rooms,function($r){return $r->status==='reserved'&&!empty($r->res_until)&&$r->res_until<current_time('Y-m-d');});
+  foreach($rx as $r)echo '<a class="rh-alert" href="'.esc_url(self::url('room',['id'=>$r->id])).'">⏰ <b>Phòng '.esc_html($r->name).'</b> đã quá hạn giữ phòng ('.esc_html(self::date_vn($r->res_until)).')'.(!empty($r->res_name)?' – '.esc_html($r->res_name):'').' → Nhận khách hoặc hủy giữ phòng</a>';
+  echo '<div class="rh-quick rh-quick-2"><a class="rh-btn" href="'.esc_url(self::url('readings')).'">⚡ Chốt điện nước</a>'.($debt?'<a class="rh-btn rh-btn-ghost" href="'.esc_url(self::url('send')).'">📤 Gửi hóa đơn / nhắc nợ</a>':'<a class="rh-btn rh-btn-ghost" href="'.esc_url(self::url('rooms').'#rh-add').'">+ Thêm phòng</a>').'</div>';
   $vac=array_filter($rooms,function($r){return in_array($r->status,['vacant','leaving'],true);});
   echo '<section class="rh-card"><h2>Phòng trống & sắp trống</h2>';
   if(!$vac)echo '<p class="rh-muted">Không có phòng trống. 🎉</p>';else{echo '<ul class="rh-list">';foreach($vac as $r){$lst=$r->listing_id?get_post_status($r->listing_id):'';echo '<li><a href="'.esc_url(self::url('room',['id'=>$r->id])).'"><strong>Phòng '.esc_html($r->name).'</strong> '.self::chip($r->status).($r->available_from?' <small>từ '.esc_html(self::date_vn($r->available_from)).'</small>':'').'<small class="rh-sub">'.esc_html($r->list_note?:'').($lst==='publish'?' <b class="rh-live">● Tin đang hiện</b>':'').'</small></a></li>';}echo '</ul>';}
@@ -672,7 +734,7 @@ final class NDVN_Rental {
   $ico=['vacant'=>'unlock','reserved'=>'clock','occupied'=>'admin-users','leaving'=>'calendar-alt','maintenance'=>'admin-tools'];
   echo '<div class="rh-grid">';
   foreach($rooms as $r){$s=in_array($r->status,['occupied','leaving'],true)?self::stay($r->id):null;$d=$debts[(int)$r->id]??0;
-   $who=$s?esc_html($s->tenant_name).((int)$s->people>1?' <em>· '.(int)$s->people.' người</em>':''):($r->status==='vacant'?($r->available_from?'Trống từ '.esc_html(self::date_vn($r->available_from)):'Sẵn sàng cho thuê'):($r->status==='reserved'?'Khách đã cọc giữ chỗ':($r->status==='maintenance'?'Đang sửa chữa':'')));
+   $who=$s?esc_html($s->tenant_name).((int)$s->people>1?' <em>· '.(int)$s->people.' người</em>':''):($r->status==='vacant'?($r->available_from?'Trống từ '.esc_html(self::date_vn($r->available_from)):'Sẵn sàng cho thuê'):($r->status==='reserved'?(!empty($r->res_name)?esc_html($r->res_name).' đã cọc':'Khách đã cọc giữ chỗ').(!empty($r->res_until)?'<em> · giữ đến '.esc_html(date_i18n('d/m',strtotime($r->res_until))).'</em>':''):($r->status==='maintenance'?'Đang sửa chữa':'')));
    if($s&&$r->status==='leaving'&&$s->leave_date)$who.='<em> · trả '.esc_html(date_i18n('d/m',strtotime($s->leave_date))).'</em>';
    echo '<a class="rh-room is-'.esc_attr($r->status).'" href="'.esc_url(self::url('room',['id'=>$r->id])).'"><span class="rh-room-top"><span class="rh-room-ico dashicons dashicons-'.($ico[$r->status]??'admin-home').'" aria-hidden="true"></span><span class="rh-room-name">'.esc_html($r->name).'</span></span>'
     .'<span class="rh-room-st">'.esc_html(self::$status[$r->status]??$r->status).'</span>'
@@ -702,14 +764,34 @@ final class NDVN_Rental {
    echo '<details class="rh-card rh-checkout" id="tra-phong"'.(!empty($_GET['err'])||$due_day?' open':'').'><summary>Trả phòng'.($s->leave_date?' <small class="rh-muted">· dự kiến '.esc_html(self::date_vn($s->leave_date)).'</small>':'').'</summary>';
    if(!$s->leave_date)echo '<div class="rh-step"><b>Khách báo trước?</b> Ghi ngày dự kiến trả để tin đăng tự hiện “Phòng trống từ ngày…” và tìm khách mới sớm.'.self::form_open('leaving','class="rh-inline"').'<input type="hidden" name="id" value="'.$r->id.'"><label>Ngày dự kiến trả<input type="date" name="leave_date" min="'.esc_attr(current_time('Y-m-d')).'"></label><button class="rh-btn rh-btn-ghost">Lưu ngày báo trả</button></form></div>';
    else echo '<div class="rh-step">'.self::form_open('leaving','class="rh-inline"').'<input type="hidden" name="id" value="'.$r->id.'"><label>Đổi ngày dự kiến trả<input type="date" name="leave_date" value="'.esc_attr($s->leave_date).'"></label><button class="rh-btn rh-btn-ghost">Cập nhật</button></form></div>';
-   echo '<div class="rh-step"><b>Khách trả phòng hôm nay</b> – chốt điện nước cuối, hoàn cọc, lập hóa đơn cuối.'.self::form_open('checkout').'<input type="hidden" name="id" value="'.$r->id.'"><div class="rh-form"><label>Chỉ số điện cuối<input name="elec_end" inputmode="numeric" placeholder="'.(int)$r->elec_last.'"></label><label>Chỉ số nước cuối<input name="water_end" inputmode="numeric" placeholder="'.(int)$r->water_last.'"></label><label>Hoàn cọc cho khách<input name="refund" inputmode="numeric" value="'.(int)$s->deposit.'"><small>Cọc đã nhận '.self::money($s->deposit).'</small></label><label>Lý do khấu trừ cọc (nếu có)<input name="deduct_note" placeholder="VD: hư khóa cửa 200.000đ"></label><label class="rh-wide">Ghi chú (tình trạng phòng, bàn giao chìa khóa…)<input name="checkout_note"></label><label>Sau khi trả<select name="next"><option value="vacant">Phòng trống – tự đăng tin</option><option value="maintenance">Cần sửa – chưa đăng tin</option></select></label>'
+   /* 3.34: quyết toán cọc tự động: hoàn cọc = cọc − nợ cũ − hóa đơn trả phòng − khấu trừ (xem trước bằng JS, server tính lại chính xác). */
+   $debt=self::sum_due(self::stay_due($s->id));$people=max(1,(int)$s->people);$svc=0;foreach($b->services_list as $x)$svc+=(int)$x['price']*($x['per']==='person'?$people:1);
+   $fixed=$has_month_inv?0:(int)$s->rent+$svc+($b->water_mode==='person'?$people*(int)$b->water_person:0);$pr=$has_month_inv?null:self::prorate($s,current_time('Y-m'),current_time('Y-m-d'));
+   $cfg=['dep'=>(int)$s->deposit,'debt'=>$debt,'el'=>(int)$r->elec_last,'wl'=>(int)$r->water_last,'ep'=>(int)$b->elec_price,'wp'=>$b->water_mode==='person'?0:(int)$b->water_price,'fixed'=>$fixed,'pfixed'=>$pr?$fixed-(int)$s->rent+(int)$pr['rent']:$fixed];
+   echo '<div class="rh-step"><b>Khách trả phòng hôm nay</b> – chốt điện nước cuối, lập hóa đơn cuối, trừ nợ vào tiền cọc và tính số tiền hoàn lại.'.self::form_open('checkout','class="rh-co-form" data-co="'.esc_attr(wp_json_encode($cfg)).'"').'<input type="hidden" name="id" value="'.$r->id.'"><div class="rh-form"><label>Chỉ số điện cuối<input name="elec_end" inputmode="numeric" placeholder="'.(int)$r->elec_last.'"></label>'.($b->water_mode==='person'?'':'<label>Chỉ số nước cuối<input name="water_end" inputmode="numeric" placeholder="'.(int)$r->water_last.'"></label>')
+    .'<label>Khấu trừ hư hỏng / khác<input name="damage" inputmode="numeric" placeholder="0"><small>Ghi vào hóa đơn trả phòng</small></label><label>Lý do khấu trừ<input name="deduct_note" placeholder="VD: hư khóa cửa"></label>'
     /* fix-qa F4 */.'<label class="rh-check rh-wide"><input type="checkbox" name="final_invoice" value="1" checked> Lập hóa đơn trả phòng tháng '.esc_html(current_time('m/Y')).' (điện nước từ lần chốt trước'.($has_month_inv?'; tiền phòng tháng này đã lập hóa đơn':' + tiền phòng, phí dịch vụ').')</label>'
-    .($has_month_inv?'':'<label class="rh-check rh-wide"><input type="checkbox" name="prorate" value="1"> Tính tiền phòng theo ngày ở (giá thuê × số ngày ở / số ngày trong tháng)</label>').'</div><button class="rh-btn" onclick="return confirm(\'Xác nhận khách trả phòng?\')">Xác nhận trả phòng</button></form><p class="rh-muted">Sau khi trả phòng có thể in biên bản thanh lý. Nhớ báo công an phường xóa đăng ký tạm trú của người đã đi (danh sách ở mục Giấy tờ & tạm trú).</p></div></details>';
+    .($has_month_inv?'':'<label class="rh-check rh-wide"><input type="checkbox" name="prorate" value="1"> Tính tiền phòng theo ngày ở'.($pr?': '.esc_html($pr['note']).' = '.self::money($pr['rent']):'').'</label>')
+    .'<label class="rh-check rh-wide"><input type="checkbox" name="offset" value="1" checked> Trừ các khoản còn nợ vào tiền cọc (ghi “đã thu – trừ tiền cọc” cho các hóa đơn)</label>'
+    .'<div class="rh-wide rh-settle" aria-live="polite"><table><tr><td>Tiền cọc đã nhận</td><td data-k="dep"></td></tr><tr><td>Nợ hóa đơn cũ chưa thu</td><td data-k="debt"></td></tr><tr><td>Hóa đơn trả phòng (tạm tính)</td><td data-k="fin"></td></tr><tr><td>Trừ vào cọc</td><td data-k="use"></td></tr><tr class="rh-total"><td>Hoàn lại cho khách</td><td data-k="ref"></td></tr><tr class="rh-settle-owe" hidden><td>Khách còn phải trả thêm</td><td data-k="owe"></td></tr></table></div>'
+    .'<label class="rh-wide">Ghi chú (tình trạng phòng, bàn giao chìa khóa…)<input name="checkout_note"></label><label>Sau khi trả<select name="next"><option value="vacant">Phòng trống – tự đăng tin</option><option value="maintenance">Cần sửa – chưa đăng tin</option></select></label>'
+    .'</div><button class="rh-btn" onclick="return confirm(\'Xác nhận khách trả phòng?\')">Xác nhận trả phòng</button></form><p class="rh-muted">Sau khi trả phòng có thể in biên bản thanh lý (đã điền sẵn số tiền). Nhớ báo công an phường xóa đăng ký tạm trú của người đã đi (danh sách ở mục Thêm → Giấy tờ & tạm trú).</p></div></details>';
+   echo "<script>(function(){var f=document.querySelector('.rh-co-form');if(!f)return;var c=JSON.parse(f.getAttribute('data-co')),q=function(n){return f.querySelector('[name='+n+']')},v=function(n){var e=q(n);return e?parseInt((e.value||'').replace(/\\D/g,''),10):NaN},m=function(x){return Math.round(x).toLocaleString('vi-VN')+'đ'},o=function(k,x){f.querySelector('[data-k='+k+']').textContent=m(x)};
+function run(){var e=v('elec_end'),w=v('water_end'),fi=q('final_invoice').checked,p=q('prorate'),d=v('damage')||0;if(isNaN(e))e=c.el;if(isNaN(w))w=c.wl;var fin=fi?Math.max(0,e-c.el)*c.ep+Math.max(0,w-c.wl)*c.wp+(p&&p.checked?c.pfixed:c.fixed):0;fin+=d;var all=c.debt+fin,use=q('offset').checked?Math.min(c.dep,all):0;
+o('dep',c.dep);o('debt',c.debt);o('fin',fin);o('use',use);o('ref',c.dep-use);var ow=f.querySelector('.rh-settle-owe');ow.hidden=!(all-use>0);o('owe',all-use);}
+f.addEventListener('input',run);f.addEventListener('change',run);run();})();</script>";
   }else{
-   echo '<section class="rh-card"><h2>Nhận khách thuê</h2>'.self::form_open('checkin').'<input type="hidden" name="id" value="'.$r->id.'"><div class="rh-form"><label>Họ tên khách *<input name="tenant_name" required></label><label>Số điện thoại<input name="tenant_phone" inputmode="tel"></label><label>Số CCCD (12 số)<input name="tenant_idno" inputmode="numeric" maxlength="12" autocomplete="off"></label><label>Ngày sinh<input type="date" name="tenant_dob"></label><label>Giới tính<select name="tenant_gender"><option value="">—</option><option value="nam">Nam</option><option value="nu">Nữ</option></select></label><label class="rh-wide">Nơi thường trú<input name="tenant_address" placeholder="Xã/phường, tỉnh/thành"></label><label class="rh-check rh-wide"><input type="checkbox" name="tenant_residence" value="1"> Đã khai báo tạm trú</label><label>Số người ở<input name="people" type="number" min="1" value="1"></label><label>Ngày vào ở<input type="date" name="start_date" value="'.esc_attr(current_time('Y-m-d')).'"></label><label>Hết hạn hợp đồng<input type="date" name="end_date"></label><label>Giá thuê<input name="rent" inputmode="numeric" value="'.(int)$r->price.'"></label><label>Tiền cọc đã nhận<input name="deposit" inputmode="numeric" value="'.(int)$r->deposit.'"></label><label>Chỉ số điện đầu<input name="elec_start" inputmode="numeric" value="'.(int)$r->elec_last.'"></label><label>Chỉ số nước đầu<input name="water_start" inputmode="numeric" value="'.(int)$r->water_last.'"></label><label class="rh-wide">Biển số xe<input name="vehicles" placeholder="59A1-123.45"></label></div><button class="rh-btn">Nhận khách – ẩn tin đăng</button></form>';
+   $rv=$r->status==='reserved';$ra=(int)($r->res_amount??0);
+   if($rv){$exp=!empty($r->res_until)&&$r->res_until<current_time('Y-m-d');
+    echo '<section class="rh-card rh-resv'.($exp?' is-expired':'').'"><h2>🔒 Khách đã cọc giữ phòng</h2>'.(empty($r->res_name)&&!$ra?'<p class="rh-muted">Chưa ghi tên khách và tiền cọc – mở “Sửa thông tin giữ phòng” bên dưới để ghi lại.</p>':'').'<div class="rh-kv">'.(!empty($r->res_name)?'<span><b>'.esc_html($r->res_name).'</b></span>':'').(!empty($r->res_phone)?'<span><a href="tel:'.esc_attr($r->res_phone).'">'.esc_html($r->res_phone).'</a> · <a target="_blank" rel="noopener" href="https://zalo.me/'.esc_attr($r->res_phone).'">Zalo</a></span>':'').($ra?'<span>Tiền cọc giữ chỗ <b>'.self::money($ra).'</b></span>':'').(!empty($r->res_date)?'<span>Ngày cọc '.esc_html(self::date_vn($r->res_date)).'</span>':'').(!empty($r->res_until)?'<span>Giữ đến <b>'.esc_html(self::date_vn($r->res_until)).'</b></span>':'').'</div>'
+     .($exp?'<p class="rh-flash rh-flash-err">Đã quá hạn giữ phòng. Liên hệ khách: vào ở thì bấm “Nhận khách” bên dưới, không đến thì bấm “Hủy giữ phòng”.</p>':'<p class="rh-muted">Khi khách đến ở, form “Nhận khách” bên dưới đã điền sẵn tên, số điện thoại và tiền cọc.</p>')
+     .self::form_open('unreserve','class="rh-inline"').'<input type="hidden" name="id" value="'.$r->id.'"><button class="rh-link rh-danger" onclick="return confirm(\'Hủy giữ phòng? Phòng sẽ trống lại và tự đăng tin. Nhớ xử lý tiền cọc giữ chỗ với khách.\')">Hủy giữ phòng</button></form></section>';}
+   $dep=$rv?max((int)$r->deposit,$ra):(int)$r->deposit;
+   echo '<section class="rh-card"><h2>Nhận khách thuê</h2>'.self::form_open('checkin').'<input type="hidden" name="id" value="'.$r->id.'"><div class="rh-form"><label>Họ tên khách *<input name="tenant_name" required value="'.esc_attr($rv?(string)$r->res_name:'').'"></label><label>Số điện thoại<input name="tenant_phone" inputmode="tel" value="'.esc_attr($rv?(string)$r->res_phone:'').'"></label><label>Số CCCD (12 số)<input name="tenant_idno" inputmode="numeric" maxlength="12" autocomplete="off"></label><label>Ngày sinh<input type="date" name="tenant_dob"></label><label>Giới tính<select name="tenant_gender"><option value="">—</option><option value="nam">Nam</option><option value="nu">Nữ</option></select></label><label class="rh-wide">Nơi thường trú<input name="tenant_address" placeholder="Xã/phường, tỉnh/thành"></label><label class="rh-check rh-wide"><input type="checkbox" name="tenant_residence" value="1"> Đã khai báo tạm trú</label><label>Số người ở<input name="people" type="number" min="1" value="1"></label><label>Ngày vào ở<input type="date" name="start_date" value="'.esc_attr(current_time('Y-m-d')).'"></label><label>Hết hạn hợp đồng<input type="date" name="end_date"></label><label>Giá thuê<input name="rent" inputmode="numeric" value="'.(int)$r->price.'"></label><label>Tiền cọc đã nhận<input name="deposit" inputmode="numeric" value="'.$dep.'">'.($rv&&$ra?'<small>Gồm '.self::money($ra).' cọc giữ chỗ'.($dep>$ra?' + thu thêm '.self::money($dep-$ra):'').'</small>':'').'</label><label>Chỉ số điện đầu<input name="elec_start" inputmode="numeric" value="'.(int)$r->elec_last.'"></label><label>Chỉ số nước đầu<input name="water_start" inputmode="numeric" value="'.(int)$r->water_last.'"></label><label class="rh-wide">Biển số xe<input name="vehicles" placeholder="59A1-123.45"></label></div><button class="rh-btn">Nhận khách – ẩn tin đăng</button></form>';
+   if($r->status==='vacant')echo '<details class="rh-sub-card"><summary>🔒 Khách đã cọc giữ phòng (ẩn tin)</summary>'.self::form_open('reserve').'<input type="hidden" name="id" value="'.$r->id.'"><div class="rh-form"><label>Tên khách cọc<input name="res_name"></label><label>Số điện thoại<input name="res_phone" inputmode="tel"></label><label>Tiền cọc giữ chỗ<input name="res_amount" inputmode="numeric" placeholder="'.(int)$r->deposit.'"></label><label>Giữ phòng đến ngày<input type="date" name="res_until" min="'.esc_attr(current_time('Y-m-d')).'"><small>Quá hạn sẽ được nhắc ở Tổng quan.</small></label></div><button class="rh-btn">Lưu giữ phòng</button></form></details>';
+   elseif($rv)echo '<details class="rh-sub-card"><summary>Sửa thông tin giữ phòng</summary>'.self::form_open('reserve').'<input type="hidden" name="id" value="'.$r->id.'"><div class="rh-form"><label>Tên khách cọc<input name="res_name" value="'.esc_attr((string)$r->res_name).'"></label><label>Số điện thoại<input name="res_phone" inputmode="tel" value="'.esc_attr((string)$r->res_phone).'"></label><label>Tiền cọc giữ chỗ<input name="res_amount" inputmode="numeric" value="'.$ra.'"></label><label>Giữ phòng đến ngày<input type="date" name="res_until" value="'.esc_attr((string)$r->res_until).'"></label></div><button class="rh-btn">Lưu</button></form></details>';
    echo '<div class="rh-actions">';
-   if($r->status!=='maintenance')echo self::form_open('reserve','class="rh-inline"').'<input type="hidden" name="id" value="'.$r->id.'"><button class="rh-btn rh-btn-ghost">'.($r->status==='reserved'?'Hủy đặt cọc giữ phòng':'Khách đã cọc giữ phòng (ẩn tin)').'</button></form>';
-   echo self::form_open('maintenance','class="rh-inline"').'<input type="hidden" name="id" value="'.$r->id.'"><button class="rh-btn rh-btn-ghost">'.($r->status==='maintenance'?'Sửa xong – mở cho thuê':'Đang sửa phòng (ẩn tin)').'</button></form></div></section>';
+   if(!$rv)echo self::form_open('maintenance','class="rh-inline"').'<input type="hidden" name="id" value="'.$r->id.'"><button class="rh-btn rh-btn-ghost">'.($r->status==='maintenance'?'Sửa xong – mở cho thuê':'Đang sửa phòng (ẩn tin)').'</button></form>';echo '</div></section>';
   }
   $inv=$wpdb->get_results($wpdb->prepare('SELECT * FROM '.self::t('invoices').' WHERE room_id=%d ORDER BY period DESC LIMIT 12',$r->id));
   if($inv){echo '<section class="rh-card"><h2>Hóa đơn của phòng</h2><ul class="rh-list">';foreach($inv as $i)echo '<li><a href="'.esc_url(self::url('invoice',['id'=>$i->id])).'">T'.esc_html(substr($i->period,5).'/'.substr($i->period,0,4)).(($i->kind??'')==='final'?' (trả phòng)':'').' · '.self::money($i->total).' <span class="rh-pay rh-pay-'.$i->status.'">'.($i->status==='paid'?'Đã thu':($i->status==='partial'?'Thu một phần':'Chưa thu')).'</span></a></li>';echo '</ul></section>';}
@@ -779,12 +861,15 @@ final class NDVN_Rental {
   if((int)$i->other_amount)$h.='<tr><td>'.esc_html($i->other_note?:'Phát sinh').'</td><td>'.self::money($i->other_amount).'</td></tr>';
   $h.='<tr class="rh-total"><td>Tổng cộng</td><td>'.self::money($i->total).'</td></tr>';
   if((int)$i->paid)$h.='<tr><td>Đã thanh toán</td><td>'.self::money($i->paid).'</td></tr><tr class="rh-total"><td>Còn lại</td><td>'.self::money(max(0,$i->total-$i->paid)).'</td></tr>';
+  /* 3.34: nợ các kỳ trước của cùng hợp đồng */
+  $old=$i->status!=='paid'?self::older_due($i):[];$od=self::sum_due($old);
+  if($old){foreach($old as $x)$h.='<tr class="rh-olddebt"><td>Nợ '.esc_html(self::plabel($x)).'</td><td>'.self::money(self::due($x)).'</td></tr>';$h.='<tr class="rh-total rh-grand"><td>Tổng cần thanh toán</td><td>'.self::money(self::due($i)+$od).'</td></tr>';}
   $h.='</table>';
-  $qr=$i->status!=='paid'?self::qr_url($b,$i):'';
+  $qr=$i->status!=='paid'?self::qr_url($b,$i,self::due($i)+$od):'';
   if($qr){$ck=self::transfer_info($b,$i,$r); /* fix-qa F8: in nội dung CK dạng chữ + nút sao chép */
    $cp='var b=this,t=b.getAttribute(\'data-copy\');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent=\'✓ Đã chép\'}).catch(function(){window.prompt(\'Sao chép:\',t)})';
    $h.='<div class="rh-qr"><img src="'.esc_url($qr).'" alt="Mã QR chuyển khoản" width="260" loading="lazy"><p>'.esc_html($b->bank_code.' · '.$b->bank_acc.' · '.$b->bank_name).'</p>'
-    .'<p class="rh-ck"><span>Số tiền: <b>'.self::money(max(0,(int)$i->total-(int)$i->paid)).'</b></span></p>'
+    .'<p class="rh-ck"><span>Số tiền: <b>'.self::money(self::due($i)+$od).'</b>'.($od?' <small>(gồm nợ kỳ trước)</small>':'').'</span></p>'
     .'<p class="rh-ck"><span>Nội dung CK: <code>'.esc_html($ck).'</code></span> <button type="button" class="rh-copy" data-copy="'.esc_attr($ck).'" onclick="'.esc_attr($cp).'">Sao chép</button></p>'
     .'<p class="rh-ck"><span>Số TK: <code>'.esc_html($b->bank_acc).'</code></span> <button type="button" class="rh-copy" data-copy="'.esc_attr($b->bank_acc).'" onclick="'.esc_attr($cp).'">Sao chép</button></p></div>';}
   if($i->status==='paid')$h.='<p class="rh-paid-stamp">✓ ĐÃ THANH TOÁN</p>';
@@ -796,10 +881,13 @@ final class NDVN_Rental {
   echo '<a class="rh-back" href="'.esc_url(self::url('invoices')).'">← Hóa đơn</a>'.self::invoice_html($i);
   $text=self::invoice_text($i);
   echo '<div class="rh-actions"><button type="button" class="rh-btn" onclick="var t=this.nextElementSibling.value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{this.textContent=\'✓ Đã sao chép – dán vào Zalo\'}).catch(()=>{this.nextElementSibling.hidden=false;this.nextElementSibling.select()})">Sao chép gửi Zalo</button><textarea hidden readonly rows="8">'.esc_textarea($text).'</textarea>';
-  if($s&&$s->tenant_phone)echo '<a class="rh-btn rh-btn-ghost" target="_blank" rel="noopener" href="https://zalo.me/'.esc_attr($s->tenant_phone).'">Mở Zalo khách</a>';
+  if($s&&$s->tenant_phone){echo '<a class="rh-btn rh-btn-ghost" target="_blank" rel="noopener" href="https://zalo.me/'.esc_attr($s->tenant_phone).'">Mở Zalo khách</a>';
+   if($i->status!=='paid'){$rem=self::remind_text($s,array_merge(self::older_due($i),[$i]),self::building(self::room($i->room_id)->building_id??0));echo '<a class="rh-btn rh-btn-ghost" href="'.esc_attr('sms:'.preg_replace('/[^\d+]/','',$s->tenant_phone).'?&body='.rawurlencode($rem)).'">Nhắn SMS nhắc nợ</a>';}}
   echo '<button type="button" class="rh-btn rh-btn-ghost" onclick="window.print()">In</button></div>';
   if($i->status!=='paid'){
-   echo '<section class="rh-card"><h2>Ghi nhận thanh toán</h2>'.self::form_open('pay').'<input type="hidden" name="id" value="'.$i->id.'"><div class="rh-form"><label>Số tiền<input name="amount" inputmode="numeric" placeholder="'.max(0,(int)($i->total-$i->paid)).'" max="'.max(0,(int)($i->total-$i->paid)).'"></label><label>Hình thức<select name="method"><option>Tiền mặt</option><option>Chuyển khoản</option></select></label></div><button class="rh-btn" name="full" value="1">Đã thu đủ '.self::money(max(0,$i->total-$i->paid)).'</button> <button class="rh-btn rh-btn-ghost">Thu một phần</button></form></section>';
+   echo '<section class="rh-card"><h2>Ghi nhận thanh toán</h2>'.self::form_open('pay').'<input type="hidden" name="id" value="'.$i->id.'"><div class="rh-form"><label>Số tiền<input name="amount" inputmode="numeric" placeholder="'.max(0,(int)($i->total-$i->paid)).'" max="'.max(0,(int)($i->total-$i->paid)).'"></label><label>Hình thức<select name="method"><option>Tiền mặt</option><option>Chuyển khoản</option></select></label></div><button class="rh-btn" name="full" value="1">Đã thu đủ '.self::money(max(0,$i->total-$i->paid)).'</button> <button class="rh-btn rh-btn-ghost">Thu một phần</button></form>';
+   $old=self::older_due($i);if($old){$od=self::sum_due($old);echo '<div class="rh-step rh-payall"><b>Khách còn nợ kỳ trước '.self::money($od).'</b> ('.esc_html(implode(', ',array_map([__CLASS__,'plabel'],$old))).').'.self::form_open('pay_all').'<input type="hidden" name="id" value="'.$i->id.'"><label>Hình thức<select name="method"><option>Tiền mặt</option><option>Chuyển khoản</option></select></label><button class="rh-btn" onclick="return confirm(\'Ghi nhận đã thu đủ '.esc_js(self::money(self::due($i)+$od)).' cho tất cả hóa đơn còn nợ của khách này?\')">Thu tất cả '.self::money(self::due($i)+$od).'</button></form></div>';}
+   echo '</section>';
    if($i->status==='unpaid')echo self::form_open('delete_invoice').'<input type="hidden" name="id" value="'.$i->id.'"><button class="rh-link rh-danger" onclick="return confirm(\'Xóa hóa đơn này?\')">Xóa hóa đơn (chốt lại chỉ số)</button></form>';
   }
   $log=json_decode((string)$i->payments,true)?:[];if($log){echo '<section class="rh-card"><h2>Lịch sử thanh toán</h2><ul class="rh-list">';foreach($log as $p)echo '<li>'.esc_html(date_i18n('d/m/Y H:i',strtotime($p['at']))).' · '.self::money($p['amount']).' · '.esc_html($p['method']).'</li>';echo '</ul></section>';}
@@ -807,6 +895,45 @@ final class NDVN_Rental {
  static function public_invoice($tok){
   if(!preg_match('/^[A-Za-z0-9]{24}$/',$tok))return '<p>Liên kết không hợp lệ.</p>';$i=self::invoice_by_token($tok);if(!$i)return '<p>Không tìm thấy hóa đơn.</p>';
   return '<div class="rh-app rh-public">'.self::invoice_html($i,true).'<p class="rh-muted">Hóa đơn do chủ trọ lập trên NHADATVN.VN. Thắc mắc vui lòng liên hệ chủ trọ.</p></div>';
+ }
+ /** 3.34: trang "Thêm" – gom các mục ít dùng. */
+ static function v_more($uid,$bs){
+  $cc=self::compliance_counts($uid);global $wpdb;$nt=(int)$wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM '.self::t('stays').' WHERE owner_id=%d AND status=\'active\'',$uid));
+  $it=[['groups','Khách thuê',$nt.' khách đang ở · lịch sử, biên bản trả phòng',self::url('tenants'),''],
+   ['id-alt','Giấy tờ & tạm trú',$cc['rooms']?$cc['rooms'].' phòng chưa đủ giấy tờ':'CCCD, khai báo tạm trú, xuất danh sách',self::url('docs'),$cc['rooms']?'is-warn':''],
+   ['admin-generic','Khu trọ & cài đặt','Giá điện nước, phí dịch vụ, tài khoản nhận tiền, thông tin chủ nhà',self::url('building'),''],
+   ['book','Hướng dẫn sử dụng','Cầm tay chỉ việc, có hình minh họa',home_url('/huong-dan/#chu-tro'),'']];
+  echo '<ul class="rh-menu">';foreach($it as $x)echo '<li><a class="'.esc_attr($x[4]).'" href="'.esc_url($x[3]).'"><span class="dashicons dashicons-'.$x[0].'" aria-hidden="true"></span><span><b>'.esc_html($x[1]).'</b><small>'.esc_html($x[2]).'</small></span><i aria-hidden="true">›</i></a></li>';echo '</ul>';
+ }
+ /** 3.34: gửi hóa đơn / nhắc nợ hàng loạt – mỗi khách 1 dòng, bấm sao chép / Zalo / SMS. Đánh dấu "đã gửi" lưu trên máy. */
+ static function v_send($uid){
+  global $wpdb;$period=current_time('Y-m');$today=(int)current_time('j');
+  $rows=$wpdb->get_results($wpdb->prepare('SELECT i.*,r.name room,r.building_id FROM '.self::t('invoices').' i JOIN '.self::t('rooms').' r ON r.id=i.room_id WHERE i.owner_id=%d AND i.status<>\'paid\' ORDER BY i.period,i.id',$uid));
+  if(!$rows){echo '<div class="rh-empty"><p>Không còn hóa đơn nào chưa thu. 🎉</p><p><a class="rh-btn" href="'.esc_url(self::url('readings')).'">⚡ Chốt điện nước tháng này</a></p></div>';return;}
+  $by=[];foreach($rows as $i)$by[(int)$i->stay_id][]=$i;
+  $stays=[];foreach($wpdb->get_results('SELECT * FROM '.self::t('stays').' WHERE id IN ('.implode(',',array_map('intval',array_keys($by))).')') as $x)$stays[(int)$x->id]=$x;
+  $f=sanitize_key($_GET['f']??'');$bc=[];$list=[];
+  foreach($by as $sid=>$inv){$s=$stays[$sid]??null;if(!$s)continue;$last=end($inv);$b=$bc[$last->building_id]??($bc[$last->building_id]=self::building($last->building_id));$s->room=$last->room;
+   $over=$inv[0]->period<$period||($inv[0]->period===$period&&$today>(int)($b->bill_day?:5));
+   $list[]=['s'=>$s,'inv'=>$inv,'last'=>$last,'b'=>$b,'over'=>$over,'tot'=>self::sum_due($inv)];}
+  usort($list,function($a,$b){return [$b['over'],$b['tot']]<=>[$a['over'],$a['tot']];});
+  $no=count(array_filter($list,function($x){return $x['over'];}));$sum=array_sum(array_column($list,'tot'));
+  echo '<div class="rh-sumgrid"><div class="is-main"><span>Còn phải thu</span><b>'.self::money($sum).'</b></div><div><span>Số khách cần gửi</span><b>'.count($list).'</b></div><div class="'.($no?'is-warn':'').'"><span>Quá hạn</span><b>'.$no.'</b></div></div>';
+  echo '<div class="rh-seg">';foreach([''=>'Tất cả ('.count($list).')','over'=>'Quá hạn ('.$no.')','new'=>'Trong hạn ('.(count($list)-$no).')'] as $k=>$v)echo '<a href="'.esc_url(self::url('send',$k?['f'=>$k]:[])).'"'.($f===$k?' aria-current="page"':'').'>'.esc_html($v).'</a>';echo '</div>';
+  echo '<p class="rh-muted">Mỗi khách một dòng. <b>Gửi hóa đơn</b> = sao chép hóa đơn đầy đủ (đã gồm nợ kỳ trước) rồi dán vào Zalo. <b>Nhắc nợ</b> = tin ngắn, bấm <b>SMS</b> để mở sẵn tin nhắn. Dòng đã bấm gửi sẽ có dấu ✓ (lưu trên máy này).</p>';
+  echo '<ul class="rh-list rh-send">';
+  foreach($list as $x){if($f==='over'&&!$x['over']||$f==='new'&&$x['over'])continue;$s=$x['s'];$last=$x['last'];$ph=preg_replace('/[^\d+]/','',(string)$s->tenant_phone);
+   $bill=self::invoice_text($last);$rem=self::remind_text($s,$x['inv'],$x['b']);$ids=implode('-',array_map(function($i){return (int)$i->id;},$x['inv']));
+   $parts=[];foreach($x['inv'] as $i)$parts[]=self::plabel($i).' '.self::short(self::due($i));
+   echo '<li class="rh-send-row" data-sent-key="'.esc_attr($ids).'"><div class="rh-send-head"><a href="'.esc_url(self::url('invoice',['id'=>$last->id])).'"><strong>'.esc_html(self::rname($s->room)).'</strong> · '.esc_html($s->tenant_name).($s->status!=='active'?' <span class="rh-chip">Đã trả phòng</span>':'').'</a><b class="rh-due">'.self::money($x['tot']).'</b></div>'
+    .'<small class="rh-sub">'.esc_html(implode(' · ',$parts)).($x['over']?' <span class="rh-over">Quá hạn</span>':'').' <span class="rh-sent" hidden></span></small>'
+    .'<div class="rh-send-act"><button type="button" class="rh-chipbtn" data-copy="'.esc_attr($bill).'">📋 Gửi hóa đơn</button><button type="button" class="rh-chipbtn" data-copy="'.esc_attr($rem).'">🔔 Nhắc nợ</button>'
+    .($ph?'<a class="rh-chipbtn" data-mark target="_blank" rel="noopener" href="https://zalo.me/'.esc_attr($ph).'">💬 Zalo</a><a class="rh-chipbtn" data-mark href="'.esc_attr('sms:'.$ph.'?&body='.rawurlencode($rem)).'">✉️ SMS</a>':'<small class="rh-muted">Chưa có SĐT khách</small>')
+    .'</div></li>';}
+  echo '</ul>';
+  echo "<script>(function(){var K='ndvn_rh_sent',d={};try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}function show(li){var k=li.getAttribute('data-sent-key'),t=d[k],s=li.querySelector('.rh-sent');if(t&&s){s.hidden=false;s.textContent='✓ Đã gửi '+t;li.classList.add('is-sent');}}
+function mark(li){var n=new Date(),t=('0'+n.getDate()).slice(-2)+'/'+('0'+(n.getMonth()+1)).slice(-2)+' '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);d[li.getAttribute('data-sent-key')]=t;try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}show(li);}
+document.querySelectorAll('.rh-send-row').forEach(function(li){show(li);li.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(b){var t=b.getAttribute('data-copy'),o=b.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='✓ Đã chép – dán vào Zalo';setTimeout(function(){b.textContent=o},2500)}).catch(function(){window.prompt('Sao chép tin nhắn:',t)});mark(li);return;}if(e.target.closest('[data-mark]'))mark(li);});});})();</script>";
  }
  static function v_tenants($uid){
   global $wpdb;$rows=$wpdb->get_results($wpdb->prepare('SELECT s.*,r.name room FROM '.self::t('stays').' s JOIN '.self::t('rooms').' r ON r.id=s.room_id WHERE s.owner_id=%d ORDER BY s.status=\'active\' DESC, s.start_date DESC LIMIT 300',$uid));

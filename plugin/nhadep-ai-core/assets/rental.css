@@ -188,3 +188,27 @@ body.ndvn-app-mode .nd-footer{display:none}
 .rh-forms .rh-formrow{margin:10px 0}.rh-forms .rh-formrow>b{display:block;margin-bottom:4px}
 .rh-li-act{margin:0 12px 10px}
 .rh-owner .rh-mini-l{display:grid;gap:4px;font-size:13px;font-weight:700}
+/* 3.34: 4 thẻ chính + thanh phụ Thu tiền, trang Thêm, gửi hóa đơn, quyết toán cọc */
+.rh-app .rh-tabs.rh-tabs4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;-webkit-mask-image:none;mask-image:none;padding:4px}
+.rh-app .rh-tabs4 a{justify-content:center;flex-direction:column;gap:2px;padding:7px 4px;font-size:12.5px;text-align:center}
+.rh-app .rh-tabs4 .dashicons{font-size:19px;width:19px;height:19px}
+@media (min-width:600px){.rh-app .rh-tabs4 a{flex-direction:row;gap:6px;font-size:14px;padding:9px 8px}}
+.rh-subnav{display:flex;gap:6px;margin:-4px 0 12px;overflow-x:auto;scrollbar-width:none}.rh-subnav::-webkit-scrollbar{display:none}
+.rh-subnav a{flex:1 0 auto;text-align:center;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap}
+.rh-subnav a[aria-current]{background:#e6f6f3;border-color:#9fd8cf;color:var(--teal)}
+.rh-menu{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rh-menu a{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink)}
+.rh-menu a>.dashicons{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#e7f6f4;color:var(--teal);font-size:22px;display:flex;align-items:center;justify-content:center}
+.rh-menu a span{display:flex;flex-direction:column;min-width:0}.rh-menu b{font-size:15.5px}.rh-menu small{color:var(--mut);font-size:13px}
+.rh-menu i{margin-left:auto;font-style:normal;font-size:24px;color:var(--mut)}.rh-menu a.is-warn small{color:#b45309;font-weight:700}
+.rh-send-row{padding:12px 2px!important}.rh-send-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.rh-send-head a{padding:0!important;color:var(--ink)}
+.rh-send-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rh-send-act .rh-chipbtn{min-height:36px;font-size:13px;padding:5px 11px;cursor:pointer}
+.rh-over{display:inline-block;background:#fde8e4;color:#c0392b;border-radius:6px;padding:0 6px;font-weight:700;font-size:11.5px}
+.rh-sent{color:#17805a;font-weight:700}.rh-send-row.is-sent{background:#f6fcfa}
+.rh-invoice tr.rh-olddebt td{color:#b45309}.rh-invoice tr.rh-grand td{color:#c0392b;font-size:17px}
+.rh-payall{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.rh-payall form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:6px}
+.rh-settle{background:#f6fbfa;border:1px solid #cfe3e0;border-radius:12px;padding:8px 12px}.rh-settle table{width:100%;border-collapse:collapse;font-size:14px}
+.rh-settle td{padding:4px 0}.rh-settle td:last-child{text-align:right;font-weight:700}.rh-settle .rh-total td{border-top:1px solid #cfe3e0;font-size:16px;color:#17805a;padding-top:6px}.rh-settle-owe td{color:#c0392b}
+.rh-resv{border-color:#f4dba6;background:#fffaf0}.rh-resv.is-expired{border-color:#f5b5a8}
+.rh-subnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.rh-subnav a{padding:8px 4px;font-size:12.5px;white-space:normal;line-height:1.25}
+@media (min-width:600px){.rh-subnav a{font-size:13.5px}}

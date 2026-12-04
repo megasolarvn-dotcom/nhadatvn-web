@@ -170,11 +170,11 @@ return [
  'sections'=>[
  ['id'=>'mo-nha-tro','title'=>'Mở Quản lý nhà trọ','steps'=>[
   ['t'=>'Vào từ trang Tài khoản','d'=>'Bấm '.$B('Tài khoản').' → ô '.$B('Nhà trọ').' (nhóm Tin đăng).','img'=>'rh-00-open.jpg'],
-  ['t'=>'Làm quen các thẻ','d'=>'Thanh thẻ trên cùng (vuốt ngang để xem hết): '.$B('Tổng quan').' · '.$B('Phòng').' · '.$B('Chốt điện nước').' · '.$B('Hóa đơn').' · '.$B('Khách thuê').' · '.$B('Giấy tờ & tạm trú').' · '.$B('Khu trọ').'. Trang Tổng quan cho biết tỷ lệ lấp đầy, tiền phải thu/đã thu/còn nợ trong tháng và các việc cần làm.','img'=>'rh-01-overview.jpg'],
+  ['t'=>'Làm quen các thẻ','d'=>'Thanh trên cùng chỉ có 4 thẻ: '.$B('Tổng quan').' · '.$B('Phòng').' · '.$B('Thu tiền').' (gồm Chốt điện nước, Hóa đơn, Gửi & nhắc nợ) · '.$B('Thêm').' (Khách thuê, Giấy tờ & tạm trú, Khu trọ & cài đặt). Trang Tổng quan cho biết tỷ lệ lấp đầy, tiền phải thu/đã thu/còn nợ trong tháng và các việc cần làm.','img'=>'rh-01-overview.jpg'],
  ]],
 
  ['id'=>'tao-khu-tro','title'=>'Bước 1: Tạo khu trọ và bảng giá điện nước','steps'=>[
-  ['t'=>'Mở thẻ "Khu trọ"','d'=>'Lần đầu dùng, bấm '.$B('+ Tạo khu trọ').'. Có nhiều khu thì bấm '.$B('+ Khu mới').'.','img'=>'rh-02-building.jpg','cap'=>'(1) Chọn khu / thêm khu – (2) Tên khu trọ'],
+  ['t'=>'Mở "Khu trọ & cài đặt"','d'=>'Lần đầu dùng, bấm '.$B('+ Tạo khu trọ').'. Về sau vào '.$B('Thêm').' → '.$B('Khu trọ & cài đặt').'. Có nhiều khu thì bấm '.$B('+ Khu mới').'.','img'=>'rh-02-building.jpg','cap'=>'(1) Chọn khu / thêm khu – (2) Tên khu trọ'],
   ['t'=>'Điền thông tin khu','list'=>['Tên khu trọ, tỉnh/thành, phường/xã, địa chỉ (hiện trên tin đăng).','<b>Giá điện</b> (đ/kWh), cách <b>tính nước</b> (theo đồng hồ m³ hoặc theo đầu người) và giá nước.','<b>Ngày chốt tiền</b> hằng tháng.','<b>Phí dịch vụ</b> (rác, wifi, gửi xe…): tên phí, số tiền, tính theo phòng hay theo người.','<b>Tài khoản nhận tiền</b>: mã ngân hàng, số tài khoản, tên chủ tài khoản – để in mã QR trên hóa đơn.','Thông tin chủ nhà (dùng cho hợp đồng, giấy tạm trú), mô tả và ảnh khu trọ.']],
   ['t'=>'Lưu','d'=>'Kéo xuống cuối, bấm '.$B('Lưu khu trọ').'.','img'=>'rh-03-building-save.jpg'],
  ]],
@@ -187,36 +187,44 @@ return [
  ['id'=>'nhan-khach','title'=>'Bước 3: Nhận khách thuê vào phòng','steps'=>[
   ['t'=>'Bấm vào phòng trống','d'=>'Ở thẻ '.$B('Phòng').', bấm vào ô phòng trống. Trang phòng hiện khung <b>Nhận khách thuê</b>.','img'=>'rh-06-checkin.jpg'],
   ['t'=>'Điền thông tin','list'=>['Họ tên khách (bắt buộc), số điện thoại, số CCCD 12 số, ngày sinh, giới tính, nơi thường trú.','Số người ở, ngày vào ở, ngày hết hạn hợp đồng, giá thuê, tiền cọc đã nhận.','<b>Chỉ số điện, nước lúc vào</b>, biển số xe.']],
-  ['t'=>'Bấm "Nhận khách – ẩn tin đăng"','d'=>'Phòng chuyển sang "Đang thuê" và tin cho thuê của phòng tự ẩn. Khách mới đặt cọc giữ chỗ thì bấm '.$B('Khách đã cọc giữ phòng (ẩn tin)').'; phòng đang sửa thì bấm '.$B('Đang sửa phòng (ẩn tin)').'.','img'=>'rh-07-checkin-btn.jpg'],
+  ['t'=>'Bấm "Nhận khách – ẩn tin đăng"','d'=>'Phòng chuyển sang "Đang thuê" và tin cho thuê của phòng tự ẩn. Phòng đang sửa thì bấm '.$B('Đang sửa phòng (ẩn tin)').'.','img'=>'rh-07-checkin-btn.jpg'],
+  ['t'=>'Khách mới cọc giữ chỗ, chưa vào ở','d'=>'Mở '.$B('🔒 Khách đã cọc giữ phòng (ẩn tin)').', ghi <b>tên khách, số điện thoại, tiền cọc giữ chỗ, giữ phòng đến ngày</b> → '.$B('Lưu giữ phòng').'. Tin đăng tự ẩn. Quá hạn mà khách chưa đến, trang Tổng quan sẽ nhắc. Khi khách đến ở, khung Nhận khách đã <b>điền sẵn</b> tên, số điện thoại và tiền cọc; khách không đến thì bấm '.$B('Hủy giữ phòng').'.','img'=>'rh-18-reserve.jpg'],
  ]],
 
  ['id'=>'giay-to','title'=>'Người ở, tạm trú và in giấy tờ','steps'=>[
   ['t'=>'In hợp đồng và giấy tạm trú','d'=>'Trong trang phòng đang thuê, bấm '.$B('🖨 Hợp đồng thuê').', '.$B('🖨 Tờ khai tạm trú CT01').' hoặc '.$B('🖨 Văn bản đồng ý cho tạm trú').'. Trang in mở ra, bấm '.$B('🖨 In / Lưu PDF').'. Muốn sửa ngày hết hạn, giá… bấm '.$B('Sửa hợp đồng / gia hạn').'.','img'=>'rh-08-room.jpg'],
   ['t'=>'Khai đủ người ở','d'=>'Mục <b>Người ở & tạm trú</b> nhắc khi phòng có nhiều người hơn số đã khai. Bấm '.$B('+ Thêm người ở').' để nhập từng người (họ tên, CCCD, ngày sinh, quan hệ…), đánh dấu <b>Đã khai báo</b> tạm trú kèm ngày khai.','img'=>'rh-09-occupants.jpg'],
-  ['t'=>'Báo cáo cho công an khu vực','d'=>'Thẻ '.$B('Giấy tờ & tạm trú').' cho biết phòng nào thiếu giấy tờ, người nào chưa khai báo. Phía dưới có nút in <b>Danh sách người đang tạm trú</b>, <b>Người đã chuyển đi</b>, <b>Tờ khai CT01 trống</b> và '.$B('⬇ Xuất Excel (CSV)').'.','img'=>'rh-15-docs.jpg'],
+  ['t'=>'Báo cáo cho công an khu vực','d'=>'Vào '.$B('Thêm').' → '.$B('Giấy tờ & tạm trú').': cho biết phòng nào thiếu giấy tờ, người nào chưa khai báo. Phía dưới có nút in <b>Danh sách người đang tạm trú</b>, <b>Người đã chuyển đi</b>, <b>Tờ khai CT01 trống</b> và '.$B('⬇ Xuất Excel (CSV)').'.','img'=>'rh-15-docs.jpg'],
  ],'tips'=>['Khai báo tạm trú có thể làm qua ứng dụng VNeID hoặc Cổng dịch vụ công Bộ Công an, hoặc nộp tờ khai CT01 tại công an phường/xã.']],
 
  ['id'=>'chot-dien-nuoc','title'=>'Hằng tháng: chốt điện nước và tạo hóa đơn','steps'=>[
-  ['t'=>'Mở thẻ "Chốt điện nước"','d'=>'Kiểm tra <b>Tháng tính tiền</b> cho đúng.','img'=>'rh-11-readings.jpg','cap'=>'(1) Tháng tính tiền – (2) Ô chỉ số mới – (3) Tạo hóa đơn'],
+  ['t'=>'Mở "Thu tiền" → "Chốt điện nước"','d'=>'Bấm thẻ '.$B('Thu tiền').' rồi chọn '.$B('⚡ Chốt điện nước').' (hoặc nút này ở Tổng quan). Kiểm tra <b>Tháng tính tiền</b> cho đúng.','img'=>'rh-11-readings.jpg','cap'=>'(1) Tháng tính tiền – (2) Ô chỉ số mới – (3) Tạo hóa đơn'],
   ['t'=>'Nhập chỉ số mới của từng phòng','d'=>'Ghi chỉ số trên đồng hồ vào ô <b>Điện</b>, <b>Nước</b> (số cũ hiện sẵn trong ngoặc). Để trống = giữ chỉ số cũ. Có phát sinh (sửa ống nước, giảm tiền…) thì nhập ở ô <b>Phát sinh (+/−)</b> kèm ghi chú. Thay đồng hồ mới thì tích ô "Thay đồng hồ".'],
   ['t'=>'Bấm "Tạo hóa đơn"','d'=>'Web tự tính tiền phòng + điện + nước + phí dịch vụ và tạo hóa đơn cho <b>tất cả phòng</b> đã nhập. Chỉ số nhỏ hơn số cũ sẽ bị chặn để tránh nhập nhầm.'],
  ]],
 
  ['id'=>'thu-tien','title'=>'Gửi hóa đơn cho khách và ghi nhận đã thu','steps'=>[
-  ['t'=>'Mở thẻ "Hóa đơn"','d'=>'Chọn '.$B('Phải thu').', '.$B('Đã thu').', '.$B('Còn nợ').' hoặc '.$B('Tất cả').'. Bấm vào một hóa đơn để mở.','img'=>'rh-12-invoices.jpg'],
-  ['t'=>'Xem hóa đơn có mã QR','d'=>'Hóa đơn ghi rõ tiền phòng, điện cũ → mới, nước, từng loại phí, tổng cộng; kèm <b>mã QR chuyển khoản</b> có sẵn số tiền và nội dung.','img'=>'rh-13-invoice.jpg'],
+  ['t'=>'Mở "Thu tiền" → "Hóa đơn"','d'=>'Chọn '.$B('Phải thu').', '.$B('Đã thu').', '.$B('Còn nợ').' hoặc '.$B('Tất cả').'. Bấm vào một hóa đơn để mở.','img'=>'rh-12-invoices.jpg'],
+  ['t'=>'Xem hóa đơn có mã QR','d'=>'Hóa đơn ghi rõ tiền phòng, điện cũ → mới, nước, từng loại phí, tổng cộng. Khách còn nợ tháng trước thì hóa đơn tự ghi thêm dòng <b>Nợ T../..</b> và <b>Tổng cần thanh toán</b>. Kèm <b>mã QR chuyển khoản</b> có sẵn số tiền (gồm cả nợ cũ) và nội dung.','img'=>'rh-13-invoice.jpg'],
   ['t'=>'Gửi cho khách qua Zalo','d'=>'Bấm '.$B('Sao chép gửi Zalo').' → bấm '.$B('Mở Zalo khách').' → dán vào tin nhắn. Khách mở link là thấy hóa đơn và mã QR, không cần tài khoản. Bấm '.$B('In').' nếu muốn in giấy.','img'=>'rh-14-pay.jpg','cap'=>'(1) Gửi Zalo – (2) Ghi nhận đã thu'],
-  ['t'=>'Ghi nhận thanh toán','d'=>'Khách trả đủ: chọn hình thức (Tiền mặt/Chuyển khoản) → '.$B('Đã thu đủ …').'. Khách trả một phần: sửa số tiền → '.$B('Thu một phần').', phần còn lại vẫn hiện là nợ.'],
+  ['t'=>'Ghi nhận thanh toán','d'=>'Khách trả đủ: chọn hình thức (Tiền mặt/Chuyển khoản) → '.$B('Đã thu đủ …').'. Khách trả một phần: sửa số tiền → '.$B('Thu một phần').', phần còn lại vẫn hiện là nợ. Khách trả luôn nợ cũ: bấm '.$B('Thu tất cả …').' – web ghi đã thu cho tất cả hóa đơn còn nợ của khách, cũ trước.'],
  ],'tips'=>['Nhập sai chỉ số? Mở hóa đơn chưa thu → "Xóa hóa đơn (chốt lại chỉ số)" rồi chốt lại.','Mỗi thứ Hai web báo cho bạn tổng tiền còn nợ; hợp đồng sắp hết hạn được nhắc trước 7 ngày.']],
+
+ ['id'=>'gui-nhac-no','title'=>'Gửi hóa đơn hàng loạt và nhắc nợ','steps'=>[
+  ['t'=>'Mở "Thu tiền" → "Gửi & nhắc nợ"','d'=>'Mỗi khách còn nợ là một dòng, ghi rõ nợ tháng nào bao nhiêu; khách <b>quá hạn</b> (qua ngày chốt tiền) xếp lên đầu. Lọc nhanh '.$B('Quá hạn').' / '.$B('Trong hạn').'.','img'=>'rh-17-send.jpg','cap'=>'(1) Lọc quá hạn – (2) Nút gửi của từng khách'],
+  ['t'=>'Gửi từng khách','list'=>[$B('📋 Gửi hóa đơn').': chép hóa đơn đầy đủ (gồm nợ cũ, link xem và mã QR) → bấm '.$B('💬 Zalo').' → dán vào tin nhắn.',$B('🔔 Nhắc nợ').': chép tin nhắn ngắn nhắc tổng tiền còn nợ.',$B('✉️ SMS').': mở sẵn tin nhắn điện thoại có nội dung nhắc nợ, chỉ cần bấm gửi.']],
+  ['t'=>'Theo dõi đã gửi','d'=>'Dòng nào đã bấm gửi sẽ có dấu <b>✓ Đã gửi ngày giờ</b> (lưu trên máy đang dùng) để không gửi sót, không gửi trùng.'],
+ ],'tips'=>['Vừa tạo hóa đơn xong, thông báo màu xanh có nút '.$B('📤 Gửi hóa đơn cho khách →').' để đi thẳng tới trang này.']],
 
  ['id'=>'tra-phong','title'=>'Khách trả phòng','steps'=>[
   ['t'=>'Khách báo trước','d'=>'Trong trang phòng, mở '.$B('Trả phòng').', nhập <b>Ngày dự kiến trả</b> → '.$B('Lưu ngày báo trả').'. Tin đăng tự đổi thành "Phòng trống từ ngày…" để tìm khách mới sớm.','img'=>'rh-10-checkout.jpg'],
-  ['t'=>'Ngày khách dọn đi','d'=>'Nhập chỉ số điện, nước cuối; số tiền <b>hoàn cọc</b> và lý do khấu trừ (nếu có); chọn sau khi trả là "Phòng trống – tự đăng tin" hay "Cần sửa". Tích "Lập hóa đơn trả phòng" để tính tiền tháng cuối (có thể tính theo ngày ở).'],
+  ['t'=>'Ngày khách dọn đi','d'=>'Nhập chỉ số điện, nước cuối; nếu có hư hỏng thì nhập <b>Khấu trừ hư hỏng</b> và lý do. Tích "Lập hóa đơn trả phòng" để tính tiền tháng cuối (có thể tính theo ngày ở). Chọn sau khi trả là "Phòng trống – tự đăng tin" hay "Cần sửa".'],
+  ['t'=>'Web tự tính tiền hoàn cọc','d'=>'Bảng <b>quyết toán cọc</b> tự tính ngay khi bạn nhập: tiền cọc − nợ cũ chưa thu − hóa đơn trả phòng = <b>Hoàn lại cho khách</b>. Nếu cọc không đủ, bảng ghi <b>Khách còn phải trả thêm</b>. Để ô "Trừ các khoản còn nợ vào tiền cọc" được tích, web tự ghi các hóa đơn là "đã thu – trừ tiền cọc".','img'=>'rh-19-settle.jpg'],
   ['t'=>'Xác nhận và in biên bản','d'=>'Bấm '.$B('Xác nhận trả phòng').' → bấm '.$B('Xem hóa đơn trả phòng →').' và '.$B('In biên bản trả phòng →').' để hai bên ký.'],
  ]],
 
  ['id'=>'danh-sach-khach','title'=>'Danh sách khách thuê (đang ở và đã trả)','steps'=>[
-  ['t'=>'Mở thẻ "Khách thuê"','d'=>'Xem toàn bộ khách: tên, phòng, thời gian thuê, tiền cọc, trạng thái. Bấm vào khách để mở phòng; khách đã trả có nút '.$B('Biên bản trả phòng').'.','img'=>'rh-16-tenants.jpg'],
+  ['t'=>'Mở "Thêm" → "Khách thuê"','d'=>'Xem toàn bộ khách: tên, phòng, thời gian thuê, tiền cọc, trạng thái. Bấm vào khách để mở phòng; khách đã trả có nút '.$B('Biên bản trả phòng').'.','img'=>'rh-16-tenants.jpg'],
  ]],
 ]],
 ];

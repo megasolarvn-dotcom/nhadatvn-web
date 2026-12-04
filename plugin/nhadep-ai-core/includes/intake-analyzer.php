@@ -254,7 +254,7 @@ final class NDVN_Intake_Analyzer {
   return 0;
  }
  /** Tên xã/phường cũ đã biết chắc (theo Nghị quyết sắp xếp 2025), dùng khi tin chỉ ghi tên cũ không kèm "xã/phường". */
- const OLD_WARD_SEED=['hoa long'=>['ho-chi-minh','tam long'],'long tam'=>['ho-chi-minh','tam long']];
+ const OLD_WARD_SEED=['hoa long'=>['ho-chi-minh','tam long','xã Hòa Long cũ (TP Bà Rịa)'],'long tam'=>['ho-chi-minh','tam long','phường Long Tâm cũ (TP Bà Rịa)']];
  /** Tin ghi tên cũ trơn ("lô đất Hoà Long"): tìm trong bản đồ đã học + danh sách cố định. */
  static function bare_old_ward($t,$prov){
   $hay=self::norm(preg_replace('/\s*[\r\n]+\s*/u',' | ',(string)$t));
@@ -266,6 +266,62 @@ final class NDVN_Intake_Analyzer {
     foreach(get_terms(['taxonomy'=>'nd_location','hide_empty'=>false,'parent'=>$pt->term_id])?:[] as $x)if(trim(preg_replace('/^(phuong|xa|thi tran|dac khu)\s+/u','',self::norm($x->name)))===$wn)return (int)$x->term_id;}
   }
   return 0;
+ }
+ /** Tỉnh/thành được ghi RÕ trong bài (tên tỉnh, tên cũ, quận/huyện cũ) – không suy từ tên phường. */
+ static function province_in($t){
+  $hay=self::norm(preg_replace('/\s*[\r\n]+\s*/u',' | ',(string)$t));$pid=0;$best=0;
+  $provinces=get_terms(['taxonomy'=>'nd_location','hide_empty'=>false,'parent'=>0]);if(is_wp_error($provinces))$provinces=[];
+  foreach($provinces as $p){$n=trim(preg_replace('/^(thanh pho|tinh|tp\.?)\s+/u','',self::norm($p->name)));if(mb_strlen($n)>=3&&self::has_word($hay,$n)&&strlen($n)>$best){$pid=(int)$p->term_id;$best=strlen($n);}}
+  if(!$pid)foreach(self::province_aliases() as $slug=>$names)foreach($names as $n){if(self::has_word($hay,$n)&&strlen($n)>$best){$pt=self::province_term($slug);if($pt){$pid=(int)$pt->term_id;$best=strlen($n);}}}
+  return $pid;
+ }
+ /** Tên phường/xã trong bài trùng ở nhiều nơi (vd "Hòa Long": Phường Tam Long – TP.HCM, trước là xã Hòa Long, Bà Rịa; và Xã Hòa Long – Đồng Tháp)
+  *  mà bài không ghi rõ tỉnh → trả về cảnh báo + các lựa chọn để người đăng chọn đúng. */
+ static function place_doubt($t,$ward){
+  $hay=self::norm(preg_replace('/\s*[\r\n]+\s*/u',' | ',(string)$t));$pexp=self::province_in($t);
+  $wt=$ward?get_term((int)$ward,'nd_location'):null;$wsh=$wt&&!is_wp_error($wt)?trim(preg_replace('/^(phuong|xa|thi tran|dac khu)\s+/u','',self::norm($wt->name))):'';
+  static $all=null;if($all===null){$all=[];$terms=get_terms(['taxonomy'=>'nd_location','hide_empty'=>false,'childless'=>true]);if(!is_wp_error($terms))foreach($terms as $w)if((int)$w->parent){$sh=trim(preg_replace('/^(phuong|xa|thi tran|dac khu)\s+/u','',self::norm($w->name)));if(mb_strlen($sh)>=3)$all[$sh][]=$w;}}
+  $found=[];
+  foreach($all as $sh=>$ws){$pref=preg_match('/(?<![a-z0-9])(?:phuong|p\.|xa|x\.|tt|thi tran|dac khu)\s*'.preg_quote($sh,'/').'(?![a-z0-9])/u',$hay);
+   if(!$pref&&(substr_count($sh,' ')<1||!self::has_word($hay,$sh)))continue;
+   // tên ghi trơn (không "xã/phường"): chỉ xét khi là phường đã chọn, tên cũ đã biết, hoặc viết hoa như tên riêng ("Hòa Long", không phải "an ninh")
+   if(!$pref&&$sh!==$wsh&&!isset(self::OLD_WARD_SEED[$sh])&&!self::proper_in($t,$sh))continue;
+   if(self::has_word($hay,$sh))foreach($ws as $w)$found[$sh][(int)$w->term_id]=['ward'=>(int)$w->term_id,'province'=>(int)$w->parent,'old'=>''];}
+  foreach(self::OLD_WARD_SEED as $k=>$sd){if(!self::has_word($hay,$k))continue;$pt=self::province_term($sd[0]);if(!$pt)continue;
+   foreach($all[$sd[1]]??[] as $w)if((int)$w->parent===(int)$pt->term_id)$found[$k][(int)$w->term_id]=['ward'=>(int)$w->term_id,'province'=>(int)$w->parent,'old'=>$sd[2]];}
+  // bỏ tên nằm trong tên dài hơn đã khớp ("long" trong "hoa long")
+  foreach(array_keys($found) as $a)foreach(array_keys($found) as $b)if($a!==$b&&strlen($b)>strlen($a)&&self::has_word($b,$a))unset($found[$a]);
+  uksort($found,function($a,$b){return strlen($b)<=>strlen($a);});
+  foreach($found as $sh=>$c){
+   if($pexp)$c=array_filter($c,function($x)use($pexp){return $x['province']===$pexp;});
+   if(count($c)<2)continue;
+   $opts=[];foreach($c as $x){$w=get_term($x['ward'],'nd_location');$p=get_term($x['province'],'nd_location');if(!$w||is_wp_error($w)||!$p||is_wp_error($p))continue;
+    $opts[]=['ward'=>$x['ward'],'province'=>$x['province'],'label'=>$w->name.', '.$p->name.($x['old']?' – trước là '.$x['old']:''),'chosen'=>$x['ward']===(int)$ward];}
+   usort($opts,function($a,$b){return $b['chosen']<=>$a['chosen'];});
+   $disp=self::proper_in($t,$sh);$disp=mb_convert_case($disp!==''?$disp:$sh,MB_CASE_TITLE,'UTF-8');
+   return ['field'=>'Khu vực','msg'=>'Bài ghi "'.$disp.'" nhưng không ghi tỉnh/thành – có '.count($opts).' nơi trùng tên. Hãy chọn đúng nơi bên dưới, hoặc ghi rõ tỉnh/thành trong bài.','options'=>$opts];
+  }
+  return null;
+ }
+ /** Cụm chữ $sh (đã bỏ dấu) xuất hiện trong bài dưới dạng tên riêng: Viết Hoa Đầu Chữ hoặc IN HOA. */
+ static function proper_in($t,$sh){
+  $re='/(?<![\p{L}])('.implode('\s+',array_fill(0,substr_count($sh,' ')+1,'\p{Lu}[\p{L}\p{Mn}]*')).')(?![\p{L}\p{Mn}])/u';
+  if(preg_match_all($re,(string)$t,$m))foreach($m[1] as $x)if(self::norm($x)===$sh)return $x;
+  return '';
+ }
+ /** Các điểm còn nghi ngờ để người đăng kiểm tra lại (không tự sửa). */
+ static function doubts($r,$text){
+  $d=[];if($x=self::place_doubt($text,$r['ward']))$d[]=$x;
+  if(!$r['province']&&!$r['ward'])$d[]=['field'=>'Khu vực','msg'=>'Chưa nhận ra tỉnh/thành và phường/xã. Hãy chọn ở bước Khu vực, hoặc ghi rõ trong bài (vd "Phường Tam Long, TP.HCM").'];
+  $pt=(string)($r['price_text']??'');
+  if(preg_match('/^\d+\s*(?:tỷ|tỉ|ty)\s*\d{1,3}$/iu',$pt)&&$r['price'])$d[]=['field'=>'Giá','msg'=>'Bài ghi giá "'.$pt.'" (viết tắt) – đã hiểu là '.NhaDep_AI_Quick_Intake::normalize_price($pt).'. Nếu chưa đúng, sửa lại ô Giá.'];
+  $area=(float)($r['area']??0);$price=(float)($r['price']??0);$tx=$r['transaction']?get_term($r['transaction'],'nd_transaction'):null;$slug=$tx&&!is_wp_error($tx)?$tx->slug:'';
+  if($price>0&&$area>0&&empty($r['per_m2'])){$pm=$price/$area;
+   if($slug==='ban'&&($pm<500000||$pm>1.5e9))$d[]=['field'=>'Giá','msg'=>'Giá '.NhaDep_AI_Quick_Intake::normalize_price($pt).' cho '.rtrim(rtrim(number_format($area,1,',','.'),'0'),',').' m² ≈ '.number_format($pm/1e6,1,',','.').' triệu/m² – có vẻ chưa hợp lý. Kiểm tra lại giá hoặc diện tích.'];
+   if($slug==='cho-thue'&&$price>2e9)$d[]=['field'=>'Giá','msg'=>'Giá thuê '.$pt.' khá cao – kiểm tra lại là giá theo tháng hay giá bán.'];}
+  $w=(float)($r['width']??0);$l=(float)($r['length']??0);
+  if($w>0&&$l>0&&$area>0&&!preg_match('/no hau|nh\s*\d|top hau|vat|khong vuong|hinh thang|da giac/u',self::norm($text))){$wl=$w*$l;if(abs($wl-$area)/$area>0.25)$d[]=['field'=>'Diện tích','msg'=>'Diện tích '.rtrim(rtrim(number_format($area,1,',','.'),'0'),',').' m² nhưng kích thước '.rtrim(rtrim(number_format($w,1,',','.'),'0'),',').' × '.rtrim(rtrim(number_format($l,1,',','.'),'0'),',').' = '.rtrim(rtrim(number_format($wl,1,',','.'),'0'),',').' m². Kiểm tra lại số nào đúng.'];}
+  return $d;
  }
  static function learn_ward($key,$wid){
   $key=self::norm($key);if($key===''||!$wid)return;$map=get_option('ndvn_old_ward_map',[]);$map=is_array($map)?$map:[];
@@ -336,6 +392,10 @@ final class NDVN_Intake_Analyzer {
   [$r['address_old'],$r['old_key']]=self::old_address($text,$r['ward']);
   $r['ward_learned']=false;
   if(!$r['ward']&&$r['old_key']!==''&&($w=self::learned_ward($r['old_key'],$r['province']))){$r['ward']=$w;$r['province']=(int)get_term($w,'nd_location')->parent;$r['ward_learned']=true;}
+  // Tên cũ đã biết + tỉnh ghi rõ khớp ("Hòa Long, Bà Rịa") thắng phường mới chỉ khớp tên trơn ("Bà Rịa")
+  if($r['ward']&&($pexp=self::province_in($text))){$wt=get_term($r['ward'],'nd_location');$wsh=$wt&&!is_wp_error($wt)?trim(preg_replace('/^(phuong|xa|thi tran|dac khu)\s+/u','',self::norm($wt->name))):'';
+   if($wsh!==''&&!preg_match('/(?<![a-z0-9])(?:phuong|p\.|xa|x\.|tt|thi tran|dac khu)\s*'.preg_quote($wsh,'/').'(?![a-z0-9])/u',$n)){$pt=null;
+    foreach(self::OLD_WARD_SEED as $k=>$sd)if(self::has_word($n,$k)&&($pt=self::province_term($sd[0]))&&(int)$pt->term_id===$pexp){$w=self::bare_old_ward($k,$pexp);if($w){$r['ward']=$w;$r['province']=$pexp;$r['ward_learned']=true;}break;}}}
   if(!$r['ward']&&($w=self::bare_old_ward($text,$r['province']))){$r['ward']=$w;$r['province']=(int)get_term($w,'nd_location')->parent;$r['ward_learned']=true;}
   $r['address']=self::street($text);
   // Tờ / thửa và tọa độ
@@ -368,6 +428,7 @@ final class NDVN_Intake_Analyzer {
   $r['title']=mb_substr($title,0,180);
   // Thiếu gì
   foreach(['type'=>'Loại nhà đất','province'=>'Tỉnh/thành','price'=>'Giá','area'=>'Diện tích','src_phone'=>'SĐT người đăng'] as $k=>$label)if(empty($r[$k]))$r['missing'][]=$label;
+  $r['doubts']=self::doubts($r,$text);
   return $r;
  }
 }

@@ -203,6 +203,7 @@ final class NhaDep_AI_Quick_Intake {
   update_post_meta($id,'_nd_source_raw',$raw);
   update_post_meta($id,'_nd_intake_by',get_current_user_id());
   update_post_meta($id,'_nd_intake_missing',$a['missing']);
+  update_post_meta($id,'_nd_intake_doubts',array_map(function($d){return $d['field'].': '.$d['msg'].(!empty($d['options'])?' ('.implode(' / ',wp_list_pluck($d['options'],'label')).')':'');},(array)($a['doubts']??[])));
   return ['id'=>(int)$id,'dup'=>false];
  }
 
@@ -227,6 +228,7 @@ final class NhaDep_AI_Quick_Intake {
    echo '<div class="ndvn-qi-result"><div class="ndvn-qi-result-head"><span class="ndvn-chip ndvn-chip-pending">Chờ duyệt #'.(int)$id.'</span><h3>'.esc_html(get_the_title($id)).'</h3></div><dl>';
    foreach($rows as $label=>$val){if($val===''&&!in_array($label,$must,true))continue;echo '<div class="'.($val===''?'is-missing':'').'"><dt>'.esc_html($label).'</dt><dd>'.($val===''?($label==='Vị trí bản đồ'?'⚠ Chưa có – chạm bản đồ bên dưới để ghim':'⚠ Chưa nhận ra – bổ sung khi sửa'):esc_html($val)).'</dd></div>';}
    echo '</dl>';
+   $dbt=(array)get_post_meta($id,'_nd_intake_doubts',true);$dbt=array_filter($dbt);if($dbt){echo '<div class="ndvn-qi-doubts" style="background:#fff7e8;border:1px solid #f3cf8b;border-radius:12px;padding:10px 14px;margin:10px 0;color:#6b4508"><b>⚠ Cần kiểm tra lại</b><ul style="margin:6px 0 0 18px;list-style:disc">';foreach($dbt as $x)echo '<li>'.esc_html($x).'</li>';echo '</ul></div>';}
    $terms_loc=get_the_terms($id,'nd_location');$prov=0;$ward=0;if($terms_loc&&!is_wp_error($terms_loc))foreach($terms_loc as $tl){if((int)$tl->parent)$ward=(int)$tl->term_id;else $prov=(int)$tl->term_id;}
    $has=$g('_nd_lat')!=='';
    $near=$has?null:self::area_center($ward?:$prov,$id);

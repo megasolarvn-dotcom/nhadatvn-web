@@ -57,8 +57,18 @@
    if(setField(form,'nd_location',f.nd_location)&&f.nd_ward_term)setTimeout(function(){setField(form,'nd_ward_term',f.nd_ward_term);},120);
    if(f.nd_lat!==''&&f.nd_lng!=='')setCoords(form,{lat:f.nd_lat,lng:f.nd_lng});
    var rows='';Object.keys(r.data.summary).forEach(function(k){var v=r.data.summary[k];rows+='<div class="'+(v?'':'is-missing')+'"><dt>'+esc(k)+'</dt><dd>'+(v?esc(String(v)):'⚠ Chưa nhận ra – điền ở bước tương ứng')+'</dd></div>';});
-   out.hidden=false;out.innerHTML='<p class="is-ok">✓ Đã điền sẵn form bên dưới. Kiểm tra từng bước, thêm ảnh rồi bấm Gửi tin.</p><dl>'+rows+'</dl>';
-   form.scrollIntoView({behavior:'smooth',block:'start'});
+   var ds=r.data.doubts||[],dh='';
+   if(ds.length){dh='<div class="ndvn-bq-doubts"><b>⚠ Cần bạn kiểm tra lại ('+ds.length+')</b><ul>';ds.forEach(function(d,i){dh+='<li><span class="ndvn-bq-dfield">'+esc(d.field)+'</span> '+esc(d.msg);
+     if(d.options&&d.options.length){dh+='<div class="ndvn-bq-dopts">';d.options.forEach(function(o){dh+='<button type="button" class="ndvn-bq-dopt'+(o.chosen?' is-on':'')+'" data-p="'+o.province+'" data-w="'+o.ward+'">'+(o.chosen?'✓ ':'')+esc(o.label)+'</button>';});dh+='</div>';}
+     dh+='</li>';});dh+='</ul></div>';}
+   out.hidden=false;out.innerHTML='<p class="is-ok">✓ Đã điền sẵn form bên dưới. Kiểm tra từng bước, thêm ảnh rồi bấm Gửi tin.</p>'+dh+'<dl>'+rows+'</dl>';
+   out.querySelectorAll('.ndvn-bq-dopt').forEach(function(b){b.addEventListener('click',function(){
+    var box=b.parentNode;box.querySelectorAll('.ndvn-bq-dopt').forEach(function(x){x.classList.remove('is-on');x.textContent=x.textContent.replace(/^✓ /,'');});
+    b.classList.add('is-on');b.textContent='✓ '+b.textContent;
+    if(setField(form,'nd_location',b.getAttribute('data-p')))setTimeout(function(){setField(form,'nd_ward_term',b.getAttribute('data-w'));},150);
+    out.querySelectorAll('dl>div').forEach(function(d){if(d.querySelector('dt').textContent==='Khu vực')d.querySelector('dd').textContent=b.textContent.replace(/^✓ /,'').replace(/ – trước là.*$/,'')+' (bạn đã chọn)';});
+   });});
+   if(!ds.length)form.scrollIntoView({behavior:'smooth',block:'start'});
   }).catch(function(e){out.hidden=false;out.innerHTML='<p class="is-error">'+esc(e.message)+'</p>';})
   .then(function(){go.disabled=false;go.textContent='Phân tích & điền form';});
  });

@@ -49,7 +49,7 @@ final class NhaDep_AI_Quick_Intake {
  static function guess_price_text($text){
   $L='(?![\p{L}])'; // không khớp "tr" trong "trệt", "ty" trong "tyre"...
   $num='\d+(?:[.,]\d+)?';
-  $ty='(?:tỷ|tỉ|ty)'.$L.'(?:\s*\d{1,3}(?!\d|[.,]\d|\s*(?:m|pn|wc|tầng|lầu)))?';
+  $ty='(?:tỷ|tỉ|ty)'.$L.'(?:\s*\d{1,3}(?!\d|[.,]\d|\s*(?:m|pn|wc|tầng|lầu))(?:\s*(?:triệu|trieu|tr)'.$L.')?)?';
   $tr='(?:triệu|trieu|tr)'.$L.'(?:\s*\/\s*(?:tháng|th|m2|m²))?';
   $patterns=[
    '/(?:giá|gia)\s*(?:bán|ban|thuê|thue|chào|chao)?\s*[:\-]?\s*('.$num.'\s*'.$ty.'(?:\s*'.$num.'\s*'.$tr.')?|'.$num.'\s*'.$tr.')/iu',
@@ -60,10 +60,11 @@ final class NhaDep_AI_Quick_Intake {
   foreach($patterns as $re)if(preg_match($re,$text,$m))return trim($m[1]);
   return '';
  }
- /** "3 tỷ 2" → "3.2 tỷ", "1 tỷ 500 triệu" → "1.500 tỷ" (cách viết tắt phổ biến). */
+ /** "3 tỷ 2" → "3.2 tỷ", "1 tỷ 750" → "1 tỷ 750 triệu" (cách viết tắt phổ biến). */
  static function normalize_price($t){
   $t=trim((string)$t);
-  if(preg_match('/^(\d+)(?:[.,](\d+))?\s*(?:tỷ|tỉ|ty)\s*(\d{1,3})(?:\s*(?:triệu|trieu|tr))?\s*$/iu',$t,$m)&&empty($m[2]))return $m[1].'.'.$m[3].' tỷ';
+  // "1 tỷ 750" → "1 tỷ 750 triệu", "3 tỷ 2" → "3 tỷ 200 triệu" (rõ nghĩa, không nhầm "1.750 tỷ" là 1.750 tỷ)
+  if(preg_match('/^(\d+)(?:[.,](\d+))?\s*(?:tỷ|tỉ|ty)\s*(\d{1,3})(\s*(?:triệu|trieu|tr))?\s*$/iu',$t,$m)&&empty($m[2])){$tr=empty($m[4])?(int)str_pad($m[3],3,'0'):(int)$m[3];return $m[1].' tỷ'.($tr?' '.$tr.' triệu':'');}
   return $t;
  }
  /** Tiêu đề từ dòng đầu: cắt ở dấu câu gần nhất trong ~100 ký tự, không cắt giữa giá. */

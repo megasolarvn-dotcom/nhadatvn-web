@@ -45,8 +45,14 @@ final class NDVN_Intake_Analyzer {
  static function num($s){return (float)str_replace(',','.',$s);}
 
  /** Xóa emoji, ký hiệu trang trí, khoảng trắng thừa. */
+ /** Chữ bị chèn dấu chấm để né lọc của Facebook: "B.ÁN", "G.iá", "t.ỷ", "đ.ất", "s.ổ" → "BÁN", "Giá", "tỷ"… (chỉ ghép khi ra từ quen thuộc, giữ nguyên TP.HCM, P.Tam Long…). */
+ const MASKED=['ban','gia','ty','trieu','dat','nha','so','lien','he','coc','mua','tho','cu','chinh','chu','sdt','zalo','hem','gap','lo','thuong','luong','can','phong','ngu','mat','tien','duong','hong','rieng','thue','sang','ten','cong','chung','lh','dien','tich'];
+ static function unmask($t){
+  return preg_replace_callback('/(?<![\p{L}\p{N}.])(\p{L}{1,3})[.·](\p{L}{1,5})(?![\p{L}\p{N}])/u',function($m){$j=$m[1].$m[2];return in_array(self::norm($j),self::MASKED,true)?$j:$m[0];},(string)$t);
+ }
  static function clean_text($t){
   $t=preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}\x{2190}-\x{21FF}\x{25A0}-\x{25FF}]/u','',(string)$t);
+  $t=self::unmask($t);
   $t=preg_replace('/[ \t]+/u',' ',$t);
   $t=preg_replace("/\n{3,}/u","\n\n",$t);
   return trim($t);
@@ -84,6 +90,13 @@ final class NDVN_Intake_Analyzer {
   $s=preg_replace_callback('/(\b(?:'.$pre.')\s*)((?:[\p{L}\d]+\s?){1,3})(?=[,.\-–;:()\n]|$)/u',$up,$s);
   // Cụm ngăn bởi dấu phẩy/chấm là tên tỉnh, phường đã biết → viết hoa.
   $s=preg_replace_callback('/(^|[,.;(]\s*)([\p{L}][\p{L}\s]{1,30}?)(?=\s*(?:[,.;)]|$))/u',function($m){return self::is_known_place($m[2])?$m[1].mb_convert_case($m[2],MB_CASE_TITLE,'UTF-8'):$m[0];},$s);
+  // "lô đất hoà long", "gần chợ bình chánh": 2–3 chữ sau đất/nhà/lô/tại/ở/chợ/khu/gần là địa danh đã biết (kể cả tên cũ) → viết hoa.
+  $tok=preg_split('/(\s+)/u',$s,-1,PREG_SPLIT_DELIM_CAPTURE);$lead=['đất','nhà','lô','tại','ở','chợ','khu','gần','xã','phường'];$cnt=count($tok);
+  for($i=2;$i<$cnt;$i+=2){if(!in_array(mb_strtolower($tok[$i-2],'UTF-8'),$lead,true))continue;
+   for($k=3;$k>=2;$k--){if($i+2*($k-1)>=$cnt)continue;$ws=[];for($j=0;$j<$k;$j++)$ws[]=$tok[$i+2*$j];
+    if(preg_grep('/[^\p{Ll}\p{Mn}]/u',$ws))continue;$c=implode(' ',$ws);
+    if(isset(self::OLD_WARD_SEED[self::norm($c)])||self::is_known_place($c)){for($j=0;$j<$k;$j++)$tok[$i+2*$j]=mb_convert_case($ws[$j],MB_CASE_TITLE,'UTF-8');break;}}}
+  $s=implode('',$tok);
   return preg_replace_callback('/\b(p|q|x)\.(?=\s)/u',function($m){return mb_strtoupper($m[1]).'.';},$s);
  }
  static function urls($t){preg_match_all('~https?://[^\s<>"\')]+~iu',(string)$t,$m);return array_values(array_unique($m[0]));}
@@ -102,7 +115,7 @@ final class NDVN_Intake_Analyzer {
  static function province_term($slug){$t=get_term_by('slug',$slug,'nd_location');return ($t&&!is_wp_error($t)&&(int)$t->parent===0)?$t:null;}
  /** Tìm tỉnh mới + phường/xã. Ưu tiên tên tỉnh hiện tại, rồi tên cũ/quận cũ, rồi tên phường duy nhất. */
  static function location($t){
-  $hay=self::norm($t);$pid=0;$best=0;
+  $hay=self::norm(preg_replace('/\s*[\r\n]+\s*/u',' | ',(string)$t));$pid=0;$best=0; // " | " giữa các dòng: không ghép chữ cuối dòng này với chữ đầu dòng sau ("Hoà Long" + "Diện tích" ≠ "Long Điền")
   $provinces=get_terms(['taxonomy'=>'nd_location','hide_empty'=>false,'parent'=>0]);if(is_wp_error($provinces))$provinces=[];
   foreach($provinces as $p){$n=trim(preg_replace('/^(thanh pho|tinh|tp\.?)\s+/u','',self::norm($p->name)));if(mb_strlen($n)>=3&&self::has_word($hay,$n)&&strlen($n)>$best){$pid=(int)$p->term_id;$best=strlen($n);}}
   if(!$pid)foreach(self::province_aliases() as $slug=>$names)foreach($names as $n){if(self::has_word($hay,$n)&&strlen($n)>$best){$pt=self::province_term($slug);if($pt){$pid=(int)$pt->term_id;$best=strlen($n);}}}
@@ -240,6 +253,20 @@ final class NDVN_Intake_Analyzer {
   arsort($map[$key]);foreach($map[$key] as $wid=>$cnt){$t=get_term((int)$wid,'nd_location');if($t&&!is_wp_error($t)&&(!$prov||(int)$t->parent===(int)$prov))return (int)$wid;}
   return 0;
  }
+ /** Tên xã/phường cũ đã biết chắc (theo Nghị quyết sắp xếp 2025), dùng khi tin chỉ ghi tên cũ không kèm "xã/phường". */
+ const OLD_WARD_SEED=['hoa long'=>['ho-chi-minh','tam long'],'long tam'=>['ho-chi-minh','tam long']];
+ /** Tin ghi tên cũ trơn ("lô đất Hoà Long"): tìm trong bản đồ đã học + danh sách cố định. */
+ static function bare_old_ward($t,$prov){
+  $hay=self::norm(preg_replace('/\s*[\r\n]+\s*/u',' | ',(string)$t));
+  $map=get_option('ndvn_old_ward_map',[]);$map=is_array($map)?$map:[];
+  $keys=array_unique(array_merge(array_keys(self::OLD_WARD_SEED),array_keys($map)));usort($keys,function($a,$b){return strlen($b)<=>strlen($a);});
+  foreach($keys as $k){if(substr_count($k,' ')<1||!self::has_word($hay,$k))continue;
+   if(!empty($map[$k])&&($w=self::learned_ward($k,$prov)))return $w;
+   if(isset(self::OLD_WARD_SEED[$k])){[$ps,$wn]=self::OLD_WARD_SEED[$k];$pt=self::province_term($ps);if(!$pt||($prov&&(int)$prov!==(int)$pt->term_id))continue;
+    foreach(get_terms(['taxonomy'=>'nd_location','hide_empty'=>false,'parent'=>$pt->term_id])?:[] as $x)if(trim(preg_replace('/^(phuong|xa|thi tran|dac khu)\s+/u','',self::norm($x->name)))===$wn)return (int)$x->term_id;}
+  }
+  return 0;
+ }
  static function learn_ward($key,$wid){
   $key=self::norm($key);if($key===''||!$wid)return;$map=get_option('ndvn_old_ward_map',[]);$map=is_array($map)?$map:[];
   $map[$key][(int)$wid]=($map[$key][(int)$wid]??0)+1;update_option('ndvn_old_ward_map',array_slice($map,-3000,null,true),false);
@@ -309,6 +336,7 @@ final class NDVN_Intake_Analyzer {
   [$r['address_old'],$r['old_key']]=self::old_address($text,$r['ward']);
   $r['ward_learned']=false;
   if(!$r['ward']&&$r['old_key']!==''&&($w=self::learned_ward($r['old_key'],$r['province']))){$r['ward']=$w;$r['province']=(int)get_term($w,'nd_location')->parent;$r['ward_learned']=true;}
+  if(!$r['ward']&&($w=self::bare_old_ward($text,$r['province']))){$r['ward']=$w;$r['province']=(int)get_term($w,'nd_location')->parent;$r['ward_learned']=true;}
   $r['address']=self::street($text);
   // Tờ / thửa và tọa độ
   [$r['so_to'],$r['so_thua']]=self::parcel($text);

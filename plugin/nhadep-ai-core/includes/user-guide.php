@@ -9,7 +9,7 @@ final class NDVN_User_Guide {
   add_shortcode('ndvn_user_guide',[__CLASS__,'render']);
  }
  static function url($anchor=''){return home_url('/huong-dan/'.($anchor?'#'.$anchor:''));}
- static function img($f){$p=dirname(__DIR__).'/assets/guide/'.$f;return is_readable($p)?plugins_url('assets/guide/'.$f,dirname(__DIR__).'/nhadep-ai-core.php').'?v='.filemtime($p):'';}
+ static function img($f){$f=preg_replace('/\.jpg$/','.webp',$f);$p=dirname(__DIR__).'/assets/guide/'.$f;return is_readable($p)?plugins_url('assets/guide/'.$f,dirname(__DIR__).'/nhadep-ai-core.php').'?v='.filemtime($p):'';}
  /** Chữ trong nội dung: cho phép <b>, <i>, <a>, <br>, <span class="ndg-btn"> (mô phỏng nút). */
  static function k($s){return wp_kses((string)$s,['b'=>[],'strong'=>[],'i'=>[],'em'=>[],'br'=>[],'a'=>['href'=>[]],'span'=>['class'=>[]],'code'=>[]]);}
  static function render(){

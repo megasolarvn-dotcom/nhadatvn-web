@@ -327,8 +327,8 @@ body.post-type-archive-nd_property .nd-section>h1{font-size:clamp(24px,2.6vw,34p
 .nd-tx input:focus-visible+span{outline:3px solid var(--c-bd);outline-offset:2px}
 .nd-tx input:checked+span{background:var(--c-on);border-color:var(--c-on);color:#fff;box-shadow:0 6px 16px var(--c-sh)}
 .nd-tx input:checked+span em{background:rgba(255,255,255,.25);color:#fff}
-.nd-tx-all{--c-bg:#eaf2ff;--c-bd:#bcd3fb;--c-fg:#1d4ed8;--c-badge:#fff;--c-on:#2f6fec;--c-sh:rgba(47,111,236,.32)}
-.nd-tx-all input:checked+span{background:linear-gradient(135deg,#4f8ff7,#2563eb)}
+.nd-tx-all{--c-bg:#f1f6ff;--c-bd:#cbdcfb;--c-fg:#1d4ed8;--c-badge:#fff;--c-on:#2f6fec;--c-sh:rgba(47,111,236,.32)}
+.nd-tx-all input:checked+span{background:#dce9ff;border-color:#8db4f7;color:#1d4ed8;box-shadow:0 4px 12px rgba(47,111,236,.16)}
 .nd-tx-sale{--c-bg:#fff3ee;--c-bd:#ffd3c4;--c-fg:#c2410c;--c-badge:#fff;--c-on:#ff6b4a;--c-sh:rgba(255,107,74,.35)}
 .nd-tx-rent{--c-bg:#e8f7f5;--c-bd:#bfe8e2;--c-fg:#00756c;--c-badge:#fff;--c-on:#008e83;--c-sh:rgba(0,142,131,.32)}
 .nd-tx-want,.nd-tx-other{--c-bg:#f1efff;--c-bd:#d9d3fb;--c-fg:#5b3fd0;--c-badge:#fff;--c-on:#6d4ee6;--c-sh:rgba(109,78,230,.3)}
@@ -336,3 +336,15 @@ body.post-type-archive-nd_property .nd-section>h1{font-size:clamp(24px,2.6vw,34p
 .nd-hero .nd-tx span{border-color:transparent;box-shadow:0 4px 14px rgba(3,27,43,.25)}
 @media (max-width:600px){.nd-tx-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:2px 14px 4px}.nd-tx-chips::-webkit-scrollbar{display:none}.nd-tx span{min-height:38px;padding:7px 11px;font-size:13.5px;gap:5px}.nd-tx span em{min-width:20px;padding:2px 6px;font-size:11.5px}}
 @media (max-width:420px){.nd-tx-chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto}.nd-tx span{width:100%;justify-content:center}.nd-tx-ico{display:none}}
+/* 3.3.4: ô thông số nhà đất có màu nhẹ + biểu tượng, cùng tông với các ô loại nhà ở trang chủ */
+.nd-property-specs-compact .nd-property-spec{--sb:#f3f7fa;--sl:#dfe8ee;--sf:#183146;--sk:#5d7282;background:var(--sb)!important;border-color:var(--sl)!important}
+.nd-property-specs-compact .nd-property-spec small{color:var(--sk)!important;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.nd-property-specs-compact .nd-property-spec strong{color:var(--sf)!important}
+.nd-property-specs-compact .nd-spec-ico{font-style:normal;font-size:13px;line-height:1}
+.nd-property-specs-compact .nd-spec-area{--sb:#e9f8f5!important;--sl:#bfe8de!important;--sf:#0b7a6e!important;--sk:#3f8f84!important}
+.nd-property-specs-compact .nd-spec-width,.nd-property-specs-compact .nd-spec-length,.nd-property-specs-compact .nd-spec-frontage{--sb:#eef4ff!important;--sl:#cddcfa!important;--sf:#1e4fb8!important;--sk:#5574b3!important}
+.nd-property-specs-compact .nd-spec-road_width{--sb:#fff6e6!important;--sl:#f6deb0!important;--sf:#9a5a00!important;--sk:#a7742a!important}
+.nd-property-specs-compact .nd-spec-bedrooms,.nd-property-specs-compact .nd-spec-floors{--sb:#f4effe!important;--sl:#dcd0f7!important;--sf:#5b3db3!important;--sk:#7a64b8!important}
+.nd-property-specs-compact .nd-spec-bathrooms{--sb:#eaf7fc!important;--sl:#c4e5f2!important;--sf:#0d6f93!important;--sk:#4d8aa3!important}
+.nd-property-specs-compact .nd-spec-legal{--sb:#fff0ee!important;--sl:#f7cdc6!important;--sf:#c0392b!important;--sk:#b5655a!important}
+.nd-property-specs-compact .nd-spec-land{--sb:#f0f9ea!important;--sl:#d3ebc3!important;--sf:#3f7d1c!important;--sk:#6a9150!important}

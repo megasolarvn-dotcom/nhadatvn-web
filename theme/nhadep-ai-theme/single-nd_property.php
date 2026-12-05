@@ -62,27 +62,28 @@ $public_location = implode(', ', array_filter([$address, $loc]));
 // One compact specification grid: area joins frontage, width and road width.
 $specs = [];
 if ((float) $area > 0) {
-    $specs[] = ['Diện tích', rtrim(rtrim(number_format((float) $area, 2, '.', ''), '0'), '.') . ' m²'];
+    $specs[] = ['Diện tích', rtrim(rtrim(number_format((float) $area, 2, '.', ''), '0'), '.') . ' m²', 'area'];
 }
 foreach (['width' => 'Chiều ngang', 'frontage' => 'Mặt tiền', 'road_width' => 'Đường trước nhà', 'length' => 'Chiều dài', 'bedrooms' => 'Phòng ngủ', 'bathrooms' => 'Phòng tắm', 'legal' => 'Pháp lý'] as $key => $label) {
     $value = get_post_meta($id, '_nd_' . $key, true);
     if ($value === '' || $value === null || (is_numeric($value) && (float) $value <= 0)) continue;
     $unit = in_array($key, ['width', 'frontage', 'road_width', 'length'], true) ? ' m' : '';
-    $specs[] = [$label, trim((string) $value) . $unit];
+    $specs[] = [$label, trim((string) $value) . $unit, $key];
 }
 $nd_res = (float) get_post_meta($id, '_nd_residential_area', true);
 $nd_land = trim((string) get_post_meta($id, '_nd_land_note', true));
 if ($nd_land === '' && $nd_res > 0) $nd_land = rtrim(rtrim(number_format($nd_res, 1, ',', '.'), '0'), ',') . ' m² thổ cư';
 if ($nd_land === '' && get_post_meta($id, '_nd_agri_land', true)) $nd_land = 'Đất nông nghiệp';
-if ($nd_land !== '') $specs[] = ['Thổ cư', $nd_land];
+if ($nd_land !== '') $specs[] = ['Thổ cư', $nd_land, 'land'];
 $nd_fl = (float) get_post_meta($id, '_nd_floors', true);
-if ($nd_fl > 0) $specs[] = ['Số tầng', rtrim(rtrim(number_format($nd_fl, 1, ',', ''), '0'), ',')];
+if ($nd_fl > 0) $specs[] = ['Số tầng', rtrim(rtrim(number_format($nd_fl, 1, ',', ''), '0'), ','), 'floors'];
 $nd_old = trim((string) get_post_meta($id, '_nd_address_old', true));
-if ($nd_old !== '') $specs[] = ['Địa chỉ cũ (trước 7/2025)', $nd_old];
+if ($nd_old !== '') $specs[] = ['Địa chỉ cũ (trước 7/2025)', $nd_old, 'old'];
 if ($specs): ?>
 <div class="nd-detail-facts-grid nd-property-specs-compact" aria-label="Thông số bất động sản">
 <?php foreach ($specs as $spec): ?>
-<div class="nd-property-spec"><small><?php echo esc_html($spec[0]); ?></small><strong><?php echo esc_html($spec[1]); ?></strong></div>
+<?php $nd_ico = ['area' => '📐', 'width' => '↔️', 'frontage' => '🏪', 'road_width' => '🛣️', 'length' => '↕️', 'bedrooms' => '🛏️', 'bathrooms' => '🚿', 'legal' => '📜', 'land' => '🌱', 'floors' => '🏢', 'old' => '🗺️'][$spec[2] ?? ''] ?? ''; ?>
+<div class="nd-property-spec nd-spec-<?php echo esc_attr($spec[2] ?? 'x'); ?>"><small><?php if ($nd_ico) echo '<i class="nd-spec-ico" aria-hidden="true">' . $nd_ico . '</i>'; echo esc_html($spec[0]); ?></small><strong><?php echo esc_html($spec[1]); ?></strong></div>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>

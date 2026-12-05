@@ -303,8 +303,8 @@ body.post-type-archive-nd_property .nd-section>h1{font-size:clamp(24px,2.6vw,34p
 @media(max-width:700px){
  body .nd-hero{padding:18px 0 30px!important}
  body .nd-hero::after{height:22px!important}
- body .nd-hero h1{font-size:clamp(21px,6.4vw,27px)!important;line-height:1.22!important;letter-spacing:-.3px!important;margin:0 0 12px!important;white-space:nowrap}
- body .nd-hero h1 span{display:block;white-space:nowrap}
+ body .nd-hero h1{font-size:clamp(14px,4.45vw,20px)!important;line-height:1.25!important;letter-spacing:-.2px!important;margin:0 0 12px!important;white-space:nowrap}
+ body .nd-hero h1 span{display:inline;white-space:nowrap}
  body .nd-hero .nd-filter-toggle{padding:8px 16px!important;min-height:0!important;font-size:15px!important}
  body .ndvn-home-discovery{gap:8px!important;margin-top:10px!important;margin-bottom:10px!important}
  body .ndvn-home-discovery a{padding:10px 12px!important;gap:10px!important;border-radius:13px!important}

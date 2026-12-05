@@ -327,7 +327,8 @@ body.post-type-archive-nd_property .nd-section>h1{font-size:clamp(24px,2.6vw,34p
 .nd-tx input:focus-visible+span{outline:3px solid var(--c-bd);outline-offset:2px}
 .nd-tx input:checked+span{background:var(--c-on);border-color:var(--c-on);color:#fff;box-shadow:0 6px 16px var(--c-sh)}
 .nd-tx input:checked+span em{background:rgba(255,255,255,.25);color:#fff}
-.nd-tx-all{--c-bg:#eef2f6;--c-bd:#d5dee7;--c-fg:#0c243d;--c-badge:#fff;--c-on:#0c243d;--c-sh:rgba(12,36,61,.28)}
+.nd-tx-all{--c-bg:#eaf2ff;--c-bd:#bcd3fb;--c-fg:#1d4ed8;--c-badge:#fff;--c-on:#2f6fec;--c-sh:rgba(47,111,236,.32)}
+.nd-tx-all input:checked+span{background:linear-gradient(135deg,#4f8ff7,#2563eb)}
 .nd-tx-sale{--c-bg:#fff3ee;--c-bd:#ffd3c4;--c-fg:#c2410c;--c-badge:#fff;--c-on:#ff6b4a;--c-sh:rgba(255,107,74,.35)}
 .nd-tx-rent{--c-bg:#e8f7f5;--c-bd:#bfe8e2;--c-fg:#00756c;--c-badge:#fff;--c-on:#008e83;--c-sh:rgba(0,142,131,.32)}
 .nd-tx-want,.nd-tx-other{--c-bg:#f1efff;--c-bd:#d9d3fb;--c-fg:#5b3fd0;--c-badge:#fff;--c-on:#6d4ee6;--c-sh:rgba(109,78,230,.3)}

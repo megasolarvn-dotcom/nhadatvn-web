@@ -348,3 +348,24 @@ body.post-type-archive-nd_property .nd-section>h1{font-size:clamp(24px,2.6vw,34p
 .nd-property-specs-compact .nd-spec-bathrooms{--sb:#eaf7fc!important;--sl:#c4e5f2!important;--sf:#0d6f93!important;--sk:#4d8aa3!important}
 .nd-property-specs-compact .nd-spec-legal{--sb:#fff0ee!important;--sl:#f7cdc6!important;--sf:#c0392b!important;--sk:#b5655a!important}
 .nd-property-specs-compact .nd-spec-land{--sb:#f0f9ea!important;--sl:#d3ebc3!important;--sf:#3f7d1c!important;--sk:#6a9150!important}
+/* 3.3.6 menu di động dạng thẻ có biểu tượng */
+@keyframes ndNavIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(max-width:900px){
+ body .nd-nav.nd-nav-open{left:10px;right:10px;top:calc(100% + 6px);padding:8px!important;border:1px solid #e3edf0;border-radius:18px;box-shadow:0 18px 40px rgba(12,36,61,.16);gap:2px!important;animation:ndNavIn .18s ease-out;max-height:calc(100vh - 140px);overflow-y:auto}
+ body .nd-nav.nd-nav-open a,body .nd-nav.nd-nav-open .nd-nav-list a{--ic:'🏠';--ib:#e8f7f5;display:flex!important;align-items:center;gap:12px;padding:9px 10px!important;border-radius:12px;font-size:15px;font-weight:600;color:#183146!important;text-decoration:none;box-shadow:none!important}
+ body .nd-nav.nd-nav-open a::before{content:var(--ic);flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--ib);font-size:17px}
+ body .nd-nav.nd-nav-open a::after{content:'›';margin-left:auto;color:#a3b3bf;font-size:20px;line-height:1}
+ body .nd-nav.nd-nav-open a+a{border-top:0}
+ body .nd-nav.nd-nav-open a:active,body .nd-nav.nd-nav-open a:hover{background:#f4f9fa}
+ body .nd-nav.nd-nav-open a[aria-current="page"]{background:#e6f6f4;color:#007a70!important}
+ body .nd-nav.nd-nav-open a[aria-current="page"]::after{color:#008f83}
+ body .nd-nav.nd-nav-open a[aria-current="page"]::before{background:#fff;box-shadow:0 2px 6px rgba(0,143,131,.15)}
+ body .nd-nav.nd-nav-open a[href*="/nha-dat"],body .nd-nav.nd-nav-open a[href*="/bat-dong-san"],body .nd-nav.nd-nav-open a[href*="nd_property"]{--ic:'🏷️';--ib:#fff1e6}
+ body .nd-nav.nd-nav-open a[href*="/gan-toi/"]{--ic:'📍';--ib:#ffe9ec}
+ body .nd-nav.nd-nav-open a[href*="/ban-do-nha-dat/"]{--ic:'🗺️';--ib:#e8f4ff}
+ body .nd-nav.nd-nav-open a[href*="/dang-nhu-cau/"]{--ic:'🙋';--ib:#fff6d9}
+ body .nd-nav.nd-nav-open a[href*="/du-an/"]{--ic:'🏢';--ib:#efeaff}
+ body .nd-nav.nd-nav-open a[href*="/moi-gioi/"]{--ic:'🤝';--ib:#e6f8ee}
+ body .nd-nav.nd-nav-open a[href*="/thi-truong-bat-dong-san/"]{--ic:'📈';--ib:#e7f9fb}
+ body .nd-nav.nd-nav-open a[href*="/tin-tuc/"]{--ic:'📰';--ib:#f1f3f6}
+}

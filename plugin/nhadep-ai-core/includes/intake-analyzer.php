@@ -57,6 +57,38 @@ final class NDVN_Intake_Analyzer {
   $t=preg_replace("/\n{3,}/u","\n\n",$t);
   return trim($t);
  }
+ /** Làm đẹp mô tả: gạch đầu dòng, bỏ "...", viết rõ "1ty450" → "1 tỷ 450", sửa khoảng trắng quanh dấu ngoặc, viết hoa đầu dòng. */
+ static function pretty($t){
+  $lines=[];
+  foreach(preg_split('/\n/u',(string)$t) as $l){
+   $l=trim($l);
+   if($l===''){if($lines&&end($lines)!=='')$lines[]='';continue;}
+   $bul=false;
+   if(preg_match('/^(?:[*+•·\-–—>✓✔️]+|\d{1,2}[.)])\s*/u',$l,$bm)&&!preg_match('/^\d+[.,]\d/u',$l)){$l=mb_substr($l,mb_strlen($bm[0]));$bul=true;}
+   $l=preg_replace('/\s*\.{2,}\s*$/u','',$l);                 // "cao tốc...." cuối dòng
+   $l=preg_replace('/\s*(?:\.{2,}|…)\s*(?=\S)/u',', ',$l);       // "10 ngày..1ty450..đất" → "10 ngày, 1ty450, đất"
+   $l=preg_replace_callback('/(?<![\p{L}\d.,])(\d{1,3})\s*(?:ty|tỷ|tỉ)\s*(\d{1,3})(?![\d\p{L}])/iu',function($m){return $m[1].' tỷ '.$m[2];},$l);
+   $l=preg_replace('/(?<![\p{L}\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:ty|tỉ)(?![\p{L}])/iu','$1 tỷ',$l);
+   $l=preg_replace(['/(\p{L})\(/u','/\(\s+/u','/\s+\)/u','/\)(\p{L})/u','/\s+([,;:!?])/u','/([,;])(?=[\p{L}\d])/u','/[ \t]{2,}/u'],['$1 (','(',')',') $1','$1','$1 ',' '],$l);
+   $l=preg_replace('/^(?i:lh|ll|lhe|liên hệ|lien he)\s*[.:\-]*\s*(?=\[liên hệ)/u','',$l);
+   $l=preg_replace('/(?<![\p{L}])(?:ban gấp|bán gap|ban gap)(?![\p{L}])/u','bán gấp',$l);
+   $l=preg_replace('/(?<![\p{L}])công chưng(?![\p{L}])/u','công chứng',$l);
+   $l=preg_replace('/(?<![\p{L}])(trong|sau|khoảng)\s+(\d{1,3})\s+ngay(?![\p{L}])/u','$1 $2 ngày',$l);
+   $l=preg_replace('/(\d)\s*m?\s*([x×])\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*m?\s*=\s*(\d{1,6}(?:[.,]\d{1,2})?)\s*(?:m2|m²|m)?(?![\d\p{L}])/u','$1m x $3m = $4m²',$l);
+   $l=preg_replace('/(\p{Ll})-(\p{Lu})/u','$1 - $2',$l);
+   $l=preg_replace('/(?<![\d.,])(\d{1,5})\s*(?:m2|m²|m)?\s+thổ(?!\s*cư)(?![\p{L}])/u','$1m² thổ cư',$l);
+   $l=preg_replace('/(?<![\p{L}])(?:Tp|tp)(?=[ .]\s*\p{Lu})\.?/u','TP',$l);
+   $l=trim($l," \t,;");
+   if($l==='')continue;
+   if(!preg_match('/^\[/u',$l))$l=mb_strtoupper(mb_substr($l,0,1),'UTF-8').mb_substr($l,1);
+   if(strpos($l,'[liên hệ')===0)$bul=false;
+   $lines[]=($bul?'• ':'').$l;
+  }
+  while($lines&&end($lines)==='')array_pop($lines);
+  $nb=count(array_filter($lines,function($x){return strpos($x,'• ')===0;}));
+  if($nb>=3&&$nb>=count(array_filter($lines,'strlen'))*0.6)$lines=array_values(array_filter($lines,'strlen'));
+  return implode("\n",$lines);
+ }
  /** "BÁN GẤP NHÀ MẶT TIỀN" → "Bán gấp nhà mặt tiền". */
  static function fix_caps($s){
   $letters=preg_replace('/[^\p{L}]/u','',$s);if(mb_strlen($letters)<8)return $s;
@@ -190,7 +222,7 @@ final class NDVN_Intake_Analyzer {
   if(!$no_tc&&preg_match('/(?<![a-z])(?:full|100 ?%|toan bo|het|tat ca|tron)\s*(?:la\s*)?'.$tc.'(?![a-z])|(?<![a-z])'.$tc.'\s*(?:full|100 ?%|toan bo|het)(?![a-z])/u',$n)){
    $o['residential_area']=$area>0?$area:0;$o['land_note']='Toàn bộ thổ cư';return $o;}
   if(!$no_tc){$c=[];
-   if(preg_match_all('/(?<![\d.,])'.$num.'\s*(?:m2|m²|m|met vuong)?\s*(?:dat\s*)?'.$tc.'(?![a-z])/u',$n,$mm))foreach($mm[1] as $x)$c[]=(float)str_replace(',','.',$x);
+   if(preg_match_all('/(?<![\d.,])'.$num.'\s*(?:m2|m²|m|met vuong)?\s*(?:dat\s*)?(?:'.$tc.'|tho)(?![a-z])/u',$n,$mm))foreach($mm[1] as $x)$c[]=(float)str_replace(',','.',$x);
    if(preg_match_all('/(?<![a-z])(?:co\s*)?'.$tc.'\s*[:\-]?\s*'.$num.'\s*(?:m2|m²|m|met)?(?![\d%a-z])/u',$n,$mm))foreach($mm[1] as $x)$c[]=(float)str_replace(',','.',$x);
    $c=array_filter($c,function($v)use($area){return $v>=10&&($area<=0||$v<=$area*1.02);});
    if($c){$v=min($c);$o['residential_area']=$v;$o['land_note']=($area>0&&$v>=$area*0.98)?'Toàn bộ thổ cư':'Có '.rtrim(rtrim(number_format($v,1,',','.'),'0'),',').' m² thổ cư';}
@@ -355,6 +387,7 @@ final class NDVN_Intake_Analyzer {
   $public=preg_replace('/(?<![\p{L}])T\s*\d{1,4}\s*[-\/ ]?\s*Th\s*\d{1,5}(?!\d)/u','',$public);
   // Nhãn còn trơ sau khi bỏ link / tờ thửa.
   $public=preg_replace(['/(?i:vị trí|định vị|tọa độ|toạ độ|link|nguồn|map|maps|google maps)\s*:?\s*(?=[.,;]|\n|$)/u','/(?i:sổ)\s*:\s*(?=[.,;]|\n|$)/u'],'',$public);
+  $public=self::pretty($public);
   $public=preg_replace(['/[ \t]+([.,;])/u','/([.,;])(?:\s*[.,;])+/u','/[ \t]{2,}/u'],['$1','$1',' '],$public);
   $public=trim(preg_replace('/^[ \t.,;:\-–]+/mu','',$public));
   $public=trim(preg_replace("/[ \t]+\n/u","\n",$public));
@@ -365,12 +398,13 @@ final class NDVN_Intake_Analyzer {
   $r['transaction']=self::term_id($rent?'cho-thue':'ban','nd_transaction');
   if(preg_match('/(?<![a-z])(can mua|tim mua)(?![a-z])/u',$n))$r['transaction']=self::term_id('can-mua','nd_transaction')?:$r['transaction'];
   // Loại
-  $r['type']=self::term_by_aliases($text,'nd_type',[
+  $type_text=preg_replace('/(?i:thích hợp|thich hop|phù hợp|phu hop|lý tưởng|ly tuong|có thể|co the|tiện|tien|dễ|de)\s+(?i:làm|lam|xây|xay|kinh doanh|đầu tư|dau tu|mở|mo|ở|o)\b[^.\n]*/u','',$text);
+  $r['type']=self::term_by_aliases($type_text,'nd_type',[
    'nha-rieng'=>['nhà','nhà hẻm','nhà hẻm xe hơi','nhà phố','nhà riêng','nhà kiệt','nhà ngõ','nhà cấp 4','nhà 1 trệt','nhà trệt','nhà lầu'],
    'nha-mat-pho'=>['nhà mặt tiền','nhà mặt phố','mặt phố','nhà mt'],
    'can-ho-chung-cu'=>['căn hộ','chung cư','apartment','căn hộ dịch vụ','penthouse','officetel','condotel'],
    'biet-thu'=>['biệt thự','villa','nhà vườn'],
-   'dat-nen'=>['đất','lô','lô đất','đất nền','nền','đất dự án'],
+   'dat-nen'=>['đất','lô','lô đất','đất nền','nền','đất dự án','đất mặt tiền','bán đất'],
    'dat-tho-cu'=>['đất thổ cư','thổ cư','full thổ cư','đất ở','đất odt','đất ont','ont','odt'],
    'dat-nong-nghiep'=>['đất nông nghiệp','đất vườn','đất lúa','đất rẫy','đất cln','đất rsx','đất trồng cây'],
    'mat-bang-kinh-doanh'=>['mặt bằng','mặt bằng kinh doanh','kiot','ki ốt','sang quán','sang mặt bằng'],
@@ -405,9 +439,15 @@ final class NDVN_Intake_Analyzer {
   if(!$c)foreach($urls as $u){$c=self::resolve_map_link($u);if($c){[$r['lat'],$r['lng']]=$c;$r['geo_source']='Link bản đồ';break;}}
   // Số liệu
   $r['area']=NhaDep_AI_Quick_Intake::guess_area($text);
-  if(preg_match('/(?:ngang|ng)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*m?\b.{0,20}?(?:dài|dai|d)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)/iu',$text,$m)||preg_match('/(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s*[x×]\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*m?(?![\d²2])/u',$text,$m)){$r['width']=self::num($m[1]);$r['length']=self::num($m[2]);if(!$r['area'])$r['area']=round($r['width']*$r['length'],2);}
+  $dim='/(?<!\d)(?<!\d[.,])(\d{1,3}(?:[.,]\d{1,2})?)\s*m?\s*[x×*]\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*m?(?![\d²2\p{L}])(?:\s*[=:]\s*(\d{1,6}(?:[.,]\d{1,2})?)\s*(?:m2|m²|m)?(?![\d\p{L}]))?/u';
+  if(preg_match($dim,$text,$dm)){$w=self::num($dm[1]);$l=self::num($dm[2]);
+   if(!empty($dm[3])&&!$r['area'])$r['area']=self::num($dm[3]);
+   if(!$r['area'])$r['area']=round($w*$l,2);
+  }
+  if(preg_match('/(?:ngang|ng)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*m?\b.{0,20}?(?:dài|dai|d)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)/iu',$text,$m)||preg_match($dim,$text,$m)){$r['width']=self::num($m[1]);$r['length']=self::num($m[2]);if(!$r['area'])$r['area']=round($r['width']*$r['length'],2);}
   if(preg_match('/(?:mặt tiền|mat tien|mt|ngang)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*m(?![²2\p{L}])/iu',$text,$m))$r['frontage']=self::num($m[1]);
   if(preg_match('/(?:đường|duong|hẻm|hem|ngõ|ngo|kiệt|kiet|lộ giới|lo gioi)\s*(?:rộng|rong|nhựa|bê tông|xe hơi|ô tô|oto)?\s*(\d+(?:[.,]\d+)?)\s*m(?![²2\p{L}])/iu',$text,$m))$r['road_width']=self::num($m[1]);
+  if(empty($r['road_width'])&&preg_match('/(?:hiện hữu|hien huu|đường rộng|duong rong|lộ rộng|lo rong)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*m(?![²2\p{L}])/iu',$text,$m))$r['road_width']=self::num($m[1]);
   $r['bedrooms']=NhaDep_AI_Quick_Intake::guess_beds($text);$r['bathrooms']=NhaDep_AI_Quick_Intake::guess_baths($text);
   if(preg_match('/(sổ hồng riêng|sổ đỏ riêng|sổ hồng hoàn công|sổ đã hoàn công|sổ hồng|sổ đỏ|sổ riêng|shr|sổ sẵn|sổ chung|sổ phân lô|công chứng vi bằng|giấy tay|vi bằng|hđmb|hợp đồng mua bán|đang chờ sổ|chờ sổ|sổ hồng chung|sổ ủy quyền)/iu',$text,$m))$r['legal']=mb_convert_case(mb_strtolower($m[1],'UTF-8')==='shr'?'sổ hồng riêng':$m[1],MB_CASE_LOWER,'UTF-8');
   $is_land=false;if($r['type']){$tt=get_term($r['type'],'nd_type');$is_land=$tt&&!is_wp_error($tt)&&strpos($tt->slug,'dat')===0;}
@@ -418,7 +458,7 @@ final class NDVN_Intake_Analyzer {
   $r['price_text']=NhaDep_AI_Quick_Intake::guess_price_text($text);$r['price']=0;$r['per_m2']=false;
   if($r['price_text']!==''){$p=NhaDep_AI_Core::entered_price(NhaDep_AI_Quick_Intake::normalize_price($r['price_text']),(float)$r['area']);if(!empty($p['valid'])){$r['price']=(float)$p['total'];$r['per_m2']=!empty($p['per_m2']);}}
   // Tiêu đề: dòng có ý nghĩa đầu tiên, sạch emoji/hashtag, sửa chữ IN HOA.
-  $title='';foreach(preg_split('/\n/u',$public) as $line){$line=trim(preg_replace('/^[\-\*•·.:\s]+/u','',$line));if(mb_strlen(preg_replace('/[^\p{L}]/u','',$line))>=8){$title=$line;break;}}
+  $title='';foreach(preg_split('/\n/u',$public) as $line){$line=trim(preg_replace('/^[\-\*•·.:\s]+/u','',$line));$line=preg_replace('/^(?i:bán gấp|ban gap|cần bán gấp|can ban gap|chính chủ|chinh chu)\s+(?:trong\s+\d+\s+\p{L}+\s*)?,?\s*/u','Bán gấp ',$line,1);if(mb_strlen(preg_replace('/[^\p{L}]/u','',$line))>=8){$title=$line;break;}}
   $title=self::fix_caps(NhaDep_AI_Quick_Intake::auto_title($title?:$public));
   $title=trim(preg_replace('/\[liên hệ[^\]]*\]/u','',$title));
   $title=preg_replace('/\s*\((?i:anh|chị|chú|cô|em|mr|ms|a\.|c\.)[^)]*\)\s*$/u','',$title);

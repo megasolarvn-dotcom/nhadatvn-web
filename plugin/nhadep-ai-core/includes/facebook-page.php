@@ -129,6 +129,45 @@ final class NDVN_FB_Page {
    if($d['n']<$due&&$h<=22){$ids=self::pick($pid,1);$d['n']=$due;self::save_done($pid,$d);if($ids){$r=self::post($pid,$ids[0]);if(is_wp_error($r))$errs[]=$pg['name'].': '.$r->get_error_message();}}}
   if($errs&&class_exists('NhaDep_AI_Notifications'))foreach(get_users(['role'=>'administrator','fields'=>'ID']) as $a)NhaDep_AI_Notifications::add((int)$a,'crm','⚠️ Đăng Fanpage bị lỗi',mb_substr(implode(' · ',$errs),0,250).' – vào Điều hành → Fanpage, bấm “Kết nối Facebook” để làm mới quyền.',NhaDep_AI_Operations::page_url('fanpage'));
  }
+ /* ---------- 3.35: bài do Trợ lý Fanpage AI soạn (qua cổng ndvn-agent) ---------- */
+ const AI_MAX=2; // bài AI tối đa / Trang / ngày (web đã tự đăng tin + tin tức)
+ /** Tình trạng Trang cho trợ lý: không có token. */
+ static function agent_status(){
+  $o=self::o();$pages=[];
+  foreach($o['pages'] as $pid=>$pg){$pages[]=['id'=>(string)$pid,'name'=>(string)($pg['name']??''),'connected'=>!empty($pg['token']),'auto'=>!empty($pg['auto']),'area'=>(int)($pg['area']??0),'listing_hours'=>self::slots((string)$pid,$pg),'news_time'=>!empty($pg['news'])?self::news_label():'','ai_today'=>self::ai_count((string)$pid)];}
+  $recent=[];foreach(array_reverse(array_slice($o['log'],-25)) as $l){$id=(int)($l['id']??0);$recent[]=['at'=>wp_date('Y-m-d H:i',(int)$l['at']),'page'=>(string)($l['pid']??''),'kind'=>!empty($l['ai'])?'ai':($id&&get_post_type($id)==='post'?'tin-tuc':'tin-dang'),'ok'=>!empty($l['ok']),'text'=>!empty($l['ai'])?(string)($l['text']??''):($id?html_entity_decode(wp_strip_all_tags(get_the_title($id)),ENT_QUOTES,'UTF-8'):''),'scheduled'=>(string)($l['sched']??''),'error'=>empty($l['ok'])?(string)($l['msg']??''):''];}
+  return ['connected'=>(bool)array_filter($pages,function($x){return $x['connected'];}),'pages'=>$pages,'ai_max_per_page_day'=>self::AI_MAX,'recent'=>$recent];
+ }
+ static function ai_count($pid){$n=0;$day=wp_date('Ymd');foreach(self::o()['log'] as $l)if(!empty($l['ai'])&&(string)$l['pid']===$pid&&wp_date('Ymd',(int)$l['at'])===$day&&!empty($l['ok']))$n++;return $n;}
+ /** Đăng/hẹn giờ 1 bài AI lên các Trang đã kết nối. $a: message, link, image_url, schedule ("Y-m-d\TH:i:s" giờ VN), page (id, rỗng = mọi Trang bật tự đăng). */
+ static function ai_post($a){
+  $msg=trim(sanitize_textarea_field((string)($a['message']??'')));
+  if(mb_strlen($msg)<40||mb_strlen($msg)>1500)return new WP_Error('ndvn_bad','Nội dung 40–1.500 ký tự.',['status'=>400]);
+  if(preg_match('/(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){8,9}/',$msg)&&!preg_match('/0914[\s.]?117[\s.]?879/',$msg))return new WP_Error('ndvn_bad','Không ghi số điện thoại cá nhân trong bài.',['status'=>400]);
+  $home=wp_parse_url(home_url(),PHP_URL_HOST);
+  $link=esc_url_raw(trim((string)($a['link']??'')));if($link&&wp_parse_url($link,PHP_URL_HOST)!==$home)return new WP_Error('ndvn_bad','Link phải là trang trên '.$home.'.',['status'=>400]);
+  $img=esc_url_raw(trim((string)($a['image_url']??'')));if($img&&wp_parse_url($img,PHP_URL_HOST)!==$home)return new WP_Error('ndvn_bad','Ảnh phải nằm trên '.$home.'.',['status'=>400]);
+  $when=0;$sc=trim((string)($a['schedule']??''));
+  if($sc!==''){try{$when=(new DateTime($sc,wp_timezone()))->getTimestamp();}catch(Exception $e){return new WP_Error('ndvn_bad','Giờ hẹn sai dạng (YYYY-MM-DDTHH:MM:00).',['status'=>400]);}
+   if($when<time()+15*MINUTE_IN_SECONDS||$when>time()+20*DAY_IN_SECONDS)return new WP_Error('ndvn_bad','Giờ hẹn phải sau ít nhất 15 phút và trong 20 ngày.',['status'=>400]);}
+  $o=self::o();$h=md5(preg_replace('/\W+/u','',mb_strtolower($msg,'UTF-8')));
+  foreach($o['log'] as $l)if(!empty($l['ai'])&&($l['h']??'')===$h&&!empty($l['ok']))return new WP_Error('ndvn_dup','Bài này đã đăng rồi.',['status'=>409]);
+  $want=preg_replace('/\D/','',(string)($a['page']??''));$out=[];
+  foreach($o['pages'] as $pid=>$pg){$pid=(string)$pid;
+   if($want!==''?$pid!==$want:empty($pg['auto']))continue;
+   if(empty($pg['token'])){$out[]=['page'=>$pid,'ok'=>false,'error'=>'Trang chưa kết nối'];continue;}
+   if(self::ai_count($pid)>=self::AI_MAX){$out[]=['page'=>$pid,'ok'=>false,'error'=>'Đã đủ '.self::AI_MAX.' bài AI hôm nay'];continue;}
+   $args=['access_token'=>$pg['token']];
+   if($img){$path='/'.$pid.'/photos';$args+=['url'=>$img,'caption'=>$msg.($link?"\n\n👉 ".$link:'')];}
+   else{$path='/'.$pid.'/feed';$args+=['message'=>$msg];if($link)$args['link']=$link;}
+   if($when){$args['published']='false';$args['scheduled_publish_time']=$when;}
+   $r=self::api('POST',$path,$args);
+   $o=self::o();$o['log'][]=['at'=>time(),'pid'=>$pid,'id'=>0,'ai'=>1,'h'=>$h,'text'=>mb_substr($msg,0,140),'sched'=>$when?wp_date('Y-m-d H:i',$when):'','ok'=>!is_wp_error($r),'msg'=>is_wp_error($r)?$r->get_error_message():(string)($r['post_id']??$r['id']??'')];$o['log']=array_slice($o['log'],-80);self::put($o);
+   $out[]=is_wp_error($r)?['page'=>$pid,'ok'=>false,'error'=>$r->get_error_message()]:['page'=>$pid,'ok'=>true,'id'=>(string)($r['post_id']??$r['id']??''),'scheduled'=>$when?wp_date('Y-m-d H:i',$when):''];
+  }
+  if(!$out)return new WP_Error('ndvn_nopage','Chưa có Trang nào bật tự đăng (Điều hành → Fanpage).',['status'=>400]);
+  return ['results'=>$out];
+ }
  static function save_done($pid,$d){$o=self::o();if(isset($o['pages'][$pid])){$o['pages'][$pid]['done']=$d;$o['pages'][$pid]['last']=$d['d'];self::put($o);}}
  /** Newest Tin tức article (≤36h) not yet shared on this Page. */
  static function news_pick($pid){if(!class_exists('NDVN_News'))return 0;foreach(get_posts(['post_type'=>'post','post_status'=>'publish','category_name'=>NDVN_News::CAT,'numberposts'=>3,'fields'=>'ids','date_query'=>[['after'=>gmdate('Y-m-d H:i:s',time()-36*HOUR_IN_SECONDS),'column'=>'post_date_gmt']]]) as $id)if(!get_post_meta($id,'_ndvn_fb_p_'.$pid,true))return (int)$id;return 0;}
@@ -166,7 +205,7 @@ final class NDVN_FB_Page {
   if($o['app_id']&&$o['secret'])echo '<form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_connect').$nf('ndvn_fb_connect').'<button class="ndvn-app-primary ndfb-connect">Kết nối Facebook'.($o['pages']?' (thêm trang / làm mới quyền)':'').'</button></form><p class="ndfb-sub">Ở bước Facebook hỏi chọn Trang/Doanh nghiệp, hãy tích <b>tất cả</b> Fanpage muốn đăng.</p>';
   echo '<details class="ndfb-help"'.($o['app_id']&&$o['secret']?'':' open').'><summary>Cài đặt ứng dụng Facebook (App ID / Secret)</summary><form class="ndfb-form" method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_save').$nf('ndvn_fb_save').'<label>App ID<input name="app_id" inputmode="numeric" value="'.esc_attr($o['app_id']).'"></label><label>App Secret<input name="secret" type="password" autocomplete="off" placeholder="'.($o['secret']?'•••••••• (đã lưu – để trống nếu không đổi)':'Dán App Secret').'"></label><button>Lưu</button></form>'
    .'<small>Địa chỉ dán vào Meta App (Valid OAuth Redirect URI):</small><input readonly value="'.esc_attr(self::cb()).'" onclick="this.select()"></details>';
-  if($o['log']){$names=[];foreach($o['pages'] as $pid=>$pg)$names[$pid]=$pg['name'];echo '<h4>Đã đăng gần đây</h4><ul class="ndfb-log">';foreach(array_reverse(array_slice($o['log'],-10)) as $l)echo '<li>'.($l['ok']?'✓':'✗').' '.esc_html(wp_date('d/m H:i',(int)$l['at'])).' · '.esc_html($names[$l['pid']??'']??'Fanpage').' · <a href="'.esc_url(get_permalink((int)$l['id'])).'" target="_blank">'.esc_html(get_the_title((int)$l['id'])).'</a>'.($l['ok']?'':' – '.esc_html($l['msg'])).'</li>';echo '</ul>';}
+  if($o['log']){$names=[];foreach($o['pages'] as $pid=>$pg)$names[$pid]=$pg['name'];echo '<h4>Đã đăng gần đây</h4><ul class="ndfb-log">';foreach(array_reverse(array_slice($o['log'],-10)) as $l)echo '<li>'.($l['ok']?'✓':'✗').' '.esc_html(wp_date('d/m H:i',(int)$l['at'])).' · '.esc_html($names[$l['pid']??'']??'Fanpage').' · '.(!empty($l['ai'])?'🤖 '.esc_html(mb_substr((string)($l['text']??''),0,90)).(!empty($l['sched'])?' <em>(hẹn '.esc_html(wp_date('d/m H:i',strtotime((string)$l['sched']))).')</em>':''):'<a href="'.esc_url(get_permalink((int)$l['id'])).'" target="_blank">'.esc_html(get_the_title((int)$l['id'])).'</a>').($l['ok']?'':' – '.esc_html($l['msg'])).'</li>';echo '</ul>';}
   echo '</div><style>.ndfb-sub{color:#5b6b6b;font-size:14px}.ndfb-flash{background:#e8f5f1;color:#0f5c4d;border-radius:10px;padding:8px 12px}.ndfb-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ndfb-form{display:grid;gap:8px;margin:10px 0}.ndfb-form label{display:flex;flex-direction:column;font-size:13.5px}.ndfb-chk{display:flex!important;flex-direction:row!important;gap:8px;align-items:center}.ndfb-checks{display:grid;gap:6px;margin:8px 0}.ndfb-connect{background:#1877f2!important;color:#fff!important;margin-top:8px}.ndfb-help{margin-top:12px}.ndfb-help input[readonly]{width:100%;font-size:12.5px;margin-top:4px}.ndfb-pages,.ndfb-log{list-style:none;padding:0;margin:0}.ndfb-pages li{border:1px solid #e3ece9;border-radius:12px;padding:10px 12px;margin-bottom:8px}.ndfb-ph{display:flex;flex-direction:column}.ndfb-ph small{color:#667}.ndfb-pages summary{cursor:pointer;color:#0f766e;font-weight:600;margin-top:4px}.ndfb-log li{border-top:1px solid #e6eeec;padding:6px 0;font-size:14px}</style>';
  }
 }

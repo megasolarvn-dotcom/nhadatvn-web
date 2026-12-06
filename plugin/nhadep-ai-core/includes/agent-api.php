@@ -39,6 +39,8 @@ final class NDVN_Agent_API {
   register_rest_route(self::NS,'/draft',$p+['methods'=>'POST','callback'=>[__CLASS__,'draft']]);
   register_rest_route(self::NS,'/security',$p+['methods'=>'GET','callback'=>function(){return class_exists('NDVN_Security')?NDVN_Security::report():[];}]);
   register_rest_route(self::NS,'/article',$p+['methods'=>'POST','callback'=>[__CLASS__,'article']]);
+  register_rest_route(self::NS,'/fb-status',$p+['methods'=>'GET','callback'=>function(){return class_exists('NDVN_FB_Page')?NDVN_FB_Page::agent_status():['connected'=>false,'pages'=>[]];}]);
+  register_rest_route(self::NS,'/fb-post',$p+['methods'=>'POST','callback'=>[__CLASS__,'fb_post']]);
   register_rest_route(self::NS,'/deploy',$p+['methods'=>'POST','callback'=>[__CLASS__,'deploy']]);
   register_rest_route(self::NS,'/backups',$p+['methods'=>'GET','callback'=>[__CLASS__,'backups']]);
   register_rest_route(self::NS,'/restore',$p+['methods'=>'POST','callback'=>[__CLASS__,'restore']]);
@@ -85,6 +87,13 @@ final class NDVN_Agent_API {
   $n=0;foreach(get_users(['role'=>'administrator','fields'=>'ID']) as $a){if(class_exists('NhaDep_AI_Notifications')&&NhaDep_AI_Notifications::add((int)$a,'crm','🤖 '.$t,$b,$u?:home_url('/dieu-hanh/?nd_tab=agent')))$n++;}
   $rep=get_option('ndvn_agent_reports',[]);$rep=is_array($rep)?$rep:[];$rep[]=['at'=>time(),'title'=>$t,'body'=>$b];update_option('ndvn_agent_reports',array_slice($rep,-60),false);
   self::log('notify',$t);return ['sent'=>$n];
+ }
+ /** Trợ lý Fanpage: đăng/hẹn giờ bài lên các Trang (giới hạn trong NDVN_FB_Page::AI_MAX). */
+ static function fb_post(WP_REST_Request $r){
+  if(!class_exists('NDVN_FB_Page'))return new WP_Error('ndvn_off','Chưa có mục Fanpage.',['status'=>400]);
+  if(!self::limit('fbpost',8))return new WP_Error('ndvn_rl','Quá 8 lần đăng Fanpage/ngày.',['status'=>429]);
+  $res=NDVN_FB_Page::ai_post(['message'=>$r->get_param('message'),'link'=>$r->get_param('link'),'image_url'=>$r->get_param('image_url'),'schedule'=>$r->get_param('schedule'),'page'=>$r->get_param('page')]);
+  self::log('fb-post',is_wp_error($res)?$res->get_error_message():mb_substr((string)$r->get_param('message'),0,80));return $res;
  }
  /** Draft blog article for the owner to review – never published by the assistant. */
  static function draft(WP_REST_Request $r){

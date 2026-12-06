@@ -12,10 +12,14 @@ Phạm vi: **TOÀN QUỐC**. Vùng ưu tiên:
 3. Các tỉnh thành khác theo nhu cầu khách (GET seo → demand.areas) và số tin đang có.
 Nguyên tắc chọn: từ khóa có khu vực chỉ viết/đẩy mạnh khi web có tin ở khu vực đó HOẶC có khách tìm (demand) – để người đọc bấm vào có tin xem. Khu vực chưa có tin → viết bài kiến thức/pháp lý/thị trường chung có từ khóa thành phố, kèm lời mời đăng tin miễn phí. Dùng tên tỉnh thành MỚI sau sáp nhập 01/07/2025, có thể ghi kèm tên cũ trong ngoặc vì người dùng vẫn tìm theo tên cũ.
 Quy tắc: không nhồi từ khóa, không sao chép web khác, không bịa số liệu.
+Cân đối mỗi tuần: ~40% TP.HCM (kể cả BR-VT cũ, Bình Dương cũ) · ~40% thành phố lớn/tỉnh khác · ~20% toàn quốc.
+
+> **Ghi chú tuần 07/12:** cổng trợ lý (GET seo/fb-status) bị chặn từ môi trường chạy nên chưa đối chiếu được danh sách bài Tin tức đã có và nhu cầu khách. Biên tập viên: **trước khi viết, tự kiểm tra /tin-tuc/ xem đã có bài cùng ý chưa**; với Hà Nội/Đà Nẵng/Cần Thơ/Hải Phòng nếu web chưa có tin thì viết góc kiến thức/thị trường + lời mời đăng tin miễn phí.
 
 ## Cụm 0 – Từ khóa toàn quốc (trang đích: trang chủ, /nha-dat/, /dang-tin/)
-- [ ] đăng tin bất động sản miễn phí — lợi ích đăng tin không giới hạn, không hết hạn (ưu tiên)
-- [ ] mua bán nhà đất chính chủ — cách nhận biết tin chính chủ, tránh cò
+- [ ] đăng tin bất động sản miễn phí không giới hạn — lợi ích đăng tin không giới hạn, không hết hạn, tự duyệt nhanh (ưu tiên tuần 07/12)
+- [ ] cách nhận biết tin nhà đất chính chủ, tránh cò — 5 dấu hiệu + kiểm tra sổ trước khi đặt cọc (ưu tiên tuần 07/12)
+- [ ] mua nhà cuối năm hay sau Tết 2027 — so sánh thời điểm, lưu ý pháp lý, gợi ý xem tin trên /nha-dat/ (ưu tiên tuần 07/12)
 - [ ] ký gửi nhà đất — quy trình, phí 2%
 - [ ] kinh nghiệm mua nhà lần đầu
 - [ ] vay mua nhà lãi suất 2026 — cách tính khoản trả hằng tháng
@@ -30,8 +34,29 @@ Quy tắc: không nhồi từ khóa, không sao chép web khác, không bịa s�
 - [ ] căn hộ chung cư Hà Nội dưới 3 tỷ
 - [ ] giá đất Đồng Nai sau sáp nhập
 
+## Cụm – TP.HCM (TP.HCM cũ + Bình Dương cũ) (trang đích: /nha-dat/ lọc TP.HCM, /thi-truong-bat-dong-san/)
+- [ ] bảng giá đất TP.HCM 2027 điều chỉnh hằng năm — giải thích bảng giá đất theo Luật Đất đai 2024, khi nào công bố, ảnh hưởng thuế phí; chỉ dẫn văn bản gốc (ưu tiên tuần 07/12)
+- [ ] mua nhà Bình Dương cũ: địa chỉ mới sau sáp nhập ghi thế nào trên sổ — ví dụ phường mới, cách tra (ưu tiên tuần 07/12)
+- [ ] cho thuê nhà nguyên căn TP.HCM sau Tết — mùa cao điểm thuê nhà, checklist hợp đồng thuê (ưu tiên tuần 07/12)
+- [ ] nhà đất Thủ Dầu Một – Dĩ An – Thuận An chính chủ — tổng quan khu vực, link /nha-dat/ lọc khu vực
+
+## Cụm – Hà Nội (trang đích: /thi-truong-bat-dong-san/, /tin-tuc/, /dang-tin/)
+- [ ] thủ tục mua nhà ở Hà Nội cho người ngoại tỉnh — hồ sơ, sang tên, thuế phí; mời chủ nhà đăng tin miễn phí (ưu tiên tuần 07/12)
+- [ ] bảng giá đất Hà Nội 2026 tra cứu theo phường mới — cách tra, ý nghĩa với người mua (ưu tiên tuần 07/12)
+- [ ] mua chung cư Hà Nội dưới 3 tỷ cần lưu ý gì — pháp lý sổ hồng, phí bảo trì, vay ngân hàng
+
+## Cụm – Đà Nẵng (gồm Quảng Nam cũ) (trang đích: /thi-truong-bat-dong-san/, /tin-tuc/)
+- [ ] giá đất Đà Nẵng 2026 theo bảng giá nhà nước sau sáp nhập Quảng Nam — giải thích + lời mời đăng tin (ưu tiên tuần 07/12)
+- [ ] mua đất Đà Nẵng ven biển: kiểm tra quy hoạch thế nào
+
+## Cụm – Cần Thơ, Đồng Nai, Hải Phòng & tỉnh khác (trang đích: /nha-dat/ nếu có tin, còn lại /tin-tuc/)
+- [ ] đất nền Long Thành – Nhơn Trạch (Đồng Nai) cần kiểm tra pháp lý gì — quy hoạch 1/500, sổ riêng, địa giới mới (ưu tiên tuần 07/12)
+- [ ] nhà đất Cần Thơ (gồm Sóc Trăng, Hậu Giang cũ) — thị trường sau sáp nhập, kinh nghiệm mua nhà Ninh Kiều/Cái Răng (ưu tiên tuần 07/12)
+- [ ] thuế phí khi mua bán nhà đất Hải Phòng (gồm Hải Dương cũ) — thuế TNCN 2%, lệ phí trước bạ, ai trả
+- [ ] mua đất Lâm Đồng/Đà Lạt làm nhà vườn — chuyển mục đích, tách thửa
+
 ## Cụm 1 – Bà Rịa – Vũng Tàu cũ (TP.HCM) – mua bán đất theo khu vực (trang đích: /nha-dat/ + lọc khu vực)
-- [ ] bán đất Tam Long — giá rao, loại đất, lưu ý pháp lý (ưu tiên)
+- [ ] bán đất Tam Long — giá rao, loại đất, lưu ý pháp lý (ưu tiên tuần 07/12)
 - [ ] bán đất Long Điền giá rẻ
 - [ ] đất thổ cư Bà Rịa dưới 2 tỷ
 - [ ] bán đất Châu Pha
@@ -59,5 +84,36 @@ Quy tắc: không nhồi từ khóa, không sao chép web khác, không bịa s�
 - [ ] giá nhà đất Đà Nẵng 2026
 - [ ] tên tỉnh thành mới sau sáp nhập và cách ghi địa chỉ trên sổ đỏ
 
-## Từ khóa Facebook tuần (Trợ lý chiến lược thêm mỗi Chủ nhật)
-_Chưa có – tuần đầu Trợ lý Fanpage tự chọn theo khu vực nhiều tin._
+## Từ khóa Facebook tuần 07/12
+Đặt 1 cụm ở câu đầu bài Fanpage (tự nhiên, không nhồi). Chọn cụm theo vùng của tin/bài đang đăng.
+- **Toàn quốc:** "nhà đất chính chủ" · "đăng tin nhà đất miễn phí" · "ký gửi nhà đất" · "mua nhà cuối năm"
+- **TP.HCM:** "nhà đất chính chủ TP.HCM" · "cho thuê nhà nguyên căn TP.HCM" · "nhà đất Bình Dương chính chủ" (vẫn dùng tên cũ vì người dùng hay gõ)
+- **BR-VT cũ:** "đất Bà Rịa chính chủ" · "bán đất Long Điền" · "nhà Vũng Tàu giá rẻ"
+- **Hà Nội:** "bán nhà Hà Nội chính chủ" · "chung cư Hà Nội dưới 3 tỷ"
+- **Đà Nẵng:** "nhà đất Đà Nẵng chính chủ" · "phòng trọ Đà Nẵng"
+- **Tỉnh khác:** "đất nền Đồng Nai" · "nhà đất Cần Thơ chính chủ" · "đất Long Thành"
+
+Hashtag (3–5 mỗi bài, 1–2 chung + 1–2 theo vùng): #nhadatchinhchu #muabannhadat #dangtinmienphi #nhadatHCM #nhadatBaRia #nhadatHaNoi #nhadatDaNang #datnenDongNai #nhadatCanTho
+
+Gợi ý tối ưu Fanpage (chủ web tự làm):
+1. Phần Giới thiệu: thêm 1 câu có từ khóa toàn quốc, vd "Sàn nhà đất chính chủ toàn quốc – đăng tin miễn phí, không hết hạn – TP.HCM, Hà Nội, Đà Nẵng, Cần Thơ…" + link nhadatvn.vn.
+2. Nút hành động: "Đăng ký" hoặc "Tìm hiểu thêm" trỏ tới https://nhadatvn.vn/dang-tin/ để môi giới các tỉnh đăng tin ngay.
+3. Ghim bài: 1 bài "Đăng tin nhà đất miễn phí toàn quốc – hướng dẫn 3 bước" thay cho bài ghim chỉ nói về một khu vực.
+
+## Theo dõi thứ hạng 06/12
+Đo bằng WebSearch (kết quả tìm kiếm chung, không phải Google Search Console) – vị trí là **ước lượng**. Lần chạy trước chưa ghi bảng nên tuần này chỉ đo từ khóa các vùng mới.
+
+| Từ khóa | nhadatvn.vn | Đứng đầu | Họ có gì mình chưa có |
+|---|---|---|---|
+| mua bán nhà đất TP.HCM chính chủ | Không thấy trong top ~20 | batdongsan.com.vn, muaban.net | Trang danh mục theo tỉnh có URL riêng, số tin lớn, lọc quận/giá/hướng |
+| bán nhà Hà Nội chính chủ | Không thấy | batdongsan.com.vn | Trang "bán nhà riêng Hà Nội" riêng, nhãn tin đã xác thực |
+| nhà đất Đà Nẵng | Không thấy | batdongsan.com.vn, vnexpress (bài cũ) | Trang tỉnh riêng; ít bài thị trường mới → cơ hội bài kiến thức |
+| đất nền Đồng Nai | Không thấy | batdongsan.com.vn, muaban.net, cafeland | Trang đất nền dự án + giải thích pháp lý dự án (1/500) |
+| nhà đất Cần Thơ | Không thấy | batdongsan.com.vn, guland, thuviennhadat | Trang theo quận (Ninh Kiều); tin tức thị trường cũ → cơ hội |
+| cho thuê nhà nguyên căn TP.HCM giá rẻ | Không thấy | batdongsan.com.vn | Trang cho thuê lọc theo giá/diện tích/số phòng |
+| nhà đất Bình Dương chính chủ | Không thấy | batdongsan.com.vn, muaban.net, thuvienphapluat | Ghi kèm phường mới sau sáp nhập trong tin |
+| nhà đất Hải Phòng | Không thấy | batdongsan.com.vn | Bài hướng dẫn thuế phí giao dịch |
+| bảng giá đất 2026 (HN/HCM/ĐN) | Không thấy | thuvienphapluat, luatvietnam, muaban blog | Bài tổng hợp có số nghị quyết, link tải bảng giá |
+| nhadatvn.vn (tên thương hiệu) | **Không thấy** | (ra các web tên gần giống) | — Cần kiểm tra lập chỉ mục trên Google Search Console |
+
+Nhận xét: các từ khóa thành phố lớn đều do sàn lớn chiếm, khó lên trong ngắn hạn → tập trung từ khóa đuôi dài (thủ tục, thuế phí, địa chỉ mới sau sáp nhập, bảng giá đất theo tỉnh) + Fanpage. Việc cấp bách: tìm tên miền mà không ra web → kiểm tra Search Console (sitemap, trang đã lập chỉ mục).

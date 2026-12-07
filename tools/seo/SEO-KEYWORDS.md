@@ -16,6 +16,42 @@ Cân đối mỗi tuần: ~40% TP.HCM (kể cả BR-VT cũ, Bình Dương cũ) �
 
 > **Ghi chú tuần 07/12:** cổng trợ lý (GET seo/fb-status) bị chặn từ môi trường chạy nên chưa đối chiếu được danh sách bài Tin tức đã có và nhu cầu khách. Biên tập viên: **trước khi viết, tự kiểm tra /tin-tuc/ xem đã có bài cùng ý chưa**; với Hà Nội/Đà Nẵng/Cần Thơ/Hải Phòng nếu web chưa có tin thì viết góc kiến thức/thị trường + lời mời đăng tin miễn phí.
 
+## 🎯 Mục tiêu thứ hạng (chủ web duyệt 07/12/2026)
+Thứ hạng là **ước lượng** (đo bằng tìm kiếm thường, chưa có Search Console). Không ai cam kết được ngày lên top; đây là mốc để theo dõi.
+
+| Mốc | Hạn | Mục tiêu |
+|---|---|---|
+| M1 – 30 ngày | 06/01/2027 | Tìm "nhadatvn.vn" ra trang chủ; Google lập chỉ mục trang chủ, trang tin, Tin tức; 10–20 từ khóa ngách địa phương vào top 20 |
+| M2 – 90 ngày | 07/03/2027 | ~10 từ khóa Bà Rịa – Vũng Tàu cũ vào top 10 (vd "bán đất Tam Long", "đất thổ cư Châu Pha", "cho thuê nhà Long Điền"); lượt khách từ Google tăng rõ |
+| M3 – 6 tháng | 07/06/2027 | Từ khóa ngách lên top 3; "nhà đất Bà Rịa", "bán nhà Long Điền", "đất nền Phú Mỹ" vào top 10; tỉnh nào đủ tin (≥50) có 3–5 từ khóa top 20 |
+| M4 – 12 tháng | 07/12/2027 | Từ khóa tỉnh/thành phố (Đồng Nai, Cần Thơ, Đà Nẵng…) top 10–20 nơi đủ tin; từ khóa lớn ("nhà đất chính chủ", "mua bán nhà đất TP.HCM") vào top 20 |
+| Facebook | liên tục | Bài Fanpage hiện khi tìm từ khóa câu đầu trong vài ngày–vài tuần |
+
+Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa 3–6 tháng · (3) tỉnh/thành khác 6–12 tháng (cần tin thật ở đó) · (4) từ khóa lớn 12–24+ tháng.
+
+**Cách báo cáo tiến độ (bắt buộc):**
+- Trợ lý SEO (Thứ 2, Thứ 5): trong báo cáo có dòng "🎯 Tiến độ M_: x/y đạt" theo mốc gần nhất chưa tới hạn, nêu 1–2 từ khóa tiến/lùi rõ nhất.
+- Trợ lý chiến lược (Chủ nhật): cập nhật cột "Trạng thái" trong bảng dưới (Chưa thấy / Top 50 / Top 20 / Top 10 / Top 3 + ngày), và trong báo cáo ghi mốc nào đúng hạn ✅, có nguy cơ trễ ⚠️ kèm nguyên nhân (thiếu tin ở tỉnh, chưa được lập chỉ mục…) và 1 việc chủ web nên làm.
+- Đến hạn mỗi mốc: báo cáo riêng "🎯 Tổng kết mốc M_" – đạt/chưa đạt, vì sao, điều chỉnh kế hoạch.
+
+| Từ khóa theo dõi | Nhóm | Mốc | Trạng thái |
+|---|---|---|---|
+| nhadatvn.vn | thương hiệu | M1 | Chưa thấy (06/12) |
+| bán đất Tam Long | 1 | M2 | – |
+| đất thổ cư Châu Pha | 1 | M2 | – |
+| cho thuê nhà Long Điền | 1 | M2 | – |
+| bán đất Long Điền giá rẻ | 1 | M2 | – |
+| nhà đất Bà Rịa | 2 | M3 | – |
+| bán nhà Long Điền | 2 | M3 | – |
+| đất nền Phú Mỹ | 2 | M3 | – |
+| đất nền Đồng Nai | 3 | M4 | Chưa thấy (06/12) |
+| nhà đất Cần Thơ | 3 | M4 | Chưa thấy (06/12) |
+| nhà đất Đà Nẵng | 3 | M4 | Chưa thấy (06/12) |
+| nhà đất chính chủ | 4 | M4 | – |
+| mua bán nhà đất TP.HCM | 4 | M4 | Chưa thấy (06/12) |
+
+**Việc chủ web (ảnh hưởng lớn nhất tới tốc độ):** đăng ký Google Search Console + gửi sitemap https://nhadatvn.vn/wp-sitemap.xml · tạo Google Business Profile · mời môi giới các tỉnh đăng tin thật · được báo/hội nhóm nhắc tên tự nhiên (không mua link).
+
 ## Cụm 0 – Từ khóa toàn quốc (trang đích: trang chủ, /nha-dat/, /dang-tin/)
 - [ ] đăng tin bất động sản miễn phí không giới hạn — lợi ích đăng tin không giới hạn, không hết hạn, tự duyệt nhanh (ưu tiên tuần 07/12)
 - [ ] cách nhận biết tin nhà đất chính chủ, tránh cò — 5 dấu hiệu + kiểm tra sổ trước khi đặt cọc (ưu tiên tuần 07/12)

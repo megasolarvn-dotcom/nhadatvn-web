@@ -34,8 +34,8 @@ final class NDVN_News {
  /** Topic theme for a cover: palette + motif chosen from title keywords, else rotated by id. */
  static function theme($id,$title){
   $T=[
-   'cho-thue'=>['CHO THUÊ',[232,112,32],[150,46,18],[255,230,140],'key','/cho thuê|thuê|phòng trọ|mặt bằng/u'],
    'nhu-cau'=>['NHU CẦU',[112,60,190],[48,22,98],[255,200,90],'search','/khách đang tìm|nhu cầu|cần mua|cần thuê|tìm mua|tìm nhà/u'],
+   'cho-thue'=>['CHO THUÊ',[232,112,32],[150,46,18],[255,230,140],'key','/cho thuê|thuê|phòng trọ|mặt bằng/u'],
    'phap-ly'=>['PHÁP LÝ',[24,44,96],[8,18,48],[240,190,80],'doc','/pháp lý|sổ hồng|sổ đỏ|thủ tục|công chứng|thuế|luật|giấy phép|quy hoạch|tranh chấp|hợp đồng|sang tên/u'],
    'du-an'=>['DỰ ÁN',[44,58,82],[14,20,34],[90,220,200],'city','/dự án|căn hộ|chung cư|khu đô thị|condotel/u'],
    'kinh-nghiem'=>['KINH NGHIỆM',[28,140,78],[8,66,40],[255,214,90],'house','/kinh nghiệm|mẹo|lưu ý|cách |hướng dẫn|bí quyết|sai lầm|nên mua|có nên/u'],

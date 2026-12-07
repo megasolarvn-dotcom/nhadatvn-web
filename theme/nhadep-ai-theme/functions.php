@@ -308,6 +308,7 @@ add_action('wp_enqueue_scripts', function () {
 /* 3.1.21 – 12 tin/trang (khít lưới 3 cột) & tiêu đề trang danh sách theo bộ lọc. */
 add_action('pre_get_posts',function($q){if(!is_admin()&&$q->is_main_query()&&$q->is_post_type_archive('nd_property'))$q->set('posts_per_page',12);},99);
 function ndvn_archive_heading(){
+ if(class_exists('NDVN_Buyer_Tools')&&method_exists('NDVN_Buyer_Tools','poster')&&($pu=NDVN_Buyer_Tools::poster()))return 'Tin đăng của '.NDVN_Buyer_Tools::poster_name($pu);
  $g=function($k,$tax){$v=isset($_GET[$k])&&is_scalar($_GET[$k])?sanitize_title(wp_unslash($_GET[$k])):'';if($v==='')return null;$t=get_term_by('slug',$v,$tax);if(!$t&&is_numeric($v))$t=get_term((int)$v,$tax);return ($t&&!is_wp_error($t))?$t:null;};
  $tx=$g('nd_transaction','nd_transaction');$ty=$g('nd_type','nd_type');$lo=$g('nd_location','nd_location');$wa=$g('nd_ward','nd_location');
  if(!$tx&&!$ty&&!$lo&&!$wa)return 'Nhà đất đang giao dịch';

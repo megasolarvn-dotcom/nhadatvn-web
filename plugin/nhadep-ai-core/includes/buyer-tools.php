@@ -14,6 +14,11 @@ final class NDVN_Buyer_Tools {
   add_action('ndvn_property_tools',[__CLASS__,'property_tools'],10,1);
   add_action('ndvn_property_loan',[__CLASS__,'loan'],10,1);
   add_action('ndvn_property_more',[__CLASS__,'other_listings'],10,1);
+  // 3.35.5 "Xem tất cả tin" của người đăng: danh sách tin nhà đất lọc theo người đăng (/nha-dat/?nd_poster=ID), không lộ tên đăng nhập
+  add_action('pre_get_posts',function($q){if(is_admin()||!$q->is_main_query()||!$q->is_post_type_archive('nd_property'))return;$u=self::poster();if($u)$q->set('author',$u);});
+  add_filter('wp_robots',function($r){if(self::poster()&&is_post_type_archive('nd_property')){$r['noindex']=true;$r['follow']=true;unset($r['index'],$r['max-image-preview']);}return $r;},20);
+  add_action('template_redirect',function(){if(!is_author()||is_admin())return;$u=(int)get_queried_object_id();if($u&&count_user_posts($u,'nd_property',true)){wp_safe_redirect(self::poster_url($u),302);exit;}});
+  add_filter('get_the_archive_title',function($t){$u=self::poster();return $u&&is_post_type_archive('nd_property')?'Tin đăng của '.self::poster_name($u):$t;});
   add_action('ndvn_contact_reveal',[__CLASS__,'contact_reveal'],10,2);
   add_action('ndvn_property_share',[__CLASS__,'share_button'],10,1);
   add_action('wp_ajax_ndvn_reveal',[__CLASS__,'ajax_reveal']);
@@ -57,15 +62,18 @@ final class NDVN_Buyer_Tools {
    .'<div class="ndbt-loan-out"><div><small>Số tiền vay</small><strong data-o="loan">–</strong></div><div><small>Trả trước</small><strong data-o="down">–</strong></div><div class="is-main"><small>Trả góp mỗi tháng (tháng đầu)</small><strong data-o="month">–</strong></div></div>'
    .'<p class="ndbt-note">Tính theo dư nợ giảm dần, lãi suất cố định. Chỉ để tham khảo; lãi suất và hạn mức thực tế do ngân hàng quyết định.</p></div></details>';
  }
+ static function poster(){$u=isset($_GET['nd_poster'])&&is_scalar($_GET['nd_poster'])?absint($_GET['nd_poster']):0;return ($u&&get_userdata($u))?$u:0;}
+ static function poster_url($u){return add_query_arg('nd_poster',(int)$u,get_post_type_archive_link('nd_property'));}
+ static function poster_name($u){$x=get_userdata($u);return $x?($x->display_name?:'người đăng'):'người đăng';}
  static function short($v){if($v>=1e9)return str_replace('.',',',(string)round($v/1e9,2)).' tỷ';return number_format_i18n(round($v/1e6)).' triệu';}
  static function other_listings($id){
   $author=(int)get_post_field('post_author',$id);if(!$author||!function_exists('nd_card'))return;
   $q=new WP_Query(['post_type'=>'nd_property','post_status'=>'publish','author'=>$author,'post__not_in'=>[$id],'posts_per_page'=>4,'ignore_sticky_posts'=>true]);
   if(!$q->have_posts())return;
   $total=(int)count_user_posts($author,'nd_property',true);
-  $u=get_userdata($author);$name=$u?($u->display_name?:$u->user_login):'người đăng';
+  $u=get_userdata($author);$name=self::poster_name($author);
   echo '<section class="nd-property-related ndbt-more"><div class="nd-section-head"><h2>Tin khác của '.esc_html($name).'</h2>';
-  if($total>5)echo '<a href="'.esc_url(get_author_posts_url($author)).'">Xem tất cả '.(int)$total.' tin →</a>';
+  if($total>5)echo '<a href="'.esc_url(self::poster_url($author)).'">Xem tất cả '.(int)$total.' tin →</a>';
   echo '</div><div class="nd-grid nd-recommendation-grid">';
   while($q->have_posts()){$q->the_post();nd_card();}wp_reset_postdata();
   echo '</div></section>';

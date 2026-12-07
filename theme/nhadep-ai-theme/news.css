@@ -40,3 +40,6 @@
  .ndvn-news-card.is-lead .ndvn-news-body p{-webkit-line-clamp:2;font-size:14px}
  .ndvn-home-news .ndvn-news-card:first-child{flex-direction:column}.ndvn-home-news .ndvn-news-card:first-child .ndvn-news-img{width:100%;margin:0;border-radius:0}
 }
+/* 3.3.8 trang chủ: 4 tin kín hàng trên laptop, 2 cột trên máy tính bảng */
+@media(min-width:1100px){.ndvn-home-news .ndvn-news-grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:641px) and (max-width:1099px){.ndvn-home-news .ndvn-news-grid{grid-template-columns:repeat(2,1fr)}}

@@ -7,6 +7,7 @@ final class NhaDep_AI_Notifications {
   add_shortcode('nd_notifications',[__CLASS__,'shortcode']);
   add_shortcode('nd_notification_count',[__CLASS__,'count_shortcode']);
   add_action('admin_post_nd_notice_read',[__CLASS__,'mark_read']);
+  add_action('admin_post_nd_notice_bulk',[__CLASS__,'bulk']);
   add_action('admin_post_nd_notice_preferences',[__CLASS__,'save_preferences']);
   add_action('transition_post_status',[__CLASS__,'status_transition'],30,3);
   add_action('nd_property_lead_created',[__CLASS__,'lead_created'],10,2);
@@ -71,6 +72,15 @@ final class NhaDep_AI_Notifications {
   if(isset($_GET['nd_notification']) && sanitize_key(wp_unslash($_GET['nd_notification']))==='saved')echo '<p role="status" class="nd-alert">Đã lưu cài đặt thông báo.</p>';
   echo '<details class="nd-notification-prefs"'.(isset($_GET['nd_notification'])?' open':'').'><summary><span class="dashicons dashicons-email-alt" aria-hidden="true"></span>Nhận thông báo qua email: <b>'.($pref?'Đang bật':'Đang tắt').'</b></summary><form method="post" action="'.esc_url(admin_url('admin-post.php')).'" class="nd-notification-settings"><input type="hidden" name="action" value="nd_notice_preferences">';wp_nonce_field('nd_notice_preferences_'.$uid,'nd_notice_nonce');
   echo '<label><input type="checkbox" name="nd_email" value="1" '.checked($pref,true,false).'> Nhận email bổ sung khi có thông báo mới</label><button type="submit">Lưu tùy chọn</button></form></details>';
+  $flag=isset($_GET['nd_notice_done'])?sanitize_key(wp_unslash($_GET['nd_notice_done'])):'';
+  if($flag==='cleared')echo '<p role="status" class="nd-alert">Đã xóa các thông báo đã đọc.</p>';elseif($flag==='allread')echo '<p role="status" class="nd-alert">Đã đánh dấu tất cả là đã đọc.</p>';
+  $read_n=count($items)-$unread_n;
+  if($items&&($unread_n||$read_n)){
+   echo '<style>.nd-notice-bulk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.nd-notice-bulk form{margin:0}.nd-notice-bulk button{border:1px solid #d6e6e2;background:#fff;color:#0f766e;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;line-height:1.2}.nd-notice-bulk .nd-notice-bulk-clear{color:#b42318;border-color:#f3d0cc;background:#fff7f6}</style><div class="nd-notice-bulk">';
+   foreach([['allread','✓ Đánh dấu tất cả đã đọc',$unread_n,''],['clear','🗑 Xóa '.$read_n.' thông báo đã đọc',$read_n,'Xóa '.$read_n.' thông báo đã đọc? Không thể khôi phục.']] as $b){if(!$b[2])continue;
+    echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"'.($b[3]?' onsubmit="return confirm(this.dataset.q)" data-q="'.esc_attr($b[3]).'"':'').'><input type="hidden" name="action" value="nd_notice_bulk"><input type="hidden" name="nd_do" value="'.$b[0].'">';wp_nonce_field('nd_notice_bulk_'.$uid,'nd_notice_nonce');echo '<button type="submit" class="nd-notice-bulk-'.$b[0].'">'.esc_html($b[1]).'</button></form>';}
+   echo '</div>';
+  }
   if(!$items)echo '<p class="nd-notice-empty">Bạn chưa có thông báo nào.</p>';
   echo '<div class="nd-notification-list">';
   foreach($items as $item){
@@ -83,6 +93,19 @@ final class NhaDep_AI_Notifications {
    echo '</div></article>';
   }
   echo '</div></section>';return ob_get_clean();
+ }
+ /** 3.35.7 Đánh dấu tất cả đã đọc / xóa các thông báo đã đọc (chỉ của chính người dùng). */
+ public static function bulk(){
+  if(!is_user_logged_in())wp_die('Bạn cần đăng nhập.',403);
+  $uid=get_current_user_id();$nonce=isset($_POST['nd_notice_nonce'])?sanitize_text_field(wp_unslash($_POST['nd_notice_nonce'])):'';
+  if(!wp_verify_nonce($nonce,'nd_notice_bulk_'.$uid))wp_die('Yêu cầu không hợp lệ.',403);
+  $do=isset($_POST['nd_do'])?sanitize_key(wp_unslash($_POST['nd_do'])):'';$items=self::items($uid);
+  if($do==='clear'){$items=array_values(array_filter($items,function($i){return empty($i['read']);}));$flag='cleared';}
+  elseif($do==='allread'){foreach($items as &$i)$i['read']=1;unset($i);$flag='allread';}
+  else wp_die('Thao tác không hợp lệ.',400);
+  update_user_meta($uid,self::META,$items);
+  $back=wp_get_referer();$back=$back&&wp_validate_redirect($back,false)?$back:home_url('/thong-bao/');
+  wp_safe_redirect(add_query_arg('nd_notice_done',$flag,remove_query_arg(['nd_notice_done','nd_notification'],$back)));exit;
  }
  public static function mark_read(){
   if(!is_user_logged_in())wp_die('Bạn cần đăng nhập.',403);

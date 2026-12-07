@@ -86,7 +86,7 @@ function ndvn_seo_image(){
 add_filter('wp_robots',function($robots){
  if(ndvn_seo_plugin_active())return $robots;
  $private=['dang-nhap','dang-ky','tai-khoan','quan-ly-moi-gioi','tin-cua-toi','dieu-hanh','thong-bao','tin-yeu-thich','nhu-cau-cua-toi','quyen-loi-cua-toi','luot-day-cua-toi','sua-tin','dang-tin','du-an-cua-toi','khach-dang-tim','sample-page','chu-nha-cua-toi','don-dich-vu-cua-toi','khach-mua-cua-toi','thong-ke-tin','don-vip-cua-toi','xac-thuc-tin','ho-so-moi-gioi','quan-ly-nha-tro','goi-moi-gioi-cua-toi','don-quang-ba-cua-toi','doi-tac-dich-vu-cua-toi','dang-dich-vu','mua-luot-day-tin','dang-ky-vip','dang-ky-goi-moi-gioi','trang-mau','tin-nhan','tim-kiem-da-luu','dang-nhieu-tin'];
- if(is_404()||(is_post_type_archive('nd_property')&&ndvn_seo_has_noindex_params())||is_search()||(is_page()&&is_page($private))){
+ if(is_404()||(is_post_type_archive('nd_property')&&(ndvn_seo_has_noindex_params()||(ndvn_seo_archive_filters()&&!(int)($GLOBALS['wp_query']->found_posts??0))))||is_search()||(is_page()&&is_page($private))){
   $robots['noindex']=true;$robots['follow']=true;unset($robots['max-image-preview']);
  }else{$robots['max-image-preview']='large';}
  return $robots;
@@ -140,3 +140,38 @@ add_filter('wp_sitemaps_posts_query_args',function($args,$post_type){
  }
  return $args;
 },10,2);
+
+/* 3.3.7 – Sitemap "khu vực": trang danh sách theo tỉnh/phường × nhu cầu × loại có tin thật, để Google tìm thấy nhanh các trang khớp từ khóa ngách ("bán đất Tam Long"…). */
+function ndvn_area_sitemap_urls(){
+ $c=get_transient('ndvn_area_sm');if(is_array($c))return $c;
+ $ids=get_posts(['post_type'=>'nd_property','post_status'=>'publish','numberposts'=>5000,'fields'=>'ids','no_found_rows'=>true]);
+ $base=home_url('/nha-dat/');$n=[];$mod=[];
+ $add=function($args,$t)use(&$n,&$mod,$base){$u=add_query_arg($args,$base);$n[$u]=($n[$u]??0)+1;if($t>($mod[$u]??0))$mod[$u]=$t;};
+ foreach($ids as $id){
+  $t=(int)get_post_modified_time('U',true,$id);
+  $locs=get_the_terms($id,'nd_location');$prov='';$ward='';
+  if($locs&&!is_wp_error($locs))foreach($locs as $l){if((int)$l->parent===0)$prov=$l->slug;else $ward=$l->slug;}
+  $tx=get_the_terms($id,'nd_transaction');$tx=($tx&&!is_wp_error($tx))?$tx[0]->slug:'';
+  $ty=get_the_terms($id,'nd_type');$ty=($ty&&!is_wp_error($ty))?$ty[0]->slug:'';
+  foreach(array_filter(['nd_location'=>$prov,'nd_ward'=>$ward]) as $k=>$v){
+   $add([$k=>$v],$t);
+   if($tx){$add(['nd_transaction'=>$tx,$k=>$v],$t);if($ty)$add(['nd_transaction'=>$tx,'nd_type'=>$ty,$k=>$v],$t);}
+  }
+  if($tx&&$ty)$add(['nd_transaction'=>$tx,'nd_type'=>$ty],$t);
+ }
+ $out=[];arsort($n);
+ foreach($n as $u=>$k)if($k>=2)$out[]=['loc'=>$u,'lastmod'=>gmdate('c',$mod[$u])];
+ $out=array_slice($out,0,2000);set_transient('ndvn_area_sm',$out,6*HOUR_IN_SECONDS);return $out;
+}
+add_action('save_post_nd_property',function(){delete_transient('ndvn_area_sm');});
+add_action('init',function(){
+ if(ndvn_seo_plugin_active()||!class_exists('WP_Sitemaps_Provider')||!function_exists('wp_register_sitemap_provider'))return;
+ if(!class_exists('NDVN_Area_Sitemap')){
+  final class NDVN_Area_Sitemap extends WP_Sitemaps_Provider{
+   public function __construct(){$this->name='khuvuc';$this->object_type='khuvuc';}
+   public function get_url_list($page_num,$object_subtype=''){return $page_num==1?ndvn_area_sitemap_urls():[];}
+   public function get_max_num_pages($object_subtype=''){return ndvn_area_sitemap_urls()?1:0;}
+  }
+ }
+ wp_register_sitemap_provider('khuvuc',new NDVN_Area_Sitemap());
+},20);

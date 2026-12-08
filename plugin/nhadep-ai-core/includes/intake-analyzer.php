@@ -69,7 +69,7 @@ final class NDVN_Intake_Analyzer {
    $l=preg_replace('/\s*(?:\.{2,}|…)\s*(?=\S)/u',', ',$l);       // "10 ngày..1ty450..đất" → "10 ngày, 1ty450, đất"
    $l=preg_replace_callback('/(?<![\p{L}\d.,])(\d{1,3})\s*(?:ty|tỷ|tỉ)\s*(\d{1,3})(?![\d\p{L}])/iu',function($m){return $m[1].' tỷ '.$m[2];},$l);
    $l=preg_replace('/(?<![\p{L}\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:ty|tỉ)(?![\p{L}])/iu','$1 tỷ',$l);
-   $l=preg_replace(['/(\p{L})\(/u','/\(\s+/u','/\s+\)/u','/\)(\p{L})/u','/\s+([,;:!?])/u','/([,;])(?=[\p{L}\d])/u','/[ \t]{2,}/u'],['$1 (','(',')',') $1','$1','$1 ',' '],$l);
+   $l=preg_replace(['/(\p{L})\(/u','/\(\s+/u','/\s+\)/u','/\)(\p{L})/u','/\s+([,;:!?])/u','/([,;])(?=\p{L})/u','/(?<!\d)([,;])(?=\d)/u','/[ \t]{2,}/u'],['$1 (','(',')',') $1','$1','$1 ','$1 ',' '],$l);
    $l=preg_replace('/^(?i:lh|ll|lhe|liên hệ|lien he)\s*[.:\-]*\s*(?=\[liên hệ)/u','',$l);
    $l=preg_replace('/(?<![\p{L}])(?:ban gấp|bán gap|ban gap)(?![\p{L}])/u','bán gấp',$l);
    $l=preg_replace('/(?<![\p{L}])công chưng(?![\p{L}])/u','công chứng',$l);
@@ -359,7 +359,36 @@ final class NDVN_Intake_Analyzer {
   $key=self::norm($key);if($key===''||!$wid)return;$map=get_option('ndvn_old_ward_map',[]);$map=is_array($map)?$map:[];
   $map[$key][(int)$wid]=($map[$key][(int)$wid]??0)+1;update_option('ndvn_old_ward_map',array_slice($map,-3000,null,true),false);
  }
- static function boot(){add_action('save_post_nd_property',[__CLASS__,'on_save'],40,2);}
+ static function boot(){add_action('save_post_nd_property',[__CLASS__,'on_save'],40,2);add_filter('wp_insert_post_data',[__CLASS__,'auto_tidy'],8,2);}
+ /** 3.36.1 Tự chuẩn hóa MỌI tin đăng (gõ tay, sửa tin, đăng nhanh, đăng hộ): tiêu đề hết IN HOA/dấu câu lặp, mô tả gọn từng dòng.
+  *  Bỏ qua khi quản trị sửa trong trình soạn thảo wp-admin, hoặc mô tả có HTML định dạng. Chạy lại nhiều lần vẫn cho cùng kết quả. */
+ static function auto_tidy($d,$arr){
+  if(($d['post_type']??'')!=='nd_property'||!empty($arr['ndvn_raw'])||(isset($_POST['action'])&&$_POST['action']==='editpost'))return $d;
+  if(in_array($d['post_status']??'',['auto-draft','trash','inherit'],true))return $d;
+  $t=wp_unslash((string)$d['post_title']);$nt=self::tidy_title($t);if($nt!==''&&$nt!==$t)$d['post_title']=wp_slash($nt);
+  $c=wp_unslash((string)$d['post_content']);
+  if($c!==''&&!preg_match('/<(?:p|div|ul|ol|li|h[1-6]|table|img|figure|!--)\b/i',$c)){$nc=self::tidy_body($c);if($nc!==''&&$nc!==$c)$d['post_content']=wp_slash($nc);}
+  return $d;
+ }
+ static function tidy_title($t){
+  $t=trim(preg_replace('/\s+/u',' ',$t));if($t==='')return $t;
+  $t=preg_replace(['/([!?.,])\1+/u','/\s+([!?.,:;])/u','/^[\s\-–—*•.,:;!]+/u','/[\s\-–—*•,:;]+$/u'],['$1','$1','',''],$t);
+  $t=preg_replace('/([\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}])\x{FE0F}?(?:\1\x{FE0F}?)+/u','$1',$t);          // 🔥🔥🔥🔥 → 🔥
+  $t=self::fix_caps($t);
+  $t=preg_replace_callback('/(?<![\p{L}\d.,])(\d{1,3})\s*(?:ty|tỷ|tỉ)\s*(\d{1,3})(?![\d\p{L}])/iu',function($m){return $m[1].' tỷ '.$m[2];},$t);
+  $t=preg_replace('/(?<![\p{L}])(?:Tp|tp)(?=[ .]\s*\p{Lu})\.?/u','TP',$t);
+  return mb_strtoupper(mb_substr($t,0,1),'UTF-8').mb_substr($t,1);
+ }
+ static function tidy_body($c){
+  $c=str_replace(["\r\n","\r"],"\n",$c);
+  $c=preg_replace(['/<br\s*\/?>/i'],["\n"],$c);
+  $c=preg_replace('/([!?])\1{1,}/u','$1',$c);
+  $c=preg_replace('/([\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}])\x{FE0F}?(?:\1\x{FE0F}?){2,}/u','$1$1',$c);
+  $c=self::pretty($c);
+  $c=implode("\n",array_map([__CLASS__,'fix_caps'],explode("\n",$c)));
+  $c=preg_replace("/\n{3,}/u","\n\n",$c);
+  return trim($c);
+ }
  /** Lưu địa chỉ cũ từ form; học "xã cũ → phường mới" khi tin có phường. */
  static function on_save($id,$post){
   if(wp_is_post_revision($id)||(defined('DOING_AUTOSAVE')&&DOING_AUTOSAVE))return;

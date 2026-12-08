@@ -1,6 +1,6 @@
 # TỔ CHỨC ĐỘI SEO AI – NHADATVN.VN
 
-*Bản đề xuất 08/12/2026 – chờ chủ web duyệt. Các trợ lý AI đọc file này để biết vai trò, việc cần làm và báo cáo cho ai.*
+*✅ Chủ web đã DUYỆT ngày 08/12/2026 – đợt 1 triển khai cùng ngày. Các trợ lý AI đọc file này để biết vai trò, việc cần làm và báo cáo cho ai. Báo cáo ghi vào `tools/seo/reports/` (xem README trong đó).*
 
 ---
 
@@ -278,7 +278,17 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
 ## Kế hoạch tuần
 *(Giám đốc Marketing AI ghi ở đây mỗi Chủ nhật)*
 
-- Tuần 08/12–14/12: chờ chủ web duyệt mô hình. Tạm thời Biên tập viên ngách tự chọn từ khóa ngách BR-VT cũ (Tam Long, Bà Rịa, Đất Đỏ) theo SEO-KEYWORDS.md.
+- **Tuần 08/12–14/12** (Claude đặt sẵn, Giám đốc MKT cập nhật từ Chủ nhật 13/12):
+  - Suất bài ngách: BR-VT cũ 5 (ưu tiên Tam Long, Bà Rịa, Đất Đỏ, Long Điền), TP.HCM 1, Các tỉnh 1 (bài kiến thức Khánh Hòa + mời đăng tin).
+  - Suất Fanpage AI: BR-VT cũ ≈ 2 Trang × 7 ngày; TP.HCM/toàn quốc ≈ 2 Trang × 7 ngày.
+  - YouTube: chưa có kênh – Xưởng video chưa chạy (đợt 2).
+  - Từ khóa toàn quốc của tuần: "đăng tin nhà đất miễn phí", "nhà đất chính chủ", "địa chỉ mới sau sáp nhập ghi sổ đỏ".
+
+## Phiếu yêu cầu kỹ thuật
+*(Trưởng phòng ghi; Trợ lý SEO kỹ thuật xử lý thứ Hai/thứ Năm, đánh dấu ✅ dd/mm + phiên bản, hoặc ❌ + lý do)*
+
+| Ngày | Phòng | Trang | Yêu cầu | Trạng thái |
+|---|---|---|---|---|
 
 ## Đơn đặt hàng
 *(Trưởng phòng ghi; bên thực hiện đánh dấu ✅ dd/mm + link)*

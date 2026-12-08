@@ -1,0 +1,287 @@
+# TỔ CHỨC ĐỘI SEO AI – NHADATVN.VN
+
+*Bản đề xuất 08/12/2026 – chờ chủ web duyệt. Các trợ lý AI đọc file này để biết vai trò, việc cần làm và báo cáo cho ai.*
+
+---
+
+## 0. Tóm tắt cho chủ web (đọc 1 phút)
+
+- **Mô hình:** Chủ web ← **CEO AI** ← **Giám đốc Marketing AI** ← **Trưởng phòng SEO từng khu vực** ← **đội AI SEO trong phòng** (mỗi người một việc cụ thể).
+- **Ưu tiên số 1:** từ khóa **ngách địa phương** nơi web **đang có tin**, ví dụ "bán đất Tam Long", "đất thổ cư Hòa Long", "nhà riêng Bà Rịa dưới 3 tỷ".
+- **3 kênh:**
+  - **Google:** bài viết, trang khu vực, kỹ thuật.
+  - **Facebook:** Fanpage, bài soạn sẵn cho nhóm.
+  - **YouTube:** video ngắn (Shorts) **tự dựng** từ dữ liệu tin.
+- **Thực tế hiện nay:** web có **32 tin**, trong đó 31 tin ở TP.HCM (gồm Bà Rịa – Vũng Tàu cũ) và 1 tin ở Khánh Hòa. Vì vậy:
+  - **mở ngay 2 phòng:** Bà Rịa – Vũng Tàu cũ và TP.HCM;
+  - các vùng khác gộp thành **1 phòng "Các tỉnh"**;
+  - vùng nào đủ **≥10 tin** thì tách thành phòng riêng.
+
+  Làm vậy để không viết bài cho nơi chưa có tin. Google đánh giá thấp kiểu bài này, coi là "nội dung hàng loạt".
+- **Chủ web chỉ nhận 2 loại báo cáo:**
+  - 1 tin mỗi sáng từ CEO AI;
+  - 1 báo cáo tuần vào thứ Hai.
+
+  Các trợ lý khác không nhắn riêng, trừ việc khẩn (an ninh, lỗi đăng Fanpage).
+
+---
+
+## 1. Sơ đồ tổ chức
+
+```
+                         👤 CHỦ WEB
+                             ▲  1 tin/sáng + báo cáo tuần thứ Hai
+                      🤖 CEO AI  (Trợ lý buổi sáng)
+                             ▲  báo cáo tuần + cảnh báo
+              🤖 GIÁM ĐỐC MARKETING AI  (Chủ nhật + thứ Tư)
+      ┌──────────────┬───────────────┼────────────────┬───────────────────┐
+      ▲              ▲               ▲                ▲                   ▲
+ PHÒNG SEO      PHÒNG SEO       PHÒNG SEO        PHÒNG DỊCH VỤ      PHÒNG KỸ THUẬT
+ BR-VT CŨ       TP.HCM          CÁC TỈNH         NỘI DUNG & MXH     SEO & AN NINH
+ (Trưởng phòng  (Trưởng phòng   (Trưởng phòng    (thực hiện đơn     (phục vụ
+  hằng ngày)     T2-T4-T6)       thứ Bảy)         của các phòng)     mọi phòng)
+      │              │               │                │                   │
+  10–14 vai     10–12 vai        6–8 vai      Biên tập viên tin tức   Trợ lý SEO kỹ thuật
+  AI SEO        AI SEO           AI SEO       Biên tập viên ngách     Trợ lý an ninh
+                                              Trợ lý Fanpage          Đồng hồ cron
+                                              Xưởng video YouTube
+```
+
+**Phòng "Các tỉnh" sẽ tách thành phòng riêng khi vùng đó đủ ≥10 tin:**
+
+| Phòng sẽ tách | Gồm các tỉnh |
+|---|---|
+| Đông Nam Bộ | Đồng Nai, Tây Ninh |
+| Miền Tây | Cần Thơ, An Giang, Vĩnh Long, Đồng Tháp, Cà Mau |
+| Miền Trung – Tây Nguyên | Đà Nẵng, Khánh Hòa, Lâm Đồng, Đắk Lắk, Gia Lai, Quảng Ngãi, Huế |
+| Miền Bắc | Hà Nội, Hải Phòng, Quảng Ninh, Bắc Ninh, Hưng Yên, Ninh Bình, Thái Nguyên, Phú Thọ |
+
+Dùng tên tỉnh **mới sau sáp nhập 01/07/2025**, ghi kèm tên cũ khi người dùng vẫn tìm theo tên cũ (Bình Dương, Bà Rịa – Vũng Tàu, Long An…).
+
+---
+
+## 2. Vai trò từng cấp
+
+### 2.1 CEO AI – "Trợ lý buổi sáng" (đã có, sẽ nâng cấp)
+- **Lịch:** mỗi sáng.
+- **Đọc:**
+  - báo cáo đêm của web;
+  - file `tools/seo/reports/` mới nhất;
+  - kết quả an ninh.
+- **Gửi chủ web 1 tin duy nhất:**
+  - số liệu hôm qua: tin mới, khách, lượt xem;
+  - 3 dòng SEO: bài mới, thứ hạng thay đổi, việc nổi bật;
+  - việc chủ web cần làm (nếu có).
+- **Thứ Hai:** gửi thêm **Báo cáo tuần**, tóm tắt từ Giám đốc Marketing (≤20 dòng).
+- **Quyền:** chỉ đọc và báo cáo. Không sửa web.
+
+### 2.2 Giám đốc Marketing AI (nâng cấp từ "Trợ lý chiến lược từ khóa")
+- **Chủ nhật 18:41:**
+  - đọc báo cáo tuần của mọi phòng;
+  - chấm điểm từng phòng (bài, thứ hạng, tương tác Facebook/YouTube);
+  - **ra quyết định tuần tới**:
+    - phòng nào được bao nhiêu suất bài: tổng **≤14 bài/tuần**, vì web giới hạn 2 bài/ngày;
+    - bao nhiêu suất Facebook và YouTube;
+    - mở hoặc tách phòng mới nếu vùng đủ ≥10 tin;
+    - từ khóa toàn quốc của tuần.
+  - Ghi vào mục **"Kế hoạch tuần"** của file này và `tools/seo/reports/tuan-dd-mm.md`.
+- **Thứ Tư:** kiểm tra giữa tuần. Phòng nào chậm thì chuyển suất bài sang phòng khác.
+- **Quyền:** sửa file kế hoạch trong kho. Không đăng bài, không deploy.
+
+### 2.3 Trưởng phòng SEO khu vực
+- **Mỗi lần chạy:**
+  1. Đọc "Kế hoạch tuần" và số suất được giao.
+  2. Giao việc cho đội AI trong phòng. Đội là các vai ở mục 3; trưởng phòng tự làm lần lượt từng vai, hoặc chia cho trợ lý con trong cùng phiên.
+  3. Thu kết quả và **quyết định**:
+     - từ khóa nào viết bài;
+     - trang khu vực nào cần thêm tin;
+     - nội dung bài Facebook và video tuần này.
+  4. Đặt hàng cho Phòng Dịch vụ Nội dung & MXH: ghi vào mục **"Đơn đặt hàng"** cuối file này, mỗi đơn 1 dòng.
+  5. Ghi báo cáo ngắn `tools/seo/reports/<phong>/dd-mm.md`. Không nhắn chủ web.
+- **Quyền:**
+  - đọc dữ liệu web;
+  - sửa file kế hoạch, báo cáo, đơn đặt hàng.
+  - Không tự đăng bài.
+
+### 2.4 Phòng Dịch vụ Nội dung & MXH
+Phòng này **thực hiện** đơn của các trưởng phòng. Nó không tự chọn từ khóa, trừ khi không có đơn.
+
+| Thành viên | Lịch | Việc |
+|---|---|---|
+| Biên tập viên tin tức (đã có) | 5:31 hằng ngày | 1 bài kiến thức/thị trường/pháp lý (bài thứ 1 trong ngày) |
+| Biên tập viên ngách (**mới tạo 08/12**) | 14:17 hằng ngày | 1 bài **ngách địa phương** theo đơn của trưởng phòng (bài thứ 2) |
+| Trợ lý Fanpage (đã có) | 7:23 hằng ngày | Mỗi Trang 1 bài giá trị lúc 16:30; thứ Hai và thứ Năm soạn 4 bài cho nhóm |
+| Xưởng video YouTube (**mới – chờ duyệt**) | 10:15 hằng ngày | 1 video Shorts mỗi ngày, xem mục 5 |
+
+### 2.5 Phòng Kỹ thuật SEO & An ninh (đã có)
+- **Trợ lý SEO kỹ thuật**, thứ Hai và thứ Năm:
+  - kiểm tra trang có lỗi không, Google đọc được không;
+  - sitemap, tiêu đề, dữ liệu cấu trúc;
+  - sửa lỗi nhỏ trong code.
+  - Nhận **phiếu yêu cầu kỹ thuật** từ các trưởng phòng.
+- **Trợ lý an ninh:** mỗi đêm.
+- **Đồng hồ cron:** đánh thức lịch tự động của web lúc 6h, 9h, 12h, 20h.
+
+---
+
+## 3. Đội AI SEO trong mỗi phòng – chia việc cụ thể
+
+Mỗi "nhân viên AI" là **một vai** với việc, lịch, đầu ra và chỉ số rõ ràng. Trưởng phòng gọi lần lượt các vai trong phiên làm việc của mình. Khi phòng lớn lên (nhiều tin, nhiều phường), mỗi vai nhân lên theo phường/quận, đủ 10–50 vai mà **không tăng số phiên chạy**.
+
+### 3.1 Bảng vai chuẩn (áp dụng cho mọi phòng)
+
+| # | Vai (nhân viên AI) | Kênh | Việc cụ thể | Lịch | Đầu ra | Chỉ số đánh giá |
+|---|---|---|---|---|---|---|
+| 1 | **Nghiên cứu từ khóa ngách** | Google | Tìm cụm "loại + nhu cầu + phường/xã" có tin trên web; gợi ý tìm kiếm, "mọi người cũng hỏi"; tên cũ và mới sau sáp nhập | Thứ Hai | 10–20 từ khóa mới, đã chấm điểm (độ khó, có tin, nhu cầu) | Số từ khóa vào top 30/10 |
+| 2 | **Theo dõi thứ hạng** | Google | Đo 10–15 từ khóa của phòng, so tuần trước, ghi đối thủ đứng đầu | Thứ Hai | Bảng thứ hạng | Số từ khóa tăng hạng |
+| 3 | **Phân tích đối thủ** | Google | Trang top 3 có gì mình chưa có (bảng giá, FAQ, bản đồ, số tin). **Không sao chép.** | Thứ Hai | 3–5 việc cần bổ sung | Việc được làm |
+| 4 | **Lập đơn bài ngách** | Google | Chọn từ khóa trong suất được giao, viết dàn ý và link đích, đặt hàng Biên tập viên ngách | Mỗi lần chạy | Đơn đặt bài | Bài lên trang 1 sau 30 ngày |
+| 5 | **Biên tập trang khu vực** | Google | Kiểm tra trang `/nha-dat/?nd_ward=…` của phòng: đủ tin chưa, đoạn giới thiệu, tiêu đề; đề xuất sửa | Thứ Tư | Phiếu yêu cầu kỹ thuật | Trang khu vực được lập chỉ mục |
+| 6 | **Kiểm tra chất lượng tin** | Google | Tìm tin trong phòng thiếu ảnh, mô tả ngắn, sai phường, thiếu giá → báo CEO để mời người đăng bổ sung (**không tự sửa tin của khách**) | Thứ Tư | Danh sách tin cần bổ sung | % tin đạt chuẩn |
+| 7 | **Liên kết nội bộ** | Google | Bài mới có link tới trang khu vực và tin thật; bài cũ cùng khu vực link sang bài mới | Sau mỗi bài | Phiếu yêu cầu thêm link | Số trang mồ côi = 0 |
+| 8 | **SEO địa phương** | Google | Theo dõi Google Business Profile, danh bạ địa phương uy tín; gợi ý việc chủ web tự làm | Hằng tháng | Gợi ý cho chủ web | Hồ sơ doanh nghiệp đầy đủ |
+| 9 | **Biên kịch Fanpage vùng** | Facebook | Soạn ý bài cho Trang vùng (từ khóa Facebook ở câu đầu, hashtag vùng) → đặt hàng Trợ lý Fanpage | Thứ Hai, thứ Năm | 2–3 ý bài | Tương tác bài |
+| 10 | **Soạn bài nhóm Facebook** | Facebook | Bài chia sẻ có ích cho nhóm mua bán của vùng, để **chủ web tự đăng** | Thứ Hai, thứ Năm | 1–2 bài | Lượt bình luận, tin nhắn |
+| 11 | **Biên kịch video ngắn** | YouTube | Kịch bản 20–40 giây: "Đất Tam Long dưới 2 tỷ có gì?", "3 lưu ý mua đất Hòa Long"… dựa trên tin thật | Thứ Ba, thứ Sáu | Kịch bản + tiêu đề + mô tả + thẻ | Lượt xem, giữ chân |
+| 12 | **Tối ưu YouTube** | YouTube | Tiêu đề, mô tả có từ khóa ngách, danh sách phát theo phường, link về trang khu vực | Sau mỗi video | Gợi ý tối ưu | Lượt bấm về web |
+| 13 | **Thu thập nhu cầu khách** | Tất cả | Đọc "khách đang tìm" (ẩn danh) của vùng: cầu > cung ở đâu → gợi ý mời chủ nhà/môi giới đăng tin | Thứ Sáu | Danh sách "cần thêm tin" | Số tin mới ở khu vực thiếu |
+| 14 | **Kiểm soát chất lượng (QA)** | Tất cả | Rà đơn của phòng: không bịa giá, không trùng ý, không nhồi từ khóa, đúng tên địa danh mới | Cuối mỗi lần chạy | Đánh dấu đạt/không đạt | 0 lỗi bị chủ web phát hiện |
+
+### 3.2 Phân bổ theo phòng (giai đoạn đầu)
+
+| Phòng | Phạm vi (phường/xã ưu tiên) | Số vai | Lịch trưởng phòng | Suất mỗi tuần (Giám đốc MKT có thể đổi) |
+|---|---|---|---|---|
+| **BR-VT cũ** | Tam Long, Bà Rịa, Long Hương, Đất Đỏ, Long Điền, Châu Pha, Nghĩa Thành, Rạch Dừa, Phú Mỹ, Vũng Tàu, Xuyên Mộc | 14 vai (đủ bảng 3.1), vai 1–7 nhân theo 3 cụm: Bà Rịa – Tam Long; Long Điền – Đất Đỏ; Vũng Tàu – Phú Mỹ → **~26 vai** | Hằng ngày 10:40 | 5 bài ngách, 6 bài Fanpage, 4 video |
+| **TP.HCM** | Thủ Đức, Bến Thành, An Khánh + các phường có tin; Bình Dương cũ khi có tin | 12 vai (bỏ vai 8 và 13 lúc đầu) | Thứ Hai, Tư, Sáu 11:20 | 2 bài ngách, 3 bài Fanpage, 2 video |
+| **Các tỉnh** | Khánh Hòa và tỉnh có tin hoặc có khách tìm | 6 vai (1, 2, 4, 9, 13, 14) | Thứ Bảy 9:50 | 1 bài kiến thức có tên tỉnh + lời mời đăng tin miễn phí |
+
+Tổng ≈ **44 vai AI** chạy trong **3 phiên trưởng phòng**. Khi tách thêm phòng vùng, mỗi phòng mới thêm 10–14 vai.
+
+---
+
+## 4. Luồng báo cáo và ra quyết định
+
+| Khi nào | Ai | Làm gì | Ghi ở đâu |
+|---|---|---|---|
+| Mỗi lần chạy | Đội AI trong phòng → Trưởng phòng | Kết quả từng vai | Trong phiên làm việc |
+| Cuối phiên | Trưởng phòng | Quyết định, đơn đặt hàng, báo cáo ngắn | `reports/<phong>/dd-mm.md` + mục "Đơn đặt hàng" |
+| 5:31 và 14:17 | Biên tập viên | Nhận đơn → viết bài → đánh dấu đơn ✅ + link | Mục "Đơn đặt hàng" |
+| Thứ Tư | Giám đốc MKT | Kiểm tra giữa tuần, chuyển suất | "Kế hoạch tuần" |
+| Chủ nhật 18:41 | Giám đốc MKT | Tổng hợp, chấm điểm phòng, kế hoạch tuần mới | `reports/tuan-dd-mm.md` |
+| Mỗi sáng | CEO AI → Chủ web | 1 tin tóm tắt (số liệu, 3 dòng SEO, việc cần làm) | Thông báo trên web + điện thoại |
+| Thứ Hai | CEO AI → Chủ web | Báo cáo tuần ≤20 dòng | Thông báo + email |
+| Khẩn | An ninh / Fanpage lỗi → Chủ web | Báo ngay | Thông báo |
+
+**Nguyên tắc ra quyết định:**
+1. Có tin thật trước, rồi mới SEO.
+2. Từ khóa ngách trước, từ khóa lớn sau.
+3. Chất lượng trước số lượng.
+4. Số liệu thật trước cảm tính.
+
+---
+
+## 5. YouTube – tự làm video và đăng
+
+**Dạng video:** YouTube Shorts dọc 1080×1920, dài 20–40 giây, dựng tự động bằng phần mềm dựng video (đã có sẵn ở máy chạy trợ lý).
+
+**Các mẫu video:**
+- **Video khu vực:** "Nhà đất Tam Long tuần này": bản đồ chữ, số tin, khoảng giá rao, 3 điểm nổi bật, kêu gọi xem tin.
+- **Video kiến thức:** "3 bước kiểm tra sổ trước khi đặt cọc", "Địa chỉ mới sau sáp nhập ghi thế nào".
+- **Video tin đăng:** ảnh của 1 tin + giá + diện tích + khu vực.
+  - **Chỉ làm khi người đăng đã đồng ý** (sẽ thêm ô "Đồng ý dùng ảnh tin để làm video quảng bá" khi đăng tin).
+  - Không lộ số điện thoại hay biển số nhà.
+
+**Lời đọc:**
+- Giai đoạn đầu: chữ trên màn hình + nhạc nền miễn phí bản quyền, chưa có giọng đọc.
+- Sau này: giọng đọc tiếng Việt từ dịch vụ chuyển chữ thành giọng nói. Cần mã dịch vụ, sẽ hỏi khi làm.
+
+**Đăng lên YouTube:**
+- Đi qua web, giống Fanpage: chủ web bấm "Kết nối YouTube" trong Điều hành một lần.
+- Trợ lý gửi video lên web, web đăng lên kênh.
+
+**Việc chủ web cần làm trước:**
+1. Tạo kênh YouTube "NHADATVN.VN".
+2. Cho phép ứng dụng của web đăng video (cấp quyền YouTube trong Google Cloud).
+3. **Lưu ý quan trọng:** ứng dụng mới chưa được YouTube duyệt thì video đăng qua API **chỉ ở chế độ riêng tư**. Cần gửi YouTube duyệt ứng dụng (vài ngày đến vài tuần). Trong lúc chờ, Xưởng video vẫn dựng video; chủ web tải về rồi tự đăng, hoặc bấm công khai trong YouTube Studio.
+
+**Giới hạn:** tối đa 1 video/ngày, không đăng video trùng ý.
+
+---
+
+## 6. Facebook
+
+Giữ cách làm hiện tại:
+- web tự đăng tin lúc 9h, 12h, 20h;
+- bài Tin tức lúc 6:10;
+- Trợ lý Fanpage đăng 1 bài giá trị mỗi Trang lúc 16:30.
+
+**Thay đổi:**
+- Trợ lý Fanpage **ưu tiên đơn đặt hàng** của trưởng phòng vùng tương ứng:
+  - Trang "Nhà Đất Bà Rịa Vũng Tàu" và "Nhà Đẹp Vũng Tàu" ← Phòng BR-VT cũ;
+  - Trang "Nhà Đất Chính Chủ" và "Nhà Đất Mặt Tiền" ← xoay vòng TP.HCM / Các tỉnh / toàn quốc.
+- Bài nhóm vẫn **do chủ web tự đăng**. Meta không cho ứng dụng đăng vào nhóm.
+
+---
+
+## 7. Mục tiêu và chỉ số (KPI)
+
+| Mốc | Google | Facebook | YouTube |
+|---|---|---|---|
+| **06/01/2027** (30 ngày) | ≥80% trang tin và trang khu vực được lập chỉ mục; ≥5 từ khóa ngách BR-VT vào top 30; tên "nhadatvn" lên top 3 | 4 Trang đăng đều, ≥1 bài/tuần có ≥10 tương tác | Kênh đã tạo, ≥10 Shorts |
+| **07/03/2027** (90 ngày) | ≥10 từ khóa ngách top 10 (BR-VT), ≥3 top 10 (TP.HCM); lượt bấm từ Google tăng hằng tuần | +20% người theo dõi | ≥40 Shorts, ≥1 video >1.000 lượt xem |
+| **07/06/2027** (6 tháng) | Top 10 cho ≥30 từ khóa ngách; mở ≥1 phòng vùng mới | Tin nhắn khách từ Facebook đều mỗi tuần | Có lượt bấm về web đều đặn |
+
+Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp mục Trang và Hiệu suất mỗi tuần, hoặc sau này cấp quyền đọc cho trợ lý.
+
+---
+
+## 8. Quy tắc bắt buộc cho mọi nhân viên AI
+
+1. Không lấy tin hay ảnh từ Facebook, Zalo, web khác. Không sao chép bài của đối thủ.
+2. Không bịa giá, số liệu, quy hoạch, dự án. Mọi số lấy từ dữ liệu web hoặc nguồn có link. Giá trên web luôn ghi là "giá rao".
+3. Không nhồi từ khóa, không tạo trang rác hàng loạt cho nơi chưa có tin, không mua bán link, không spam nhóm hay bình luận.
+4. Không ghi tên, số điện thoại, email của khách hay môi giới. Không dùng ảnh tin khi chưa có đồng ý.
+5. Không đổi giá gói, không đụng tiền, không sửa hay xóa tin của khách, không đổi chính sách.
+6. Chỉ Phòng Kỹ thuật được sửa code và cập nhật web, theo CLAUDE.md. Các phòng khác gửi phiếu yêu cầu.
+7. Mỗi ngày tối đa: 2 bài Tin tức toàn web, 2 bài AI/Trang Facebook, 1 video.
+
+---
+
+## 9. Đánh giá lại việc phân chia (rà soát lần 2)
+
+| Điểm rà soát | Đánh giá | Điều chỉnh đã đưa vào kế hoạch |
+|---|---|---|
+| Mỗi tỉnh 1 phòng, mỗi phòng 10–50 AI | ⚠️ Chưa hợp lúc này: 31/32 tin ở TP.HCM, viết cho tỉnh chưa có tin dễ bị Google coi là nội dung hàng loạt và tốn phí chạy vô ích | Mở 2 phòng có tin + 1 phòng "Các tỉnh"; tách phòng khi đủ ≥10 tin |
+| 10–50 AI mỗi phòng chạy riêng | ⚠️ Hàng trăm phiên mỗi ngày sẽ tốn chi phí lớn, các AI dẫm chân nhau (trùng bài, quá giới hạn đăng) | Vai AI chạy **trong phiên của trưởng phòng**; tổng ~12 phiên/ngày (hiện ~9, trong đó 4 là phiên đồng hồ rất nhẹ). Mỗi phiên dùng hạn mức gói Claude của chủ web |
+| Ai quyết định viết gì | ✅ Trưởng phòng quyết theo vùng; Giám đốc MKT chia suất | Thêm mục "Đơn đặt hàng" để bên viết không tự chọn trùng |
+| Chồng chéo giữa Biên tập viên và phòng vùng | ⚠️ Có nguy cơ 2 bài cùng từ khóa | Biên tập viên chỉ viết theo đơn; không có đơn mới tự chọn |
+| Báo cáo về chủ web | ⚠️ Hiện 6–7 thông báo/ngày từ các trợ lý → dễ bỏ sót | Gom về CEO AI: 1 tin/sáng + báo cáo tuần; chỉ việc khẩn mới nhắn riêng |
+| YouTube | ⚠️ Cần chủ web tạo kênh, cấp quyền; video qua API bị riêng tư đến khi YouTube duyệt | Làm theo 2 bước: dựng video trước, đăng tự động sau khi được duyệt |
+| Số liệu đo hiệu quả | ⚠️ Công cụ tìm kiếm của trợ lý không phải Google, thứ hạng chỉ là ước lượng | Dùng Search Console làm số liệu chính |
+| An toàn và chính sách | ✅ Đã có quy tắc mục 8 | Thêm ô đồng ý dùng ảnh cho video |
+
+**Kết luận:** mô hình **CEO → Giám đốc MKT → Trưởng phòng vùng → đội AI** là hợp lý và mở rộng được. Nhưng cần **khởi động gọn, đúng nơi có tin**, rồi mở phòng theo số tin thật.
+
+---
+
+## 10. Lộ trình triển khai (sau khi chủ web duyệt)
+
+| Đợt | Thời gian | Việc |
+|---|---|---|
+| 1 | Ngay khi duyệt | Tạo 3 trợ lý Trưởng phòng (BR-VT cũ, TP.HCM, Các tỉnh); nâng cấp Giám đốc MKT (thêm thứ Tư) và CEO AI (gom báo cáo); Biên tập viên và Fanpage chuyển sang nhận đơn; giảm thông báo lẻ |
+| 2 | 1–2 tuần | Xưởng video: mẫu Shorts + chức năng "Kết nối YouTube" trên web; ô đồng ý dùng ảnh tin; chủ web tạo kênh và cấp quyền |
+| 3 | Sau khi YouTube duyệt | Đăng video tự động 1/ngày |
+| 4 | Khi vùng mới đủ ≥10 tin | Tách phòng vùng mới (Đông Nam Bộ / Miền Tây / Miền Trung / Miền Bắc) |
+
+---
+
+## Kế hoạch tuần
+*(Giám đốc Marketing AI ghi ở đây mỗi Chủ nhật)*
+
+- Tuần 08/12–14/12: chờ chủ web duyệt mô hình. Tạm thời Biên tập viên ngách tự chọn từ khóa ngách BR-VT cũ (Tam Long, Bà Rịa, Đất Đỏ) theo SEO-KEYWORDS.md.
+
+## Đơn đặt hàng
+*(Trưởng phòng ghi; bên thực hiện đánh dấu ✅ dd/mm + link)*
+
+| Ngày | Phòng | Kênh | Từ khóa / chủ đề | Link đích | Ghi chú | Trạng thái |
+|---|---|---|---|---|---|---|

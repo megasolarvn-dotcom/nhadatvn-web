@@ -55,7 +55,7 @@ final class NDVN_FB_Page {
   $o['app_id']=preg_replace('/\D/','',(string)wp_unslash($_POST['app_id']??''));$s=trim((string)wp_unslash($_POST['secret']??''));if($s!=='')$o['secret']=preg_replace('/[^a-f0-9]/i','',$s);self::put($o);self::back('saved');}
  static function act_connect(){self::guard('ndvn_fb_connect');$o=self::o();if(!$o['app_id']||!$o['secret'])self::back('noapp');
   $st=wp_generate_password(20,false);set_transient('ndvn_fb_state_'.get_current_user_id(),$st,15*MINUTE_IN_SECONDS);
-  wp_redirect(add_query_arg(['client_id'=>$o['app_id'],'redirect_uri'=>rawurlencode(self::cb()),'state'=>$st,'scope'=>'pages_show_list,pages_read_engagement,pages_manage_posts,business_management','response_type'=>'code'],'https://www.facebook.com/v21.0/dialog/oauth'));exit;}
+  wp_redirect(add_query_arg(['client_id'=>$o['app_id'],'redirect_uri'=>rawurlencode(self::cb()),'state'=>$st,'scope'=>'pages_show_list,pages_read_engagement,pages_manage_posts,business_management'.(get_option('ndvn_msgr')['on']??0?',pages_messaging,pages_manage_metadata':''),'response_type'=>'code'],'https://www.facebook.com/v21.0/dialog/oauth'));exit;}
  static function act_callback(){
   if(!current_user_can('manage_options'))wp_die('Không có quyền.',403);
   $st=get_transient('ndvn_fb_state_'.get_current_user_id());delete_transient('ndvn_fb_state_'.get_current_user_id());

@@ -20,7 +20,7 @@ final class NDVN_Messenger {
   add_action('nd_notification_added',[__CLASS__,'queue'],20,5);
   add_action('shutdown',[__CLASS__,'flush'],5);
   add_filter('do_shortcode_tag',[__CLASS__,'inject'],20,2);
-  foreach(['off','test'] as $a)add_action('admin_post_ndvn_msgr_'.$a,[__CLASS__,'act_'.$a]);
+  foreach(['off','test','later'] as $a)add_action('admin_post_ndvn_msgr_'.$a,[__CLASS__,'act_'.$a]);
   foreach(['save','activate'] as $a)add_action('admin_post_ndvn_msgr_'.$a,[__CLASS__,'adm_'.$a]);
   add_filter('ndvn_ops_tabs',function($t){$t['messenger']='Messenger';return $t;});
   add_filter('ndvn_ops_allowed',function($a){$a['messenger']=current_user_can('manage_options');return $a;});
@@ -127,7 +127,21 @@ final class NDVN_Messenger {
 
  /* ---------- người dùng ---------- */
  static function inject($out,$tag){
-  if($tag!=='nd_notifications'||!is_user_logged_in()||!self::ready())return $out;return self::box().$out;}
+  if(!is_user_logged_in()||!self::ready())return $out;
+  if($tag==='nd_notifications')return self::box().$out;
+  if(in_array($tag,['nd_agent_dashboard','nd_my_listings'],true)&&empty($GLOBALS['ndvn_msgr_nudged']))return self::nudge().$out;
+  return $out;}
+ /** Nhắc người đăng tin chưa bật Messenger (ẩn 30 ngày nếu bấm Để sau). */
+ static function nudge(){
+  $uid=get_current_user_id();if(self::linked($uid))return '';
+  if((int)get_user_meta($uid,'_ndvn_msgr_later',true)>time())return '';
+  if(!count_user_posts($uid,'nd_property',true))return '';
+  $GLOBALS['ndvn_msgr_nudged']=1;$p=self::pending($uid);$o=self::o();
+  return '<style>.ndmsgr-n{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border:1px solid #d6e4ff;background:#f4f8ff;border-radius:14px;padding:12px 14px;margin:0 0 16px}.ndmsgr-n p{margin:0;flex:1 1 260px;font-size:14px;line-height:1.5}.ndmsgr-n a.b{background:#0866ff;color:#fff!important;border-radius:10px;padding:9px 14px;font-weight:700;text-decoration:none;font-size:14px}.ndmsgr-n form{margin:0}.ndmsgr-n button{background:none;border:0;color:#475569;text-decoration:underline;cursor:pointer;font-size:13px}</style>'
+   .'<div class="ndmsgr-n" role="note"><p>💬 <b>Không lỡ khách:</b> bật thông báo Messenger để biết ngay khi có khách nhắn tin hoặc quan tâm tin của bạn.</p>'
+   .'<a class="b" target="_blank" rel="noopener" href="'.esc_url('https://m.me/'.$o['page'].'?ref='.$p['t']).'">Bật Messenger</a>'
+   .'<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ndvn_msgr_later">'.wp_nonce_field('ndvn_msgr_later_'.$uid,'_nd',true,false).'<button>Để sau</button></form></div>';
+ }
  static function box(){
   $uid=get_current_user_id();$b=admin_url('admin-post.php');$f=sanitize_key($_GET['nd_msgr']??'');
   $msg=['off'=>'Đã tắt thông báo Messenger.','sent'=>'Đã gửi tin thử – mở Messenger để xem.','fail'=>'Chưa gửi được tin thử. Hãy nhắn 1 tin bất kỳ cho Fanpage rồi thử lại.'][$f]??'';
@@ -148,6 +162,7 @@ final class NDVN_Messenger {
  static function uguard($a){$uid=get_current_user_id();if(!$uid||!check_admin_referer('ndvn_msgr_'.$a.'_'.$uid,'_nd'))wp_die('Phiên đã hết hạn, vui lòng tải lại trang.',403);return $uid;}
  static function uback($m){wp_safe_redirect(add_query_arg('nd_msgr',$m,wp_get_referer()?:home_url('/thong-bao/')));exit;}
  static function act_off(){$uid=self::uguard('off');$x=self::linked($uid);if($x)self::send_raw($x['psid'],'Đã tắt thông báo NHADATVN qua Messenger.',(time()-(int)$x['last'])<23*HOUR_IN_SECONDS);delete_user_meta($uid,self::UM);delete_user_meta($uid,self::UM.'_psid');self::uback('off');}
+ static function act_later(){$uid=self::uguard('later');update_user_meta($uid,'_ndvn_msgr_later',time()+30*DAY_IN_SECONDS);wp_safe_redirect(wp_get_referer()?:home_url('/quan-ly-moi-gioi/'));exit;}
  static function act_test(){$uid=self::uguard('test');$k='ndvn_msgr_test_'.$uid;if(get_transient($k))self::uback('sent');set_transient($k,1,MINUTE_IN_SECONDS);
   self::uback(self::deliver($uid,'Tin thử từ NHADATVN.VN','Thông báo Messenger đang hoạt động.',home_url('/thong-bao/'))?'sent':'fail');}
 

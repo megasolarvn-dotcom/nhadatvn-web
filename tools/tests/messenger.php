@@ -49,6 +49,15 @@ for($i=0;$i<35;$i++)NDVN_Messenger::deliver($u,'T'.$i,'',home_url('/'));$t(count
 $p5=NDVN_Messenger::pending($u2);$hook($ev(['sender'=>['id'=>'999'],'referral'=>['ref'=>$p5['t']]]));
 $x=['psid'=>'999','page'=>'555','at'=>time(),'last'=>time()];update_user_meta($u2,'_ndvn_msgr',$x);update_user_meta($u2,'_ndvn_msgr_psid','555:999');
 NDVN_Messenger::deliver($u2,'A','',home_url('/'));$t(!NDVN_Messenger::linked($u2),'Facebook báo người dùng không nhận được → tự tắt');
+// nhắc người đăng tin chưa bật
+$u3=wp_insert_user(['user_login'=>'msgr3'.wp_rand(1000,9999),'user_pass'=>wp_generate_password(),'user_email'=>'k'.wp_rand(1000,9999).'@example.com','role'=>'subscriber']);wp_set_current_user($u3);
+$t(NDVN_Messenger::inject('X','nd_agent_dashboard')==='X','chưa có tin đăng thì không nhắc');
+$pid=wp_insert_post(['post_type'=>'nd_property','post_status'=>'publish','post_title'=>'Tin thử nhắc','post_author'=>$u3]);unset($GLOBALS['ndvn_msgr_nudged']);
+$h=NDVN_Messenger::inject('X','nd_agent_dashboard');$t(strpos($h,'Bật Messenger')!==false&&strpos($h,'m.me/555?ref=')!==false,'có tin đăng mà chưa bật → hiện nhắc');
+$t(NDVN_Messenger::inject('Y','nd_my_listings')==='Y','mỗi trang chỉ nhắc 1 lần');
+unset($GLOBALS['ndvn_msgr_nudged']);update_user_meta($u3,'_ndvn_msgr_later',time()+86400);$t(NDVN_Messenger::inject('X','nd_my_listings')==='X','bấm Để sau thì ẩn');
+delete_user_meta($u3,'_ndvn_msgr_later');update_user_meta($u3,'_ndvn_msgr',['psid'=>'777','page'=>'555','at'=>time(),'last'=>time()]);$t(NDVN_Messenger::inject('X','nd_my_listings')==='X','đã bật thì không nhắc');
+wp_delete_post($pid,true);require_once ABSPATH.'wp-admin/includes/user.php';wp_delete_user($u3);wp_set_current_user($u);
 // xác minh webhook
 $_GET=['hub_mode'=>'subscribe','hub_verify_token'=>'sai','hub_challenge'=>'42'];$t(NDVN_Messenger::verify()->get_status()===403,'mã xác minh sai bị từ chối');
 // tắt tính năng → không gửi

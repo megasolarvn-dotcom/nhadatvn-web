@@ -153,7 +153,7 @@ final class NDVN_Messenger {
 
  /* ---------- Điều hành ---------- */
  static function aguard($n){if(!current_user_can('manage_options')||!check_admin_referer($n,'_nd'))wp_die('Không có quyền.',403);}
- static function aback($m){wp_safe_redirect(add_query_arg('ndm',$m,NhaDep_AI_Operations::page_url('messenger')));exit;}
+ static function aback($m){wp_safe_redirect(add_query_arg('ndm',rawurlencode(mb_substr($m,0,300)),NhaDep_AI_Operations::page_url('messenger')));exit;}
  static function adm_save(){self::aguard('ndvn_msgr_save');$o=self::o();$f=self::fb();$pg=preg_replace('/\D/','',(string)wp_unslash($_POST['page']??''));
   $o['page']=isset($f['pages'][$pg])?$pg:'';$o['on']=!empty($_POST['on'])&&$o['page']!==''?1:0;self::put($o);self::aback('saved');}
  static function adm_activate(){self::aguard('ndvn_msgr_activate');$tok=self::token();if($tok==='')self::aback('nopage');$o=self::o();

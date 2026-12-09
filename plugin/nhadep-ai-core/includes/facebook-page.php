@@ -41,7 +41,7 @@ final class NDVN_FB_Page {
  static function news_label(){return '6:10';}
  static function put($o){update_option(self::OPT,$o,false);}
  static function cb(){return admin_url('admin-post.php?action=ndvn_fb_callback');}
- static function back($m){wp_safe_redirect(add_query_arg('ndfb',$m,NhaDep_AI_Operations::page_url('fanpage')));exit;}
+ static function back($m){wp_safe_redirect(add_query_arg('ndfb',rawurlencode(mb_substr($m,0,300)),NhaDep_AI_Operations::page_url('fanpage')));exit;}
  static function guard($n){if(!current_user_can('manage_options')||!check_admin_referer($n,'_ndfb'))wp_die('Không có quyền.',403);}
  static function pid(){return preg_replace('/\D/','',(string)wp_unslash($_POST['pid']??''));}
  static function api($method,$path,$args=[]){

@@ -2,7 +2,7 @@
 Theme Name: NHADATVN.VN Theme
 Author: Công ty TNHH Quảng Cáo Trực Tuyến SEO
 Description: Giao diện nhà đất NHADATVN.VN.
-Version: 3.3.9
+Version: 3.3.10
 Requires PHP: 7.4
 Text Domain: nhadep-ai
 */
@@ -842,3 +842,6 @@ body.admin-bar .nd-header{top:0}
 .nd-lc-ic{font-size:22px}.nd-lc-t{flex:1;display:flex;flex-direction:column}.nd-lc-t b{color:#0f3d3e;font-size:16px}.nd-lc-t small{color:#5b6b6b;font-size:13px;margin-top:2px}
 .nd-lc-ar{font-size:20px;color:#0f766e;transition:transform .2s}.nd-lead-collapse[open] .nd-lc-ar{transform:rotate(180deg)}
 .nd-lead-collapse[open]{background:#fff}.nd-lead-collapse>form,.nd-lead-collapse>*:not(summary){margin:0 16px 16px}
+
+/* Chân trang điện thoại: 2 cột liên kết cho gọn (3.3.10) */
+@media(max-width:600px){.ndvn-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 16px!important}.ndvn-footer-company{grid-column:1/-1!important}.ndvn-footer-links{gap:2px!important}.ndvn-footer-links h2{font-size:15px;margin-bottom:6px}.ndvn-footer-links a{font-size:13.5px!important;line-height:1.4!important;padding:7px 0!important}}

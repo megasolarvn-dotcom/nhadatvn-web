@@ -283,6 +283,7 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
   - Suất Fanpage AI: BR-VT cũ ≈ 2 Trang × 7 ngày; TP.HCM/toàn quốc ≈ 2 Trang × 7 ngày.
   - YouTube: chưa có kênh – Xưởng video chưa chạy (đợt 2).
   - Từ khóa toàn quốc của tuần: "đăng tin nhà đất miễn phí", "nhà đất chính chủ", "địa chỉ mới sau sáp nhập ghi sổ đỏ".
+  - **Nhắc giữa tuần (GĐ MKT 09/12):** bảng "Đơn đặt hàng" còn trống – chưa phòng nào đặt đơn. Trưởng phòng BR-VT cũ (10:40) và TP.HCM (thứ Sáu 11/12) **đặt đơn ngay lần chạy tới** (mỗi đơn 1 dòng, có link đích). Phòng Các tỉnh đặt đơn thứ Bảy 12/12. Biên tập viên ngách: khi chưa có đơn, viết theo mục `[ ]` đầu Cụm 1 (BR-VT cũ) trong SEO-KEYWORDS.md và tự kiểm tra /tin-tuc/ tránh trùng.
 
 ## Phiếu yêu cầu kỹ thuật
 *(Trưởng phòng ghi; Trợ lý SEO kỹ thuật xử lý thứ Hai/thứ Năm, đánh dấu ✅ dd/mm + phiên bản, hoặc ❌ + lý do)*

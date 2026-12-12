@@ -92,14 +92,15 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] mua đất Lâm Đồng/Đà Lạt làm nhà vườn — chuyển mục đích, tách thửa
 
 ## Cụm 1 – Bà Rịa – Vũng Tàu cũ (TP.HCM) – mua bán đất theo khu vực (trang đích: /nha-dat/ + lọc khu vực)
-- [ ] bán đất Tam Long — giá rao, loại đất, lưu ý pháp lý (ưu tiên tuần 07/12)
+- [x] bán đất Tam Long — giá rao, loại đất, lưu ý pháp lý (ưu tiên tuần 07/12) — 09/12 https://nhadatvn.vn/2026/12/09/ban-dat-tam-long-gia-rao-tho-cu-dat-vuon-va-luu-y-phap-ly-2026/
 - [ ] bán đất Long Điền giá rẻ
-- [ ] đất thổ cư Bà Rịa dưới 2 tỷ
+- [x] đất thổ cư Bà Rịa dưới 2 tỷ — 10/12 https://nhadatvn.vn/2026/12/10/dat-tho-cu-ba-ria-duoi-2-ty-6-lo-dang-rao-va-cach-chon-dung/
 - [ ] bán đất Châu Pha
 - [ ] đất nền Phú Mỹ
+- [x] đất vườn Bà Rịa Vũng Tàu — 12/12 https://nhadatvn.vn/2026/12/12/dat-vuon-ba-ria-vung-tau-8-lo-dang-rao-gia-179-15-ty-va-phap-ly/ (8 tin: Tam Long, Nghĩa Thành, Châu Pha, Đất Đỏ – Phước Hải)
 
 ## Cụm 2 – Nhà ở (trang đích: /nha-dat/)
-- [ ] bán nhà Bà Rịa chính chủ
+- [x] bán nhà Bà Rịa chính chủ — 11/12 https://nhadatvn.vn/2026/12/11/ban-nha-ba-ria-8-can-dang-rao-gia-tu-179-den-145-ty/
 - [ ] nhà mặt tiền Bà Rịa
 - [ ] bán nhà Vũng Tàu dưới 3 tỷ
 

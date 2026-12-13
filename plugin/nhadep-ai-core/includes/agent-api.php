@@ -42,6 +42,7 @@ final class NDVN_Agent_API {
   register_rest_route(self::NS,'/fb-status',$p+['methods'=>'GET','callback'=>function(){return class_exists('NDVN_FB_Page')?NDVN_FB_Page::agent_status():['connected'=>false,'pages'=>[]];}]);
   register_rest_route(self::NS,'/fb-post',$p+['methods'=>'POST','callback'=>[__CLASS__,'fb_post']]);
   register_rest_route(self::NS,'/deploy',$p+['methods'=>'POST','callback'=>[__CLASS__,'deploy']]);
+  register_rest_route(self::NS,'/fb-rescrape',$p+['methods'=>'POST','callback'=>function(WP_REST_Request $r){if(!class_exists('NDVN_FB_Page'))return new WP_Error('ndvn_off','Chưa có mục Fanpage.',['status'=>400]);if(!self::limit('fbscrape',30))return new WP_Error('ndvn_rl','Quá 30 lần/ngày.',['status'=>429]);$x=NDVN_FB_Page::rescrape(esc_url_raw((string)$r->get_param('url')));return is_wp_error($x)?new WP_Error('ndvn_fb',$x->get_error_message(),['status'=>400]):$x;}]);
   register_rest_route(self::NS,'/source',$p+['methods'=>'GET','callback'=>[__CLASS__,'source']]);
   register_rest_route(self::NS,'/backups',$p+['methods'=>'GET','callback'=>[__CLASS__,'backups']]);
   register_rest_route(self::NS,'/restore',$p+['methods'=>'POST','callback'=>[__CLASS__,'restore']]);

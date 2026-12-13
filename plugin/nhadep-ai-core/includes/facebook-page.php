@@ -171,12 +171,21 @@ final class NDVN_FB_Page {
  }
  static function ai_count($pid){$n=0;$day=wp_date('Ymd');foreach(self::o()['log'] as $l)if(!empty($l['ai'])&&(string)$l['pid']===$pid&&wp_date('Ymd',(int)$l['at'])===$day&&!empty($l['ok']))$n++;return $n;}
  /** Đăng/hẹn giờ 1 bài AI lên các Trang đã kết nối. $a: message, link, image_url, schedule ("Y-m-d\TH:i:s" giờ VN), page (id, rỗng = mọi Trang bật tự đăng). */
+ /** 3.38.7 Nhờ Facebook đọc lại link của web (làm mới ảnh/tiêu đề xem trước). Trả về ảnh Facebook nhận được hoặc WP_Error. */
+ static function rescrape($url){
+  $o=self::o();$home=wp_parse_url(home_url(),PHP_URL_HOST);
+  if(wp_parse_url($url,PHP_URL_HOST)!==$home)return new WP_Error('ndvn_bad','Chỉ làm mới link của '.$home.'.');
+  if(!$o['app_id']||!$o['secret'])return new WP_Error('ndvn_off','Chưa cài App ID/Secret Facebook.');
+  $r=self::api('POST','/',['id'=>$url,'scrape'=>'true','access_token'=>$o['app_id'].'|'.$o['secret']]);
+  if(is_wp_error($r))return $r;$im=$r['image'][0]['url']??'';return ['url'=>$url,'title'=>(string)($r['title']??''),'image'=>(string)$im];
+ }
  static function ai_post($a){
   $msg=trim(sanitize_textarea_field((string)($a['message']??'')));
   if(mb_strlen($msg)<40||mb_strlen($msg)>1500)return new WP_Error('ndvn_bad','Nội dung 40–1.500 ký tự.',['status'=>400]);
   if(preg_match('/(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){8,9}/',$msg)&&!preg_match('/0914[\s.]?117[\s.]?879/',$msg))return new WP_Error('ndvn_bad','Không ghi số điện thoại cá nhân trong bài.',['status'=>400]);
   $home=wp_parse_url(home_url(),PHP_URL_HOST);
   $link=esc_url_raw(trim((string)($a['link']??'')));if($link&&wp_parse_url($link,PHP_URL_HOST)!==$home)return new WP_Error('ndvn_bad','Link phải là trang trên '.$home.'.',['status'=>400]);
+  if($link)self::rescrape($link); // 3.38.7 Facebook lấy ảnh xem trước mới nhất của trang
   $img=esc_url_raw(trim((string)($a['image_url']??'')));if($img&&wp_parse_url($img,PHP_URL_HOST)!==$home)return new WP_Error('ndvn_bad','Ảnh phải nằm trên '.$home.'.',['status'=>400]);
   $when=0;$sc=trim((string)($a['schedule']??''));
   if($sc!==''){try{$when=(new DateTime($sc,wp_timezone()))->getTimestamp();}catch(Exception $e){return new WP_Error('ndvn_bad','Giờ hẹn sai dạng (YYYY-MM-DDTHH:MM:00).',['status'=>400]);}

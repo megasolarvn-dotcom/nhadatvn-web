@@ -42,6 +42,7 @@ final class NDVN_Agent_API {
   register_rest_route(self::NS,'/fb-status',$p+['methods'=>'GET','callback'=>function(){return class_exists('NDVN_FB_Page')?NDVN_FB_Page::agent_status():['connected'=>false,'pages'=>[]];}]);
   register_rest_route(self::NS,'/fb-post',$p+['methods'=>'POST','callback'=>[__CLASS__,'fb_post']]);
   register_rest_route(self::NS,'/deploy',$p+['methods'=>'POST','callback'=>[__CLASS__,'deploy']]);
+  register_rest_route(self::NS,'/source',$p+['methods'=>'GET','callback'=>[__CLASS__,'source']]);
   register_rest_route(self::NS,'/backups',$p+['methods'=>'GET','callback'=>[__CLASS__,'backups']]);
   register_rest_route(self::NS,'/restore',$p+['methods'=>'POST','callback'=>[__CLASS__,'restore']]);
  }
@@ -141,6 +142,16 @@ final class NDVN_Agent_API {
  const DEPLOY_MAX=20;
  static function rl_reset(){if(!current_user_can('manage_options')||!check_admin_referer('ndvn_agent_rl_reset','_ndag'))wp_die('Không có quyền.',403);delete_transient('ndvn_agent_rl_deploy_'.wp_date('Ymd'));self::log('rl-reset','deploy');
   wp_safe_redirect(add_query_arg('ndag','rlreset',NhaDep_AI_Operations::page_url('agent')));exit;}
+ /** 3.38.6 Chỉ đọc: mã nguồn giao diện/plugin đang chạy (để đối chiếu với kho). Không có path → danh sách md5; có path → nội dung tệp .php/.css/.js. */
+ static function source(WP_REST_Request $r){
+  $kind=$r->get_param('kind')==='plugin'?'plugin':'theme';$base=realpath($kind==='plugin'?dirname(__DIR__):get_template_directory());
+  $path=(string)$r->get_param('path');
+  if($path===''){$o=[];$it=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base,FilesystemIterator::SKIP_DOTS));
+   foreach($it as $f){if(!$f->isFile())continue;$rel=substr($f->getPathname(),strlen($base)+1);if(preg_match('/\.(php|css|js|json|svg)$/',$rel))$o[$rel]=md5_file($f->getPathname());}ksort($o);return ['kind'=>$kind,'files'=>$o];}
+  $full=realpath($base.'/'.$path);
+  if(!$full||strpos($full,$base.DIRECTORY_SEPARATOR)!==0||!preg_match('/\.(php|css|js|json|svg)$/',$full)||!is_file($full))return new WP_Error('ndvn_bad','Tệp không hợp lệ.',['status'=>400]);
+  return ['path'=>$path,'content'=>file_get_contents($full)];
+ }
  static function backups(){$o=[];foreach(glob(self::bkdir().'/*.zip')?:[] as $f)$o[]=['file'=>basename($f),'size'=>filesize($f),'at'=>filemtime($f)];usort($o,function($a,$b){return $b['at']<=>$a['at'];});return $o;}
  static function do_restore($file){$file=basename((string)$file);if(!preg_match('/^(plugin|theme)-[\w.\-]+\.zip$/',$file))return new WP_Error('ndvn_bad','Tên bản sao lưu không hợp lệ.');$p=self::bkdir().'/'.$file;if(!is_file($p))return new WP_Error('ndvn_404','Không có bản sao lưu.');
   $kind=strpos($file,'theme-')===0?'theme':'plugin';$r=self::unpack_to($p,$kind);if(!is_wp_error($r))self::log('restore',$file);return $r;}

@@ -73,13 +73,23 @@ function ndvn_seo_description(){
   return ndvn_seo_archive_heading().': '.($n?$n.' tin đăng ':'tin đăng ').'mới nhất, giá và diện tích rõ ràng, ảnh thực tế, liên hệ nhanh trên NHADATVN.VN.';
  }
  if(is_tax()||is_category()||is_tag()){$t=get_queried_object();$d=$t?wp_strip_all_tags(term_description($t)):'';return $d?:($t?'Tin '.$t->name.' mới nhất trên NHADATVN.VN.':'');}
+ // Trang chỉ có shortcode (không có chữ) → mô tả riêng thay vì lặp lại tiêu đề.
+ if(is_page('thi-truong-bat-dong-san'))return 'Giá thị trường nhà đất tham khảo theo tỉnh, phường và loại bất động sản: giá chào bán, giá thuê tính từ tin đăng công khai trên NHADATVN.VN, xem giá quanh vị trí của bạn.';
  if(is_singular(['page','post'])){$id=get_queried_object_id();$p=get_post($id);if(!$p)return '';$t=has_excerpt($id)?get_the_excerpt($id):wp_strip_all_tags(strip_shortcodes($p->post_content));$t=trim(preg_replace('/\s+/u',' ',$t));return $t?wp_trim_words($t,30,'…'):get_the_title($id).' – NHADATVN.VN';}
  return '';
 }
 
 function ndvn_seo_image(){
  if(is_singular()){$u=get_the_post_thumbnail_url(get_queried_object_id(),'large');if($u)return $u;}
- return get_template_directory_uri().'/nhadatvn-logo.png';
+ // 3.3.12 Trang khu vực / loại nhà đất / danh sách: dùng ảnh tin mới nhất có ảnh (không dùng logo – Facebook cắt logo ngang thành "ADA").
+ if(is_tax(['nd_location','nd_type','nd_transaction'])||is_post_type_archive('nd_property')){
+  $q=['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>1,'fields'=>'ids','no_found_rows'=>true,'meta_key'=>'_thumbnail_id','orderby'=>'date','order'=>'DESC'];
+  if(is_tax()){$t=get_queried_object();if($t&&!empty($t->taxonomy))$q['tax_query']=[['taxonomy'=>$t->taxonomy,'field'=>'term_id','terms'=>(int)$t->term_id,'include_children'=>true]];}
+  $k='ndvn_ogimg_'.md5(wp_json_encode($q));$u=get_transient($k);
+  if($u===false){$ids=get_posts($q);$u=$ids?(string)get_the_post_thumbnail_url($ids[0],'large'):'';set_transient($k,$u,6*HOUR_IN_SECONDS);}
+  if($u)return $u;
+ }
+ return get_template_directory_uri().'/og-default.jpg';
 }
 
 /** Robots: noindex cho kết quả lọc giá/từ khóa/sắp xếp, trang tài khoản và trang quản lý. */
@@ -105,6 +115,7 @@ add_action('wp_head',function(){
  $ogdesc=$desc?:(is_singular()?wp_trim_words(wp_strip_all_tags(get_the_excerpt(get_queried_object_id())),30,'…'):'');
  $tags=['og:locale'=>'vi_VN','og:site_name'=>ndvn_seo_brand(),'og:type'=>is_singular(['nd_property','nd_project','post'])?'article':'website','og:title'=>$title,'og:description'=>$ogdesc,'og:url'=>$url,'og:image'=>ndvn_seo_image()];
  foreach($tags as $k=>$v)if($v!=='')echo '<meta property="'.esc_attr($k).'" content="'.esc_attr($v).'">'."\n";
+ if(substr($tags['og:image'],-15)==='/og-default.jpg')echo '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'."\n";
  echo '<meta name="twitter:card" content="summary_large_image">'."\n";
 
  $graph=[];

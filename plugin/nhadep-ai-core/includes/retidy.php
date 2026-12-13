@@ -8,7 +8,7 @@
  */
 if(!defined('ABSPATH'))exit;
 class NDVN_Retidy{
- const OPT='ndvn_retidy';const VER='1';const HOOK='ndvn_retidy_run';
+ const OPT='ndvn_retidy';const VER='2';const HOOK='ndvn_retidy_run';
  static function boot(){
   add_action(self::HOOK,[__CLASS__,'run']);
   add_action('init',function(){
@@ -51,7 +51,7 @@ class NDVN_Retidy{
   foreach($rows as $r){
    if($edits>=8)break;
    $s['fb_last']=(int)$r->meta_id;$pid=substr($r->meta_key,strlen('_ndvn_fb_p_'));$m=maybe_unserialize($r->meta_value);$id=(int)$r->post_id;
-   if(!is_array($m)||empty($m['fb'])||!empty($m['fx'])||get_post_type($id)!=='nd_property'||get_post_status($id)!=='publish')continue;
+   if(!is_array($m)||empty($m['fb'])||(!empty($m['fx'])&&($m['fxv']??'1')===self::VER)||get_post_type($id)!=='nd_property'||get_post_status($id)!=='publish')continue;
    $tok=$o['pages'][$pid]['token']??'';if(!$tok)continue;
    $s['fb_seen']++;$edits++;
    $cur=NDVN_FB_Page::api('GET','/'.$m['fb'],['fields'=>'message','access_token'=>$tok]);
@@ -62,7 +62,7 @@ class NDVN_Retidy{
     if(is_wp_error($res)){$s['fb_err']++;$s['streak']++;$s['msg']=$res->get_error_message();$m['fx']=-1;update_post_meta($id,$r->meta_key,$m);if($s['streak']>=5)break;continue;}
     $s['fb_changed']++;$m['old']=mb_substr($old,0,3000);
    }
-   $s['streak']=0;$m['fx']=time();update_post_meta($id,$r->meta_key,$m);
+   $s['streak']=0;$m['fx']=time();$m['fxv']=self::VER;update_post_meta($id,$r->meta_key,$m);
   }
   if($s['streak']>=5){$s['phase']='paused';update_option(self::OPT,$s,false);self::finish($s);return;}
   if(count($rows)<40&&$edits<8)$s['phase']='done';

@@ -35,5 +35,5 @@ for($i=0;$i<200&&!in_array(NDVN_Retidy::st()['phase'],['done','paused'],true);$i
 t('Facebook lỗi liên tiếp thì tạm dừng',NDVN_Retidy::st()['phase']==='paused'&&NDVN_Retidy::st()['fb_err']===5);
 foreach(array_merge([$a,$b],$ids) as $x)wp_delete_post($x,true);
 if($o0===false)delete_option('ndvn_fb');else update_option('ndvn_fb',$o0,false);
-update_option('ndvn_retidy_v','1',false);update_option('ndvn_retidy',['phase'=>'done'],false);wp_clear_scheduled_hook('ndvn_retidy_run');
+update_option('ndvn_retidy_v',NDVN_Retidy::VER,false);update_option('ndvn_retidy',['phase'=>'done'],false);wp_clear_scheduled_hook('ndvn_retidy_run');
 echo "== $ok PASS, $bad FAIL\n";

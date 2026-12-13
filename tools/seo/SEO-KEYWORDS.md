@@ -101,7 +101,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 
 ## Cụm 2 – Nhà ở (trang đích: /nha-dat/)
 - [x] bán nhà Bà Rịa chính chủ — 11/12 https://nhadatvn.vn/2026/12/11/ban-nha-ba-ria-8-can-dang-rao-gia-tu-179-den-145-ty/
-- [ ] nhà mặt tiền Bà Rịa
+- [x] nhà mặt tiền Bà Rịa — 13/12 https://nhadatvn.vn/2026/12/13/nha-mat-tien-ba-ria-4-can-dang-rao-73-15-ty-va-phap-ly-can-xem/ (4 tin: P. Bà Rịa 3, Tam Long 1)
 - [ ] bán nhà Vũng Tàu dưới 3 tỷ
 
 ## Cụm 3 – Cho thuê (trang đích: /nha-dat/ lọc Cho thuê)

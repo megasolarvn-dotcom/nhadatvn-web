@@ -129,7 +129,7 @@ final class NDVN_Intake_Analyzer {
  /** 2–3 chữ viết thường liền nhau là địa danh đã biết (kể cả tên cũ) → viết hoa. Dùng cả cho tiêu đề không IN HOA. */
  static function recap_tokens($s){
   $tok=preg_split('/(\s+)/u',$s,-1,PREG_SPLIT_DELIM_CAPTURE);$lead=['đất','nhà','lô','tại','ở','chợ','khu','gần','xã','phường'];$cnt=count($tok);
-  for($i=0;$i<$cnt;$i+=2){if($tok[$i]===''||in_array(mb_strtolower($tok[$i],'UTF-8'),['phường','xã','quận','huyện','tỉnh','thành','thị','trấn','đặc'],true))continue; // 3.38.3: mọi vị trí (vd "đất sào hòa long", "long phước, ...")
+  for($i=0;$i<$cnt;$i+=2){if($tok[$i]===''||in_array(mb_strtolower($tok[$i],'UTF-8'),['phường','xã','quận','huyện','tỉnh','thành','thị','trấn','đặc','trung','tâm','gần','khu','cạnh','ngay','đường','chợ','đất','nhà','lô','tại','ở','bệnh','viện','trường','cổng'],true))continue; // 3.38.3: mọi vị trí (vd "đất sào hòa long", "long phước, ...")
    for($k=3;$k>=2;$k--){if($i+2*($k-1)>=$cnt)continue;$ws=[];for($j=0;$j<$k;$j++)$ws[]=$tok[$i+2*$j];
     $tail='';if(preg_match('/^(.*?)([,.;:)!?]+)$/u',$ws[$k-1],$pm)){$ws[$k-1]=$pm[1];$tail=$pm[2];}
     if(preg_grep('/[^\p{Ll}\p{Mn}]/u',$ws)||$ws[$k-1]==='')continue;$c=implode(' ',$ws);
@@ -386,6 +386,7 @@ final class NDVN_Intake_Analyzer {
   $t=preg_replace('/([\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}])\x{FE0F}?(?:\1\x{FE0F}?)+/u','$1',$t);          // 🔥🔥🔥🔥 → 🔥
   $t=self::fix_caps($t);
   $t=self::recap_tokens($t); // 3.38.4: "bệnh viện bà rịa" → "Bà Rịa"
+  $t=preg_replace('/(?<=\S )Trung Tâm(?= \p{Lu})/u','trung tâm',$t); // 3.38.5 sửa lỗi lượt trước
   $t=preg_replace('/(?<![\p{L}])(?:TP|Tp|tp)\s*\.?\s*(?:HCM|Hcm|hcm)(?![\p{L}])/u','TP.HCM',$t);
   $t=preg_replace_callback('/(?<![\p{L}])(cmt8|brvt)(?![\p{L}])/iu',function($m){return mb_strtoupper($m[1],'UTF-8');},$t);
   $t=preg_replace_callback('/(?<![\p{L}\d.,])(\d{1,3})\s*(?:ty|tỷ|tỉ)\s*(\d{1,3})(?![\d\p{L}])/iu',function($m){return $m[1].' tỷ '.$m[2];},$t);

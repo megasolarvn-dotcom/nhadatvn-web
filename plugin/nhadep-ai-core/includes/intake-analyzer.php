@@ -95,14 +95,13 @@ final class NDVN_Intake_Analyzer {
   $upper=preg_replace('/[^\p{Lu}]/u','',$letters);
   if(mb_strlen($upper)/mb_strlen($letters)<0.7){
    // Một đoạn IN HOA (≥3 từ liền nhau) trong câu thường: chỉ hạ đoạn đó.
-   $changed=preg_replace_callback('/(?<![\p{L}])(?:[\p{Lu}\d][\p{Lu}\d\/().,x×²\-]*(?:\s+|$)){3,}/u',function($m){return self::recap_places(mb_strtolower($m[0],'UTF-8'),false);},$s);
+   $changed=preg_replace_callback('/(?<![\p{L}])(?:[\p{Lu}\d][\p{Lu}\d\/().,x×²\-]*(?:\s+|$)){3,}/u',function($m){return self::abbr(self::recap_places(mb_strtolower($m[0],'UTF-8'),false));},$s);
    if($changed===$s)return $s;
    return mb_strtoupper(mb_substr($changed,0,1),'UTF-8').mb_substr($changed,1);
   }
   $s=mb_strtolower($s,'UTF-8');
   // Giữ nguyên viết tắt phổ biến.
-  $s=preg_replace_callback('/\b(tp|hcm|tphcm|brvt|mt|dt|pn|wc|shr|sđ|sh|kdc|kcn|qsdđ)\b/u',function($m){return mb_strtoupper($m[1],'UTF-8');},$s);
-  $s=self::recap_places($s);
+  $s=self::abbr(self::recap_places($s));
   return mb_strtoupper(mb_substr($s,0,1),'UTF-8').mb_substr($s,1);
  }
  /** Cụm có phải tên địa danh đã biết (tỉnh/phường hiện tại, tên cũ, quận cũ)? */
@@ -116,6 +115,7 @@ final class NDVN_Intake_Analyzer {
   return isset($known[$n]);
  }
  /** Viết hoa lại địa danh sau khi chuyển chữ IN HOA về thường. $streets: viết hoa cả tên sau "đường". */
+ static function abbr($s){return preg_replace_callback('/(?<![\p{L}])(tp|hcm|tphcm|brvt|mt|dt|pn|wc|shr|sđ|sh|kdc|kcn|qsdđ)(?![\p{L}])/iu',function($m){return mb_strtoupper($m[1],'UTF-8');},$s);}
  static function recap_places($s,$streets=true){
   $up=function($m){return $m[1].mb_convert_case($m[2],MB_CASE_TITLE,'UTF-8');};
   $pre=$streets?'p\.|phường|xã|x\.|quận|q\.|tp\.?|thành phố|tỉnh|huyện|thị xã|đường|kdc':'p\.|phường|xã|x\.|quận|q\.|tp\.?|thành phố|tỉnh|huyện|thị xã';
@@ -124,10 +124,11 @@ final class NDVN_Intake_Analyzer {
   $s=preg_replace_callback('/(^|[,.;(]\s*)([\p{L}][\p{L}\s]{1,30}?)(?=\s*(?:[,.;)]|$))/u',function($m){return self::is_known_place($m[2])?$m[1].mb_convert_case($m[2],MB_CASE_TITLE,'UTF-8'):$m[0];},$s);
   // "lô đất hoà long", "gần chợ bình chánh": 2–3 chữ sau đất/nhà/lô/tại/ở/chợ/khu/gần là địa danh đã biết (kể cả tên cũ) → viết hoa.
   $tok=preg_split('/(\s+)/u',$s,-1,PREG_SPLIT_DELIM_CAPTURE);$lead=['đất','nhà','lô','tại','ở','chợ','khu','gần','xã','phường'];$cnt=count($tok);
-  for($i=2;$i<$cnt;$i+=2){if(!in_array(mb_strtolower($tok[$i-2],'UTF-8'),$lead,true))continue;
+  for($i=0;$i<$cnt;$i+=2){if($tok[$i]===''||in_array(mb_strtolower($tok[$i],'UTF-8'),['phường','xã','quận','huyện','tỉnh','thành','thị','trấn','đặc'],true))continue; // 3.38.3: mọi vị trí (vd "đất sào hòa long", "long phước, ...")
    for($k=3;$k>=2;$k--){if($i+2*($k-1)>=$cnt)continue;$ws=[];for($j=0;$j<$k;$j++)$ws[]=$tok[$i+2*$j];
-    if(preg_grep('/[^\p{Ll}\p{Mn}]/u',$ws))continue;$c=implode(' ',$ws);
-    if(isset(self::OLD_WARD_SEED[self::norm($c)])||self::is_known_place($c)){for($j=0;$j<$k;$j++)$tok[$i+2*$j]=mb_convert_case($ws[$j],MB_CASE_TITLE,'UTF-8');break;}}}
+    $tail='';if(preg_match('/^(.*?)([,.;:)!?]+)$/u',$ws[$k-1],$pm)){$ws[$k-1]=$pm[1];$tail=$pm[2];}
+    if(preg_grep('/[^\p{Ll}\p{Mn}]/u',$ws)||$ws[$k-1]==='')continue;$c=implode(' ',$ws);
+    if(isset(self::OLD_WARD_SEED[self::norm($c)])||in_array(self::norm($c),self::OLD_NAMES,true)||self::is_known_place($c)){for($j=0;$j<$k;$j++)$tok[$i+2*$j]=mb_convert_case($ws[$j],MB_CASE_TITLE,'UTF-8').($j===$k-1?$tail:'');break;}}}
   $s=implode('',$tok);
   return preg_replace_callback('/\b(p|q|x)\.(?=\s)/u',function($m){return mb_strtoupper($m[1]).'.';},$s);
  }
@@ -288,6 +289,8 @@ final class NDVN_Intake_Analyzer {
   return 0;
  }
  /** Tên xã/phường cũ đã biết chắc (theo Nghị quyết sắp xếp 2025), dùng khi tin chỉ ghi tên cũ không kèm "xã/phường". */
+ /** Tên địa danh cũ hay gặp (chỉ để viết hoa lại, không dùng để đoán phường). */
+ const OLD_NAMES=['long phuoc','hoa long','long tam','kim dinh','long huong','phuoc trung','phuoc hiep','phuoc nguyen','long toan','phuoc hung','tan hung','long dien','dat do','long hai','phuoc tinh','phu my','chau duc','xuyen moc','con dao','ho tram','binh chau','ngai giao','ba ria','vung tau','tan thanh','my xuan','toc tien','chau pha','hac dich','song xoai','phuoc hoa','tan hai','tan phuoc','phuoc thuan','phuoc buu','loc an','phuoc long tho','an ngai','an nhut','tam phuoc','long my','phuoc hoi','lang dai','binh ba','kim long','suoi nghe','nghia thanh','bau chinh','xa bang','quang thanh','binh gia','kim hai','long son','thang nhat','thang nhi','thang tam','rach dua','nguyen an ninh','bai sau','bai truoc'];
  const OLD_WARD_SEED=['hoa long'=>['ho-chi-minh','tam long','xã Hòa Long cũ (TP Bà Rịa)'],'long tam'=>['ho-chi-minh','tam long','phường Long Tâm cũ (TP Bà Rịa)']];
  /** Tin ghi tên cũ trơn ("lô đất Hoà Long"): tìm trong bản đồ đã học + danh sách cố định. */
  static function bare_old_ward($t,$prov){

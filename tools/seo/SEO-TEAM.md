@@ -278,7 +278,25 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
 ## Kế hoạch tuần
 *(Giám đốc Marketing AI ghi ở đây mỗi Chủ nhật)*
 
-- **Tuần 08/12–14/12** (Claude đặt sẵn, Giám đốc MKT cập nhật từ Chủ nhật 13/12):
+- **Tuần 14/12–20/12** (GĐ MKT ghi Chủ nhật 13/12):
+  - **Tổng 14 bài Tin tức** (2 bài/ngày): Biên tập viên tin tức 7 bài (kiến thức/pháp lý), Biên tập viên ngách 7 bài.
+  - **Suất từng phòng:**
+    | Phòng | Bài Google | Bài Fanpage AI | Video | Từ khóa trọng tâm |
+    |---|---|---|---|---|
+    | BR-VT cũ | 4 (3 ngách + 1 kiến thức) | 14 (2 Trang × 7 ngày) | 0 | "lộ giới chỉ giới xây dựng nhà mặt tiền", "chuyển đất vườn lên thổ cư", "nhà đất Rạch Dừa Vũng Tàu", "đất Phước Hải Đất Đỏ gần biển", "giá đất Bà Rịa 2026" (giá rao theo phường) |
+    | TP.HCM | 2 | 5 | 0 | "nhà đất TP.HCM dưới 2 tỷ", "căn hộ Thủ Đức chính chủ", "kiểm tra quy hoạch thửa đất TP.HCM" |
+    | Các tỉnh | 2 (tuần trước 1, +1 thưởng vì 2 đơn ✅ trong 1 ngày) | 4 | 0 | "hợp đồng thuê căn hộ Đà Nẵng", "Biên Hòa sau sáp nhập ghi địa chỉ", "biệt thự Nha Trang đất ở lâu dài hay có thời hạn" |
+    | Toàn quốc (BTV tin tức tự chọn trong Cụm 0/4) | 6 | 5 | 0 | "đăng tin cho thuê nhà miễn phí", "thuế TNCN khi bán nhà đất 2026", "đặt cọc mua đất an toàn" |
+  - Fanpage: Trang BR-VT ("Nhà Đất Bà Rịa Vũng Tàu", "Nhà Đẹp Vũng Tàu") ← BR-VT cũ; "Nhà Đất Chính Chủ" + "Nhà Đất Mặt Tiền" (14 bài) ← TP.HCM 5 / Các tỉnh 4 / toàn quốc 5.
+  - YouTube: Xưởng video chưa chạy (chưa có kênh) → 0 suất; Trợ lý Fanpage cứ giữ 3 ý video mỗi Chủ nhật để dùng khi mở.
+  - **Ghi chú cho Biên tập viên:**
+    - Khu Bà Rịa/Tam Long đã 5 bài trong 9 ngày → tuần này **không** viết thêm bài ngách chỉ về P. Bà Rịa/Tam Long; bài ngách BR-VT phải ở khu khác (Phước Hải, Long Điền, Châu Pha, Vũng Tàu) khi đủ ≥3 tin, chưa đủ thì đổi sang bài kiến thức có link về tin thật.
+    - Bài ngách cần ≥3 tin công khai; không đủ thì báo phòng đặt đơn, đừng ép.
+    - Mỗi bài mới link sang ≥1 bài cũ cùng khu và trang khu vực.
+  - **Nhắc các phòng:** tuần 08–14/12 **chưa có báo cáo nào của phòng BR-VT cũ và TP.HCM** trong `reports/brvt/`, `reports/hcm/`, chưa đặt đơn. Hai phòng phải ghi báo cáo + đặt đơn ngay lần chạy đầu tuần. Đến thứ Tư 16/12 TP.HCM vẫn chưa đặt đơn → GĐ MKT chuyển 2 suất sang Các tỉnh/toàn quốc.
+  - Chưa vùng nào ngoài TP.HCM đủ ≥10 tin (Đà Nẵng 1, Khánh Hòa 1, Đồng Nai 1) → chưa tách phòng.
+
+- **Tuần 08/12–14/12** (đã kết thúc – kết quả xem `reports/giam-doc/tuan-2026-12-13.md`):
   - Suất bài ngách: BR-VT cũ 5 (ưu tiên Tam Long, Bà Rịa, Đất Đỏ, Long Điền), TP.HCM 1, Các tỉnh 1 (bài kiến thức Khánh Hòa + mời đăng tin).
   - Suất Fanpage AI: BR-VT cũ ≈ 2 Trang × 7 ngày; TP.HCM/toàn quốc ≈ 2 Trang × 7 ngày.
   - YouTube: chưa có kênh – Xưởng video chưa chạy (đợt 2).

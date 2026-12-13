@@ -180,6 +180,8 @@ final class NDVN_Intake_Analyzer {
   foreach($terms as $term){foreach(array_merge([$term->name],$extra[$term->slug]??[]) as $n){$n=self::norm($n);if(self::has_word($hay,$n)&&strlen($n)>$len){$best=(int)$term->term_id;$len=strlen($n);}}}
   return $best;
  }
+ /** Dòng/câu đầu (tiêu đề): tới xuống dòng hoặc dấu . ! ? có khoảng trắng sau (không cắt "1.5 tỷ"). */
+ static function first_sentence($t){$t=preg_replace('/^[\s\p{So}\p{Sk}\x{FE0F}]+/u','',(string)$t);return trim((string)preg_split('/\n|[.!?](?=\s)/u',$t,2)[0]);}
  static function term_id($slug,$tax){$t=get_term_by('slug',$slug,$tax);return ($t&&!is_wp_error($t))?(int)$t->term_id:0;}
 
  /** Số tờ bản đồ / số thửa: "tờ 12 thửa 345", "thửa đất số 345, tờ bản đồ số 12", "TBĐ 12", "T12 Th345". */
@@ -422,18 +424,30 @@ final class NDVN_Intake_Analyzer {
   $public=trim(preg_replace("/[ \t]+\n/u","\n",$public));
   $public=implode("\n",array_map([__CLASS__,'fix_caps'],explode("\n",$public)));
   $r['public']=$public;
-  // Nhu cầu: thuê khi có dấu hiệu rõ ràng, còn lại mặc định Bán.
-  $rent=preg_match('/(?<![a-z])(cho thue|can cho thue|thue nguyen can|\/ ?thang|\/th(?![a-z])|tr\/thang|trieu\/thang|thue)(?![a-z])/u',$n)&&!preg_match('/(?<![a-z])(can ban|ban gap|ban nha|ban dat|ban lo|ban can)(?![a-z])/u',$n);
+  // Nhu cầu: "bán" (kể cả viết né lọc "B.ÁN", "b á n") hoặc giá tính bằng tỷ không kèm /tháng → Bán,
+  // kể cả khi bài nhắc hiện trạng "đang cho thuê 25tr/tháng". Dòng tiêu đề (dòng đầu) được ưu tiên.
+  $low=mb_strtolower(preg_replace('/(?<!\p{L})b\s*[.\-*_]?\s*[áÁ]\s*[nN](?!\p{L})/u','bán',$text),'UTF-8');
+  $first=self::first_sentence($low);
+  $rent_re='/(?<![a-z])(cho thue|can cho thue|thue nguyen can|\/ ?thang|\/th(?![a-z])|tr\/thang|trieu\/thang|\/ ?nam)(?![a-z])/u';
+  $sale_word='/(?<!\p{L})(bán|sang nhượng|chuyển nhượng)(?!\p{L})/u';
+  $f_rent=preg_match($rent_re,self::norm($first));$f_sale=preg_match($sale_word,$first);
+  if($f_sale&&!$f_rent)$rent=false;
+  elseif($f_rent&&!$f_sale)$rent=true;
+  else{
+   $ty=preg_match('/\d\s*(tỷ|ty)(?!\p{L})(?!\s*\/\s*(tháng|thang|năm|nam))/u',$low);
+   $rent=preg_match($rent_re,$n)&&!preg_match($sale_word,$low)&&!$ty;
+  }
   $r['transaction']=self::term_id($rent?'cho-thue':'ban','nd_transaction');
   if(preg_match('/(?<![a-z])(can mua|tim mua)(?![a-z])/u',$n))$r['transaction']=self::term_id('can-mua','nd_transaction')?:$r['transaction'];
   // Loại
   $type_text=preg_replace('/(?i:thích hợp|thich hop|phù hợp|phu hop|lý tưởng|ly tuong|có thể|co the|tiện|tien|dễ|de)\s+(?i:làm|lam|xây|xay|kinh doanh|đầu tư|dau tu|mở|mo|ở|o)\b[^.\n]*/u','',$text);
-  $r['type']=self::term_by_aliases($type_text,'nd_type',[
-   'nha-rieng'=>['nhà','nhà hẻm','nhà hẻm xe hơi','nhà phố','nhà riêng','nhà kiệt','nhà ngõ','nhà cấp 4','nhà 1 trệt','nhà trệt','nhà lầu'],
-   'nha-mat-pho'=>['nhà mặt tiền','nhà mặt phố','mặt phố','nhà mt'],
+  if(!$rent)$type_text=preg_replace('/[^.\n!]*(?i:đang cho thuê|đang thuê|hiện cho thuê|cho thuê được|khách thuê|dòng tiền)[^.\n!]*/u','',$type_text);
+  $type_alias=[
+   'nha-rieng'=>['nhà','nhà hẻm','nhà hẻm xe hơi','nhà phố','nhà riêng','nhà kiệt','nhà ngõ','nhà cấp 4','nhà 1 trệt','nhà trệt','nhà lầu','liền kề','nhà liền kề','căn liền kề'],
+   'nha-mat-pho'=>['nhà mặt tiền','nhà mặt phố','mặt phố','nhà mt','mặt tiền kinh doanh','liền kề mặt tiền'],
    'can-ho-chung-cu'=>['căn hộ','chung cư','apartment','căn hộ dịch vụ','penthouse','officetel','condotel'],
    'biet-thu'=>['biệt thự','villa','nhà vườn'],
-   'dat-nen'=>['đất','lô','lô đất','đất nền','nền','đất dự án','đất mặt tiền','bán đất'],
+   'dat-nen'=>['đất','lô','lô đất','đất nền','nền','đất dự án','đất mặt tiền','bán đất','đất mặt tiền kinh doanh','lô đất mặt tiền kinh doanh'],
    'dat-tho-cu'=>['đất thổ cư','thổ cư','full thổ cư','đất ở','đất odt','đất ont','ont','odt'],
    'dat-nong-nghiep'=>['đất nông nghiệp','đất vườn','đất lúa','đất rẫy','đất cln','đất rsx','đất trồng cây'],
    'mat-bang-kinh-doanh'=>['mặt bằng','mặt bằng kinh doanh','kiot','ki ốt','sang quán','sang mặt bằng'],
@@ -443,7 +457,10 @@ final class NDVN_Intake_Analyzer {
    'phong-tro'=>['phòng trọ','nhà trọ','phòng cho thuê','dãy trọ'],
    'trang-trai'=>['trang trại','farm'],
    'bat-dong-san-nghi-duong'=>['nghỉ dưỡng','homestay','resort'],
-  ]);
+  ];
+  // Loại theo dòng tiêu đề trước (người đăng thường ghi rõ ở đó), không có mới xét cả bài.
+  $tline=self::first_sentence($type_text);
+  $r['type']=($tline!==''?self::term_by_aliases($tline,'nd_type',$type_alias):0)?:self::term_by_aliases($type_text,'nd_type',$type_alias);
   // Khu vực (mới) + địa chỉ cũ trước sáp nhập
   [$r['province'],$r['ward']]=self::location($text);
   // Tin ghi rõ "xã/phường X" mà X không phải phường hiện tại → đó là tên cũ; không đoán phường mới từ tên khác trong bài.

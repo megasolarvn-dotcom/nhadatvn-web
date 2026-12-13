@@ -101,16 +101,47 @@ final class NDVN_FB_Page {
  }
  static function caption($id,$pid=''){
   if(get_post_type($id)==='post'){$ex=trim(wp_strip_all_tags(get_the_excerpt($id)));if($ex==='')$ex=mb_substr(trim(preg_replace('/\s+/u',' ',wp_strip_all_tags(strip_shortcodes((string)get_post_field('post_content',$id))))),0,260).'…';$tg=wp_get_post_tags($id,['fields'=>'names']);$tg=$tg?' #'.implode(' #',array_map(function($x){return preg_replace('/[^\p{L}\p{N}]/u','',$x);},array_slice($tg,0,3))):'';return '📰 '.wp_strip_all_tags(get_the_title($id))."\n\n".$ex."\n\n👉 Đọc tiếp: ".get_permalink($id)."\n#tintucnhadat #batdongsan".$tg;}
-  $t=wp_strip_all_tags(get_the_title($id));$price=function_exists('nd_price')?wp_strip_all_tags(nd_price($id)):'';$area=(float)get_post_meta($id,'_nd_area',true);
+  $t=self::clean_title(wp_strip_all_tags(get_the_title($id)));$price=function_exists('nd_price')?wp_strip_all_tags(nd_price($id)):'';$area=(float)get_post_meta($id,'_nd_area',true);
   $loc=function_exists('nd_location_label')?wp_strip_all_tags(nd_location_label($id,'')):'';$ty=wp_get_post_terms($id,'nd_type',['fields'=>'names']);$ty=is_wp_error($ty)||!$ty?'':$ty[0];
-  $d=trim(preg_replace('/\s+/u',' ',wp_strip_all_tags((string)get_post_field('post_content',$id))));$d=mb_substr(preg_replace('/(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){8,9}/','',$d),0,220);$d.=mb_strlen($d)>=220?'…':'';
-  $ward=preg_replace('/^(Phường|Xã|Thị trấn|Đặc khu)\s+/u','',$loc?explode(',',$loc)[0]:'BaRia');$tag='#'.preg_replace('/[^\p{L}\p{N}]/u','',str_replace(' ','',$ward));
+  $tx=wp_get_post_terms($id,'nd_transaction',['fields'=>'names']);$tx=is_wp_error($tx)||!$tx?'Bán':$tx[0];
+  $d=self::clean_desc((string)get_post_field('post_content',$id),240);
+  $parts=array_map('trim',explode(',',$loc));$ward=preg_replace('/^(Phường|Xã|Thị trấn|Đặc khu)\s+/u','',$parts[0]??'');$prov=preg_replace('/^(Thành phố|Tỉnh)\s+/u','',end($parts)?:'');
+  $provs=['Hồ Chí Minh'=>'TP.HCM','Hà Nội'=>'Hà Nội'];$provl=$provs[$prov]??$prov;
+  // Dòng đầu = cụm từ khóa người ta gõ tìm trên Facebook: "Bán nhà mặt phố Tam Long, TP.HCM – 15 tỷ"
+  $seo=trim($tx.' '.($ty?mb_strtolower($ty,'UTF-8'):'nhà đất').($ward!==''?' '.$ward:'').($provl!==''&&$provl!==$ward?', '.$provl:'')).($price?' – '.$price:'');
+  $h=function($x){$x=remove_accents((string)$x);return preg_replace('/[^A-Za-z0-9]/','',ucwords(strtolower($x)));};
+  $ps=['TP.HCM'=>'hcm'];$tags=array_values(array_unique(array_filter(['#nhadatvn',$ward!==''?'#nhadat'.$h($ward):'',$ty?'#'.strtolower($h($tx.' '.$ty)):'',$provl!==''?'#nhadat'.strtolower($ps[$provl]??$h($provl)):''])));
+  $tag=implode(' ',$tags);
   $ar=$area>0?rtrim(rtrim(number_format($area,1,',','.'),'0'),',').' m²':'';$url=get_permalink($id);
+  $same=mb_strtolower($t,'UTF-8')===mb_strtolower($seo,'UTF-8');
   switch(abs(crc32($pid.'|'.$id))%3){
-   case 1: return "📢 ".$t."\n\n• Giá: ".$price.($ar?"\n• Diện tích: ".$ar:'').($ty?"\n• Loại: ".$ty:'').($loc?"\n• Khu vực: ".$loc:'')."\n\n".$d."\n\n🔗 Chi tiết, hình ảnh, bản đồ: ".$url."\n".$tag." #nhadat #batdongsan";
-   case 2: return "✨ ".($ty?:'Bất động sản')." ".($loc?'tại '.$loc:'')." – ".$price."\n".$t.($ar?" (".$ar.")":'')."\n\n".$d."\n\n📲 Xem đầy đủ & liên hệ chính chủ: ".$url."\n".$tag." #muabannhadat #nhadatvn";
-   default: return "🏡 ".$t."\n💰 Giá: ".$price.($ar?"\n📐 Diện tích: ".$ar:'').($loc?"\n📍 ".$loc:'').($ty?"\n🏷️ ".$ty:'')."\n\n".$d."\n\n👉 Xem ảnh, vị trí & liên hệ: ".$url."\n#nhadat ".$tag." #nhadatvn";
+   case 1: return "📢 ".$seo."\n".($same?'':$t."\n")."\n• Giá: ".$price.($ar?"\n• Diện tích: ".$ar:'').($loc?"\n• Khu vực: ".$loc:'')."\n\n".$d."\n\n🔗 Chi tiết, hình ảnh, bản đồ: ".$url."\n".$tag;
+   case 2: return "✨ ".$seo."\n".($same?'':$t.($ar?" (".$ar.")":'')."\n")."\n".$d."\n\n📲 Xem đầy đủ & liên hệ chính chủ: ".$url."\n".$tag;
+   default: return "🏡 ".$seo."\n".($same?'':$t."\n").($ar?"📐 Diện tích: ".$ar."\n":'').($loc?"📍 ".$loc."\n":'')."\n".$d."\n\n👉 Xem ảnh, vị trí & liên hệ: ".$url."\n".$tag;
   }
+ }
+ /** Tiêu đề chuẩn: bỏ emoji, viết né lọc "B.ÁN" → "bán", hạ chữ IN HOA, gọn dấu câu. */
+ static function clean_title($t){
+  $t=preg_replace('/(?<!\p{L})([bB])\s*[.\-*_]\s*([áÁ])\s*([nN])(?!\p{L})/u','$1$2$3',$t);
+  $t=preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}\x{20E3}]/u',' ',$t);
+  $t=trim(preg_replace('/\s+/u',' ',$t));
+  if(class_exists('NDVN_Intake_Analyzer'))$t=NDVN_Intake_Analyzer::tidy_title($t);
+  $t=trim(preg_replace('/\s+/u',' ',$t)," -–—,.:;");
+  return mb_strlen($t)>120?rtrim(mb_substr($t,0,117)).'…':$t;
+ }
+ /** Mô tả ngắn chuẩn: bỏ SĐT, hashtag, emoji trang trí; hạ IN HOA; cắt trọn câu. */
+ static function clean_desc($c,$max=240){
+  $c=wp_strip_all_tags(strip_shortcodes($c));
+  $c=preg_replace('/(?:(?:liên hệ|lh|gọi|call|zalo|sđt|sdt|đt|hotline)\s*[:.\-]?\s*)*(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){8,9}\.?/iu','',$c);
+  $c=preg_replace('/#[\p{L}\p{N}_]+/u','',$c);
+  $c=preg_replace('/(?<!\p{L})([bB])\s*[.\-*_]\s*([áÁ])\s*([nN])(?!\p{L})/u','$1$2$3',$c);
+  $c=preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200D}\x{20E3}]+/u',' ',$c);
+  if(class_exists('NDVN_Intake_Analyzer'))$c=NDVN_Intake_Analyzer::tidy_body($c);
+  $c=preg_replace('/^\s*•\s*/mu','',$c);
+  $c=trim(preg_replace('/\s*\n+\s*/u','. ',$c));$c=preg_replace(['/([.!?:;,])\s*\.(?=\s|$)/u','/\s+/u','/\.{2,}/u'],['$1',' ','.'],$c);
+  if(mb_strlen($c)<=$max)return $c;
+  $cut=mb_substr($c,0,$max);$p=max(mb_strrpos($cut,'. '),mb_strrpos($cut,'! '),mb_strrpos($cut,'? '));
+  return $p>80?mb_substr($cut,0,$p+1):rtrim(mb_substr($cut,0,mb_strrpos($cut,' ')?:$max)," ,;:").'…';
  }
  static function post($pid,$id){
   $o=self::o();$pg=$o['pages'][$pid]??null;if(!$pg||empty($pg['token']))return new WP_Error('fb','Chưa kết nối Fanpage này.');

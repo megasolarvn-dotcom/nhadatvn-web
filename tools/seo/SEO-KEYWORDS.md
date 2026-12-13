@@ -76,7 +76,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] mua nhà Bình Dương cũ: địa chỉ mới sau sáp nhập ghi thế nào trên sổ — ví dụ phường mới, cách tra (ưu tiên tuần 07/12)
 - [ ] cho thuê nhà nguyên căn TP.HCM sau Tết — mùa cao điểm thuê nhà, checklist hợp đồng thuê (ưu tiên tuần 07/12)
 - [ ] nhà đất Thủ Dầu Một – Dĩ An – Thuận An chính chủ — tổng quan khu vực, link /nha-dat/ lọc khu vực
-- [ ] nhà đất TP.HCM dưới 2 tỷ ở đâu sau sáp nhập — giải thích TP.HCM mới gồm BR-VT cũ, dẫn tới tin thật ở Tam Long/Bà Rịa; trang đích /nha-dat/ (ưu tiên tuần 14/12)
+- [x] nhà đất TP.HCM dưới 2 tỷ ở đâu sau sáp nhập — giải thích TP.HCM mới gồm BR-VT cũ, dẫn tới tin thật ở Tam Long/Bà Rịa; trang đích /nha-dat/ (ưu tiên tuần 14/12) — 14/12 https://nhadatvn.vn/2026/12/14/nha-dat-tp-hcm-duoi-2-ty-o-dau-sau-sap-nhap-9-tin-dang-rao-ban/
 - [ ] căn hộ Thủ Đức chính chủ — chỉ viết bài ngách khi ≥3 tin; chưa đủ thì bài kiến thức sổ hồng căn hộ, phí bảo trì + mời đăng tin (ưu tiên tuần 14/12)
 
 ## Cụm – Hà Nội (trang đích: /thi-truong-bat-dong-san/, /tin-tuc/, /dang-tin/)

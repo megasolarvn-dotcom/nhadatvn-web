@@ -45,6 +45,7 @@ add_filter('document_title_parts',function($parts){
   $parts['title']=ndvn_seo_archive_heading();
   $paged=max(1,(int)get_query_var('paged'));if($paged>1)$parts['page']='Trang '.$paged;
  }
+ if(is_tax('nd_location')&&($lt=get_queried_object())&&!empty($lt->name))$parts['title']='Nhà đất '.$lt->name.' – mua bán, cho thuê chính chủ';
  if(is_singular('nd_property')&&function_exists('nd_price')){
   $id=get_queried_object_id();$price=nd_price($id);
   if($price&&$price!=='Liên hệ')$parts['title'].=' – '.$price;
@@ -62,6 +63,7 @@ function ndvn_seo_canonical(){
   return add_query_arg(ndvn_seo_archive_filters(),$base);
  }
  if(is_post_type_archive())return get_post_type_archive_link(get_query_var('post_type'));
+ if(is_tax('nd_location')&&max(1,(int)get_query_var('paged'))===1){$u=ndvn_seo_loc_archive_url(get_queried_object());if($u)return $u;}
  if(is_tax()||is_category()||is_tag()){$l=get_term_link(get_queried_object());return is_wp_error($l)?'':$l;}
  return '';
 }
@@ -72,6 +74,8 @@ function ndvn_seo_description(){
   global $wp_query;$n=(int)($wp_query->found_posts??0);
   return ndvn_seo_archive_heading().': '.($n?$n.' tin đăng ':'tin đăng ').'mới nhất, giá và diện tích rõ ràng, ảnh thực tế, liên hệ nhanh trên NHADATVN.VN.';
  }
+ if(is_tax('nd_location')&&($lt=get_queried_object())){global $wp_query;$n=(int)($wp_query->found_posts??0);$old=ndvn_seo_loc_old_names($lt);
+  return 'Nhà đất '.$lt->name.($old?' ('.$old.')':'').': '.($n?$n.' tin mua bán, cho thuê đang rao':'chưa có tin đang rao').', giá và diện tích rõ ràng, ảnh thực tế. Đăng tin miễn phí trên NHADATVN.VN.';}
  if(is_tax()||is_category()||is_tag()){$t=get_queried_object();$d=$t?wp_strip_all_tags(term_description($t)):'';return $d?:($t?'Tin '.$t->name.' mới nhất trên NHADATVN.VN.':'');}
  // Trang chỉ có shortcode (không có chữ) → mô tả riêng thay vì lặp lại tiêu đề.
  if(is_page('thi-truong-bat-dong-san'))return 'Giá thị trường nhà đất tham khảo theo tỉnh, phường và loại bất động sản: giá chào bán, giá thuê tính từ tin đăng công khai trên NHADATVN.VN, xem giá quanh vị trí của bạn.';
@@ -96,7 +100,7 @@ function ndvn_seo_image(){
 add_filter('wp_robots',function($robots){
  if(ndvn_seo_plugin_active())return $robots;
  $private=['dang-nhap','dang-ky','tai-khoan','quan-ly-moi-gioi','tin-cua-toi','dieu-hanh','thong-bao','tin-yeu-thich','nhu-cau-cua-toi','quyen-loi-cua-toi','luot-day-cua-toi','sua-tin','dang-tin','du-an-cua-toi','khach-dang-tim','sample-page','chu-nha-cua-toi','don-dich-vu-cua-toi','khach-mua-cua-toi','thong-ke-tin','don-vip-cua-toi','xac-thuc-tin','ho-so-moi-gioi','quan-ly-nha-tro','goi-moi-gioi-cua-toi','don-quang-ba-cua-toi','doi-tac-dich-vu-cua-toi','dang-dich-vu','mua-luot-day-tin','dang-ky-vip','dang-ky-goi-moi-gioi','trang-mau','tin-nhan','tim-kiem-da-luu','dang-nhieu-tin'];
- if(is_404()||(is_post_type_archive('nd_property')&&(ndvn_seo_has_noindex_params()||(ndvn_seo_archive_filters()&&!(int)($GLOBALS['wp_query']->found_posts??0))))||is_search()||(is_page()&&is_page($private))){
+ if(is_404()||(is_post_type_archive('nd_property')&&(ndvn_seo_has_noindex_params()||(ndvn_seo_archive_filters()&&!(int)($GLOBALS['wp_query']->found_posts??0))))||is_search()||(is_tax('nd_location')&&!(int)($GLOBALS['wp_query']->found_posts??0))||(is_page()&&is_page($private))){
   $robots['noindex']=true;$robots['follow']=true;unset($robots['max-image-preview']);
  }else{$robots['max-image-preview']='large';}
  return $robots;
@@ -186,3 +190,19 @@ add_action('init',function(){
  }
  wp_register_sitemap_provider('khuvuc',new NDVN_Area_Sitemap());
 },20);
+
+/* 3.3.13 – Trang khu vực /nd_location/…/ (phiếu 12/12 phòng Các tỉnh): tiêu đề "Nhà đất {Tỉnh} – …", mô tả có số tin + tên cũ sau sáp nhập,
+   canonical về trang danh sách lọc /nha-dat/?nd_location=… (hoặc ?nd_ward=…) – đúng URL đang có trong sitemap, tránh 2 trang trùng nội dung. */
+function ndvn_seo_loc_archive_url($t){
+ if(!$t||is_wp_error($t)||empty($t->slug))return '';
+ $base=get_post_type_archive_link('nd_property')?:home_url('/nha-dat/');
+ return add_query_arg(((int)$t->parent===0?'nd_location':'nd_ward'),$t->slug,$base);
+}
+/** Tên tỉnh cũ đã nhập vào tỉnh mới từ 01/07/2025. */
+function ndvn_seo_loc_old_names($t){
+ if(!$t||is_wp_error($t)||(int)$t->parent!==0)return ''; // chỉ trang tỉnh; phường/xã không ghi kèm để tránh hiểu sai
+ $map=['ho-chi-minh'=>'Bình Dương, Bà Rịa – Vũng Tàu','da-nang'=>'Quảng Nam','khanh-hoa'=>'Ninh Thuận','dong-nai'=>'Bình Phước','tay-ninh'=>'Long An','can-tho'=>'Sóc Trăng, Hậu Giang','hai-phong'=>'Hải Dương','lam-dong'=>'Đắk Nông, Bình Thuận','dak-lak'=>'Phú Yên','gia-lai'=>'Bình Định','quang-ngai'=>'Kon Tum','an-giang'=>'Kiên Giang','vinh-long'=>'Bến Tre, Trà Vinh','dong-thap'=>'Tiền Giang','ca-mau'=>'Bạc Liêu','bac-ninh'=>'Bắc Giang','hung-yen'=>'Thái Bình','ninh-binh'=>'Hà Nam, Nam Định','thai-nguyen'=>'Bắc Kạn','phu-tho'=>'Vĩnh Phúc, Hòa Bình','quang-tri'=>'Quảng Bình','lao-cai'=>'Yên Bái','tuyen-quang'=>'Hà Giang'];
+ $k=sanitize_title(remove_accents(str_replace(['Đ','đ'],['D','d'],$t->name)));$k=preg_replace('/^(tinh|thanh-pho|tp)-/','',$k);
+ return isset($map[$k])?'gồm '.$map[$k].' cũ':'';
+}
+

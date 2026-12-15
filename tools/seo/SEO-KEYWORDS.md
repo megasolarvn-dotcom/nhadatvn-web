@@ -126,7 +126,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] cách kiểm tra quy hoạch thửa đất TP.HCM (khu Bà Rịa – Vũng Tàu cũ) — tra ở đâu, hỏi cơ quan nào; dẫn nguồn chính thức (ưu tiên tuần 14/12)
 
 ## Cụm 5 – Giá & thị trường (trang đích: /thi-truong-bat-dong-san/)
-- [ ] giá đất Bà Rịa 2026 — góc "giá rao trên web theo phường" (Tam Long, Bà Rịa, Long Hương) từ tin thật, ghi rõ "giá rao"
+- [x] giá đất Bà Rịa 2026 — góc "giá rao trên web theo phường" (Tam Long, Bà Rịa, Long Hương) từ tin thật, ghi rõ "giá rao" — 15/12 https://nhadatvn.vn/2026/12/15/gia-dat-ba-ria-2026-gia-rao-19-tin-o-tam-long-ba-ria-long-huong/ (19 tin: Tam Long 13, Bà Rịa 4, Long Hương 2)
 - [ ] bảng giá đất TP.HCM mới (khu vực Bà Rịa – Vũng Tàu cũ)
 - [x] tên tỉnh thành mới sau sáp nhập và cách ghi địa chỉ trên sổ đỏ — 08/12 bài "Sổ đỏ sau sáp nhập tỉnh 2026" (chưa đối chiếu được link vì cổng trợ lý bị chặn 13/12)
 

@@ -437,11 +437,12 @@ final class NDVN_Intake_Analyzer {
  }
  /** Tên khu vực trước sáp nhập 7/2025 nhắc trong tin (vd "xã Hòa Long cũ (TP Bà Rịa)", "TP Bà Rịa cũ") – để người tìm theo tên cũ vẫn thấy. */
  static function old_area_label($a,$prov=''){
-  $txt=(string)($a['title']??'').' '.(string)($a['public']??'');$n=self::norm($txt);
+  $txt=(string)($a['title']??'')."\n".(string)($a['public']??'');$n=self::norm($txt);
   foreach(self::OLD_WARD_SEED as $k=>$v)if(preg_match('/(?<![a-z])'.preg_quote($k,'/').'(?![a-z])/',$n))return 'trước đây là '.preg_replace(['/\s+cũ\s*\(/u','/\)\s*$/u'],[', ',''],$v[2]);
-  if(preg_match('/(?<!\p{L})(TP\.?|Tp\.?|tp\.?|[Tt]hành phố|[Tt]hị xã|TX\.?|[Hh]uyện|[Qq]uận)\s+((?:\p{Lu}[\p{Ll}]*|\d{1,2})(?:\s+\p{Lu}[\p{Ll}]*){0,2})/u',$txt,$m)){
+  if(preg_match('/(?<!\p{L})(TP\.?|Tp\.?|tp\.?|[Tt]hành phố|[Tt]hị xã|TX\.?|[Hh]uyện|[Qq]uận)[ \t]+((?:\p{Lu}[\p{Ll}]*|\d{1,2})(?:[ \t]+\p{Lu}[\p{Ll}]*){0,2})/u',$txt,$m)){
    $pre=mb_strtolower(rtrim($m[1],'.'),'UTF-8');$pre=in_array($pre,['tp','thành phố'],true)?'TP':($pre==='tx'?'thị xã':$pre);
-   $nm=trim($m[2]);$nn=self::norm($nm);
+   $ws=preg_split('/[ \t]+/u',trim($m[2]));while(count($ws)>1&&in_array(mb_strtolower(end($ws),'UTF-8'),array_merge(self::COMMON_WORDS,['cần','bán','cho','thuê','mua','chính','chủ','gấp','nhà','đất']),true))array_pop($ws);
+   $nm=implode(' ',$ws);$nn=self::norm($nm);
    if(in_array($nn,['hcm','ho chi minh','ha noi','da nang','hai phong','can tho','hue'],true)||($prov!==''&&strpos(self::norm($prov),$nn)!==false))return '';
    if($pre==='quận'&&preg_match('/^\d/',$nm))$pre='Quận';
    return 'trước đây thuộc '.$pre.' '.$nm;

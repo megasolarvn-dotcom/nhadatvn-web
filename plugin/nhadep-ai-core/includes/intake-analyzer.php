@@ -380,15 +380,38 @@ final class NDVN_Intake_Analyzer {
   if($c!==''&&!preg_match('/<(?:p|div|ul|ol|li|h[1-6]|table|img|figure|!--)\b/i',$c)){$nc=self::tidy_body($c);if($nc!==''&&$nc!==$c)$d['post_content']=wp_slash($nc);}
   return $d;
  }
+ /** 3.38.8 "Bán Lô Đất Khu Tái Định Cư Cửa Ngõ" (hoa đầu mọi chữ) → chỉ hạ các từ thông dụng; giữ tên riêng, đầu câu. */
+ const COMMON_WORDS=['bán','cần','gấp','nắm','chủ','chính','lô','đất','nền','nhà','căn','hộ','khu','cửa','ngõ','mặt','tiền','tiện','ích','giá','rẻ','đẹp','tốt','sổ','hồng','đỏ','riêng','sẵn','hẻm','xe','hơi','ô','tô','thổ','cư','diện','tích','ngang','dài','rộng','tầng','lầu','trệt','phòng','ngủ','kinh','doanh','vị','trí','trung','tâm','gần','ngay','cho','thuê','biệt','thự','vườn','siêu','cực','chỉ','tỷ','triệu','hướng','mới','xây','nội','thất','dòng','đầu','tư','lớn','nở','hậu','góc','hai','view','sân','thượng','công','chứng','liền','kề','phố','đường','nhựa','bê','tông','cấp','4','đối','diện','bệnh','viện','trường','học','chợ','sầm','uất','an','ninh','yên','tĩnh','thoáng','mát','hiếm','có','một','không','và','với','của','tại','ở','sát','bên','cạnh','mua','ngợp','lỗ','thương','lượng','bớt','lộc','full','dân','sinh','sống','hiện','hữu','quy','hoạch','pháp','lý','rõ','ràng','vuông','vức','tái','định','phân','dự','án','trục','chính','chung','đô','thị','biển','sông','hồ','suối','núi','đồi','cảng','nghỉ','dưỡng','homestay','resort','trang','trại','kho','xưởng','văn','phòng','thành','tân','phường','xã'];
+ static function sentence_case($t){
+  $w=preg_split('/(\s+)/u',$t,-1,PREG_SPLIT_DELIM_CAPTURE);$words=array_values(array_filter($w,function($x){return preg_match('/^\p{L}{2,}/u',$x);}));
+  if(count($words)<4)return $t;$cap=count(array_filter($words,function($x){return preg_match('/^\p{Lu}\p{Ll}/u',$x);}));
+  if($cap/count($words)<0.6)return $t;
+  $prev='';$start=true;
+  foreach($w as $i=>$x){if($i%2){continue;}
+   if($x==='')continue;
+   $core=preg_replace('/[^\p{L}\d]+$/u','',$x);$low=mb_strtolower($core,'UTF-8');
+   $pair=$prev!==''?$prev.' '.$core:'';$place=$pair!==''&&(in_array(self::norm($pair),self::OLD_NAMES,true)||isset(self::OLD_WARD_SEED[self::norm($pair)])||self::is_known_place($pair));
+   $nx=$w[$i+2]??'';$nxc=preg_replace('/[^\p{L}\d]+$/u','',$nx);
+   $name=in_array($low,['văn','hồ','trung','an','hai','chính','yên','thành','mới','tân','sơn'],true)&&preg_match('/^\p{Lu}\p{Ll}*$/u',$nxc)&&!in_array(mb_strtolower($nxc,'UTF-8'),self::COMMON_WORDS,true)&&!preg_match('/[.,;:!?)]$/u',$x);
+   if(!$start&&!$place&&!$name&&preg_match('/^\p{Lu}\p{Ll}*$/u',$core)&&in_array($low,self::COMMON_WORDS,true))$w[$i]=$low.mb_substr($x,mb_strlen($core));
+   $prev=preg_match('/^\p{Lu}/u',$w[$i])&&$core===preg_replace('/[^\p{L}\d]+$/u','',$w[$i])?$core:'';
+   $start=(bool)preg_match('/[.!?:]$/u',$x)||preg_match('/^[–—\-|]$/u',$x)&&false;
+  }
+  return implode('',$w);
+ }
  static function tidy_title($t){
   $t=trim(preg_replace('/\s+/u',' ',$t));if($t==='')return $t;
   $t=preg_replace(['/([!?.,])\1+/u','/\s+([!?.,:;])/u','/^[\s\-–—*•.,:;!]+/u','/[\s\-–—*•,:;]+$/u'],['$1','$1','',''],$t);
   $t=preg_replace('/([\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}])\x{FE0F}?(?:\1\x{FE0F}?)+/u','$1',$t);          // 🔥🔥🔥🔥 → 🔥
+  // 3.38.8 Chữ viết né lọc "B.án", "B-ÁN", "chủB.án" → "bán"; chữ dính "chủBán" → "chủ Bán".
+  $t=preg_replace_callback('/(\p{Ll})?([bB])\s*[.\-*_]\s*([áÁ])\s*([nN])(?!\p{L})/u',function($m){$w=($m[2]==='B'&&!$m[1])?'Bán':'bán';return $m[1]!==''?$m[1].' '.$w:$w;},$t);
+  $t=preg_replace('/(?<=[\p{Ll}])(?=\p{Lu}\p{Ll})/u',' ',$t);
   $t=self::fix_caps($t);
+  $t=self::sentence_case($t);
   $t=self::recap_tokens($t); // 3.38.4: "bệnh viện bà rịa" → "Bà Rịa"
   $t=preg_replace('/(?<=\S )Trung Tâm(?= \p{Lu})/u','trung tâm',$t); // 3.38.5 sửa lỗi lượt trước
   $t=preg_replace('/(?<![\p{L}])(?:TP|Tp|tp)\s*\.?\s*(?:HCM|Hcm|hcm)(?![\p{L}])/u','TP.HCM',$t);
-  $t=preg_replace_callback('/(?<![\p{L}])(cmt8|brvt)(?![\p{L}])/iu',function($m){return mb_strtoupper($m[1],'UTF-8');},$t);
+  $t=preg_replace_callback('/(?<![\p{L}])(cmt8|brvt|tđc|tdc|kđt|kdt|kdc|kcn|ubnd|thcs|thpt|shr|qsdđ)(?![\p{L}])/iu',function($m){return mb_strtoupper($m[1],'UTF-8');},$t);
   $t=preg_replace_callback('/(?<![\p{L}\d.,])(\d{1,3})\s*(?:ty|tỷ|tỉ)\s*(\d{1,3})(?![\d\p{L}])/iu',function($m){return $m[1].' tỷ '.$m[2];},$t);
   $t=preg_replace('/(?<![\p{L}])(?:Tp|tp)(?=[ .]\s*\p{Lu})\.?/u','TP',$t);
   return mb_strtoupper(mb_substr($t,0,1),'UTF-8').mb_substr($t,1);
@@ -517,7 +540,7 @@ final class NDVN_Intake_Analyzer {
   if($r['price_text']!==''){$p=NhaDep_AI_Core::entered_price(NhaDep_AI_Quick_Intake::normalize_price($r['price_text']),(float)$r['area']);if(!empty($p['valid'])){$r['price']=(float)$p['total'];$r['per_m2']=!empty($p['per_m2']);}}
   // Tiêu đề: dòng có ý nghĩa đầu tiên, sạch emoji/hashtag, sửa chữ IN HOA.
   $title='';foreach(preg_split('/\n/u',$public) as $line){$line=trim(preg_replace('/^[\-\*•·.:\s]+/u','',$line));$line=preg_replace('/^(?i:bán gấp|ban gap|cần bán gấp|can ban gap|chính chủ|chinh chu)\s+(?:trong\s+\d+\s+\p{L}+\s*)?,?\s*/u','Bán gấp ',$line,1);if(mb_strlen(preg_replace('/[^\p{L}]/u','',$line))>=8){$title=$line;break;}}
-  $title=self::fix_caps(NhaDep_AI_Quick_Intake::auto_title($title?:$public));
+  $title=self::tidy_title(NhaDep_AI_Quick_Intake::auto_title($title?:$public)); // 3.38.8 chuẩn hóa đầy đủ như khi lưu tin
   $title=trim(preg_replace('/\[liên hệ[^\]]*\]/u','',$title));
   $title=preg_replace('/\s*\((?i:anh|chị|chú|cô|em|mr|ms|a\.|c\.)[^)]*\)\s*$/u','',$title);
   $title=preg_replace('/[\s,.;:\-–]*(?i:lh|liên hệ|lien he|gọi|zalo|đt|sđt|sdt|call|hotline)\b.*$/u','',$title);

@@ -8,7 +8,7 @@
  */
 if(!defined('ABSPATH'))exit;
 class NDVN_Retidy{
- const OPT='ndvn_retidy';const VER='3';const HOOK='ndvn_retidy_run';
+ const OPT='ndvn_retidy';const VER='4';const HOOK='ndvn_retidy_run';
  static function boot(){
   add_action(self::HOOK,[__CLASS__,'run']);
   add_action('init',function(){

@@ -399,7 +399,7 @@ final class NDVN_Intake_Analyzer {
   $pshow=$rent?($pt!==''&&class_exists('NhaDep_AI_Quick_Intake')?NhaDep_AI_Quick_Intake::normalize_price($pt):''):($price>0?self::money_vn($price):'');
   $raw=(string)($a['public']??'');$low=mb_strtolower($raw,'UTF-8');
   $dir='';if(preg_match('/hướng\s+(đông\s*nam|đông\s*bắc|tây\s*nam|tây\s*bắc|đông|tây|nam|bắc)(?!\p{L})/u',$low,$m))$dir=mb_convert_case(preg_replace('/\s+/u',' ',$m[1]),MB_CASE_TITLE,'UTF-8');
-  $street='';if(preg_match('/(?:mặt tiền|mt|đường)\s+((?:\p{Lu}[\p{Ll}\d]*\s?){2,4})/u',$raw,$m))$street=trim($m[1]);
+  $street='';if(preg_match('/(?<!\p{L})(?:[Mm]ặt tiền|MẶT TIỀN|MT|mt)[ \t]+(?:(?:đường|Đường)[ \t]+)?(\p{Lu}\p{Ll}*(?:[ \t]+(?:\p{Lu}\p{Ll}*|\d{1,3}(?!\d*\s*(?:m|tr|ty|tỷ)\b))){1,4})/u',$raw,$m))$street=trim($m[1]);
   // 1) Câu mở đầu – từ khóa chính
   $old=trim((string)($a['address_old']??''));
   if(!$ward&&$old!==''){$old=preg_replace('/^Phường\s/u','phường ',$old);$place=$old.' cũ'.($prov?' (nay thuộc '.$prov.')':'');$old='';}

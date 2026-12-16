@@ -262,7 +262,7 @@ final class NDVN_Intake_Analyzer {
   $a='';
   if(preg_match('/(?:^|\n|\s)(?i:địa chỉ|đ\/c|đc|dc|tọa lạc|toạ lạc|vị trí|vi tri)\s*[:\-]\s*([^\n]{4,160})/u',$text,$m))$a=$m[1];
   elseif(preg_match('/((?:(?i:số)\s*)?\d+[a-zA-Z]?(?:\/\d+[a-zA-Z]?)*\s+(?i:đường|đ\.|hẻm|hẻm số|kiệt|ngõ)?\s*\p{Lu}[\p{L}\d]*(?:\s+\p{Lu}[\p{L}\d]*){0,5})/u',$text,$m)&&preg_match('/(?i:đường|hẻm|kiệt|ngõ)|\d+\/\d+/u',$m[1].substr($text,0,0))&&!preg_match('/(?i:tỷ|triệu|m2|m²|pn|wc)/u',$m[1]))$a=$m[1];
-  elseif(preg_match('/((?i:mặt tiền đường|mt đường|đường|hẻm|kiệt|ngõ)\s+(?:số\s*)?\d*\s*\p{Lu}[\p{L}\d]*(?:\s+\p{Lu}[\p{L}\d]*){0,5})/u',$text,$m))$a=$m[1];
+  elseif(preg_match('/(?<![Cc]ửa )(?<!CỬA )((?i:mặt tiền đường|mt đường|đường|hẻm|kiệt|ngõ)[ \t]+(?:số[ \t]*)?\d*[ \t]*\p{Lu}[\p{L}\d]*(?:[ \t]+\p{Lu}[\p{L}\d]*){0,5})/u',$text,$m))$a=$m[1];
   $a=preg_replace('/\s*(?:[,;.(]|\s-\s).*$/u','',trim($a)); // chỉ phần trước dấu phẩy (phường/quận để mục khu vực)
   if(preg_match('/^(?i:xã|x\.|phường|p\.|thị trấn|tt\.?|huyện|quận|thị xã|tp\.?|thành phố|tỉnh)\s/u',$a))$a='';
   $a=preg_replace('/^\d+(?:[.,]\d+)?\s*m\s+/u','',$a);
@@ -382,6 +382,67 @@ final class NDVN_Intake_Analyzer {
  }
  /** 3.38.8 "Bán Lô Đất Khu Tái Định Cư Cửa Ngõ" (hoa đầu mọi chữ) → chỉ hạ các từ thông dụng; giữ tên riêng, đầu câu. */
  const COMMON_WORDS=['bán','cần','gấp','nắm','chủ','chính','lô','đất','nền','nhà','căn','hộ','khu','cửa','ngõ','mặt','tiền','tiện','ích','giá','rẻ','đẹp','tốt','sổ','hồng','đỏ','riêng','sẵn','hẻm','xe','hơi','ô','tô','thổ','cư','diện','tích','ngang','dài','rộng','tầng','lầu','trệt','phòng','ngủ','kinh','doanh','vị','trí','trung','tâm','gần','ngay','cho','thuê','biệt','thự','vườn','siêu','cực','chỉ','tỷ','triệu','hướng','mới','xây','nội','thất','dòng','đầu','tư','lớn','nở','hậu','góc','hai','view','sân','thượng','công','chứng','liền','kề','phố','đường','nhựa','bê','tông','cấp','4','đối','diện','bệnh','viện','trường','học','chợ','sầm','uất','an','ninh','yên','tĩnh','thoáng','mát','hiếm','có','một','không','và','với','của','tại','ở','sát','bên','cạnh','mua','ngợp','lỗ','thương','lượng','bớt','lộc','full','dân','sinh','sống','hiện','hữu','quy','hoạch','pháp','lý','rõ','ràng','vuông','vức','tái','định','phân','dự','án','trục','chính','chung','đô','thị','biển','sông','hồ','suối','núi','đồi','cảng','nghỉ','dưỡng','homestay','resort','trang','trại','kho','xưởng','văn','phòng','thành','tân','phường','xã'];
+ /** 3.38.9 Mô tả chuẩn SEO từ kết quả phân tích: câu mở đầu chứa từ khóa (nhu cầu + loại + khu vực + giá),
+  *  bảng thông tin chính, vị trí, rồi phần mô tả gốc đã làm sạch (bỏ SĐT, lời rao trống, dòng lặp). Chỉ dùng dữ kiện có trong tin. */
+ static function money_vn($v){$v=(float)$v;if($v>=1e9)return rtrim(rtrim(number_format($v/1e9,2,',','.'),'0'),',').' tỷ';if($v>=1e6)return rtrim(rtrim(number_format($v/1e6,1,',','.'),'0'),',').' triệu';return $v>0?number_format($v,0,',','.').' đ':'';}
+ static function num_vn($v){return rtrim(rtrim(number_format((float)$v,2,',','.'),'0'),',');}
+ static function seo_description($a){
+  $tn=function($id,$tax){$t=$id?get_term((int)$id,$tax):null;return ($t&&!is_wp_error($t))?$t->name:'';};
+  $tx=$tn($a['transaction']??0,'nd_transaction')?:'Bán';$rent=stripos(self::norm($tx),'thue')!==false;
+  $ty=$tn($a['type']??0,'nd_type');$tyl=$ty?mb_strtolower($ty,'UTF-8'):'nhà đất';
+  $ward=$tn($a['ward']??0,'nd_location');$prov=$tn($a['province']??0,'nd_location');
+  $wardS=preg_replace('/^(Phường|Xã|Thị trấn|Đặc khu)\s+/u','',$ward);
+  if(in_array($prov,['Hồ Chí Minh','Hà Nội','Đà Nẵng','Hải Phòng','Cần Thơ','Huế'],true))$prov='TP. '.$prov;
+  $place=trim(($ward?mb_strtolower(mb_substr($ward,0,mb_strlen($ward)-mb_strlen($wardS)),'UTF-8').$wardS:'').($ward&&$prov?', ':'').$prov);
+  $area=(float)($a['area']??0);$w=(float)($a['width']??0);$l=(float)($a['length']??0);
+  $pt=trim((string)($a['price_text']??''));$price=(float)($a['price']??0);
+  $pshow=$rent?($pt!==''&&class_exists('NhaDep_AI_Quick_Intake')?NhaDep_AI_Quick_Intake::normalize_price($pt):''):($price>0?self::money_vn($price):'');
+  $raw=(string)($a['public']??'');$low=mb_strtolower($raw,'UTF-8');
+  $dir='';if(preg_match('/hướng\s+(đông\s*nam|đông\s*bắc|tây\s*nam|tây\s*bắc|đông|tây|nam|bắc)(?!\p{L})/u',$low,$m))$dir=mb_convert_case(preg_replace('/\s+/u',' ',$m[1]),MB_CASE_TITLE,'UTF-8');
+  $street='';if(preg_match('/(?:mặt tiền|mt|đường)\s+((?:\p{Lu}[\p{Ll}\d]*\s?){2,4})/u',$raw,$m))$street=trim($m[1]);
+  // 1) Câu mở đầu – từ khóa chính
+  $old=trim((string)($a['address_old']??''));
+  if(!$ward&&$old!==''){$old=preg_replace('/^Phường\s/u','phường ',$old);$place=$old.' cũ'.($prov?' (nay thuộc '.$prov.')':'');$old='';}
+  $lead=$tx.' '.$tyl.($area>0?' '.self::num_vn($area).' m²':'').($street?' mặt tiền '.$street:'').($place?' tại '.$place:'');
+  if($old!=='')$lead.=' (khu vực '.$old.' cũ)';
+  $lead.=$pshow?', giá '.$pshow.'.':'.';
+  $out=[self::tidy_title($lead)];
+  // 2) Thông tin chính
+  $k=[];
+  if($area>0)$k[]='Diện tích: '.self::num_vn($area).' m²'.($w>0&&$l>0?' (ngang '.self::num_vn($w).' m × dài '.self::num_vn($l).' m)':'');
+  if(!empty($a['residential_area']))$k[]='Thổ cư: '.self::num_vn($a['residential_area']).' m²';elseif(!empty($a['land_note']))$k[]='Thổ cư: '.$a['land_note'];
+  if(!empty($a['frontage']))$k[]='Mặt tiền: '.self::num_vn($a['frontage']).' m';
+  if(!empty($a['road_width']))$k[]='Đường trước nhà: rộng '.self::num_vn($a['road_width']).' m';
+  $st=trim((!empty($a['floors'])?(int)$a['floors'].' tầng':'').(!empty($a['bedrooms'])?' · '.(int)$a['bedrooms'].' phòng ngủ':'').(!empty($a['bathrooms'])?' · '.(int)$a['bathrooms'].' WC':''),' ·');if($st!=='')$k[]='Kết cấu: '.$st;
+  if($dir)$k[]='Hướng: '.$dir;
+  if(!empty($a['legal']))$k[]='Pháp lý: '.mb_strtoupper(mb_substr($a['legal'],0,1),'UTF-8').mb_substr($a['legal'],1);
+  if($pshow)$k[]='Giá: '.$pshow.(!$rent&&$price>0&&$area>0?' (≈ '.self::money_vn($price/$area).'/m²)':'');
+  if($k)$out[]="Thông tin chính:\n• ".implode("\n• ",$k);
+  // 3) Vị trí
+  $loc=trim(str_replace("\n",' ',(string)($a['address']??'')));if(mb_strlen($loc)<6)$loc='';if($loc!==''&&$place&&mb_stripos($loc,$wardS?:'~')===false)$loc.=', '.$place;if($loc===''&&$place)$loc=($street?'Mặt tiền '.$street.', ':'').$place;
+  if($loc!=='')$out[]='Vị trí: '.$loc.'.';
+  // 4) Mô tả chi tiết – giữ ý của người đăng, bỏ lời rao trống/liên hệ/dòng chỉ nhắc lại giá
+  $lines=[];$seen=[];
+  foreach(preg_split('/\n+/u',$raw) as $ln){
+   $ln=preg_replace('/\[liên hệ[^\]]*\]/u','',$ln);
+   $ln=preg_replace('/(?<!\p{L})([bB])\s*[.\-*_]\s*([áÁ])\s*([nN])(?!\p{L})/u','$1$2$3',$ln);
+   $ln=trim(preg_replace('/^[\s\p{So}\p{Sk}\x{FE0F}•\-–*.:]+/u','',$ln));
+   $ln=trim(preg_replace('/[\s\p{So}\x{FE0F}]+$/u','',$ln));
+   if(mb_strlen($ln)<6)continue;$n=self::norm($ln);
+   if(preg_match('/^(lien he|lh|goi|call|zalo|inbox|ib|lam viec (voi )?chu|xem dat|xem nha|thien chi|mien trung gian|mtg|bao phi|phi moi gioi)/u',$n))continue;
+   if(preg_match('/^(gia|gia ban|gia ban nhanh|gia chao|gia thue)\b[^a-z]*[\d.,]+\s*(ty|trieu|tr)\b.{0,25}$/u',$n))continue;
+   $key=mb_substr($n,0,60);if(isset($seen[$key]))continue;$seen[$key]=1;
+   $ln=preg_replace('/[\s,.;:\-–]*(?i:liên hệ|lh|gọi|zalo|call|hotline|inbox|ib)(?:\s+(?i:ngay|em|anh|chị|chính chủ))?[\s.!:]*$/u','',$ln);if(mb_strlen(trim($ln))<6)continue;
+   $ln=self::tidy_title($ln);
+   if(!preg_match('/[.!?:;)]$/u',$ln))$ln.='.';
+   $lines[]=mb_strtoupper(mb_substr($ln,0,1),'UTF-8').mb_substr($ln,1);
+  }
+  // bỏ dòng đầu nếu chính là tiêu đề rao
+  if(count($lines)>1&&isset($a['title'])){$h=mb_substr(self::norm($a['title']),0,30);if($h!==''&&mb_strpos(self::norm(self::tidy_title($lines[0])),$h)===0)array_shift($lines);}
+  if($lines)$out[]="Mô tả chi tiết:\n".implode("\n",$lines);
+  $out[]=($rent?'Xem ảnh thực tế, vị trí trên bản đồ và liên hệ người cho thuê ngay trên tin này.':'Xem ảnh thực tế, vị trí trên bản đồ, tiện ích xung quanh và giá thị trường khu vực ngay trên tin này.');
+  return implode("\n\n",$out);
+ }
  static function sentence_case($t){
   $w=preg_split('/(\s+)/u',$t,-1,PREG_SPLIT_DELIM_CAPTURE);$words=array_values(array_filter($w,function($x){return preg_match('/^\p{L}{2,}/u',$x);}));
   if(count($words)<4)return $t;$cap=count(array_filter($words,function($x){return preg_match('/^\p{Lu}\p{Ll}/u',$x);}));
@@ -550,6 +611,7 @@ final class NDVN_Intake_Analyzer {
   // Thiếu gì
   foreach(['type'=>'Loại nhà đất','province'=>'Tỉnh/thành','price'=>'Giá','area'=>'Diện tích','src_phone'=>'SĐT người đăng'] as $k=>$label)if(empty($r[$k]))$r['missing'][]=$label;
   $r['doubts']=self::doubts($r,$text);
+  $r['seo_desc']=self::seo_description($r);
   return $r;
  }
 }

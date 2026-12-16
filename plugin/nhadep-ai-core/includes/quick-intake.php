@@ -175,7 +175,7 @@ final class NhaDep_AI_Quick_Intake {
   $q=['post_type'=>'nd_property','post_status'=>'any','fields'=>'ids','posts_per_page'=>1,'meta_query'=>['relation'=>'OR',['key'=>'_nd_source_fingerprint','value'=>$fingerprint]]];
   if($a['src_url'])$q['meta_query'][]=['key'=>'_nd_source_url','value'=>$a['src_url']];
   $dup=get_posts($q);if($dup)return ['id'=>(int)$dup[0],'dup'=>true];
-  $id=wp_insert_post(['post_type'=>'nd_property','post_status'=>'pending','post_title'=>$a['title'],'post_content'=>wpautop(esc_html(preg_replace('/\[liên hệ\s*([^\]]*)\]/u','$1',$a['public']))),'post_author'=>get_current_user_id()],true);
+  $id=wp_insert_post(['post_type'=>'nd_property','post_status'=>'pending','post_title'=>$a['title'],'post_content'=>wpautop(esc_html(preg_replace('/\[liên hệ\s*([^\]]*)\]/u','$1',($a['seo_desc']??'')?:$a['public']))),'post_author'=>get_current_user_id()],true);
   if(is_wp_error($id))return ['id'=>0,'dup'=>false];
   if($a['transaction'])wp_set_object_terms($id,[(int)$a['transaction']],'nd_transaction');
   if($a['type'])wp_set_object_terms($id,[(int)$a['type']],'nd_type');

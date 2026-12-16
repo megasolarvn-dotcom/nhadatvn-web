@@ -66,7 +66,7 @@ final class NDVN_Broker_Quick {
   $a=NDVN_Intake_Analyzer::analyze($raw);
   if($map!==''){$c=self::coords_from($map);if($c){$a['lat']=$c[0];$a['lng']=$c[1];$a['geo_source']='Link bản đồ';}}
   // Tin của môi giới: bỏ hẳn SĐT trong mô tả (khách liên hệ qua nút Gọi/Zalo của tin).
-  $desc=trim(preg_replace(['/\s*\[liên hệ [^\]]*\]/u','/[ \t]{2,}/u'],['',' '],$a['public']));
+  $desc=trim(preg_replace(['/\s*\[liên hệ [^\]]*\]/u','/[ \t]{2,}/u'],['',' '],$a['seo_desc']??''))?:trim(preg_replace(['/\s*\[liên hệ [^\]]*\]/u','/[ \t]{2,}/u'],['',' '],$a['public'])); // 3.38.9 mô tả chuẩn SEO
   $note=trim(($a['so_to']!==''||$a['so_thua']!==''?'Tờ '.($a['so_to']?:'?').' · Thửa '.($a['so_thua']?:'?'):'').($a['src_url']?"\nNguồn: ".$a['src_url']:'').(count($a['phones'])>1?"\nSĐT khác: ".implode(', ',array_slice($a['phones'],1)):''));
   $price=$a['price_text']!==''?NhaDep_AI_Quick_Intake::normalize_price($a['price_text']):'';
   $names=function($id,$tax){$t=$id?get_term((int)$id,$tax):null;return ($t&&!is_wp_error($t))?$t->name:'';};

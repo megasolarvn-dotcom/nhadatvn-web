@@ -8,7 +8,7 @@
  */
 if(!defined('ABSPATH'))exit;
 class NDVN_Retidy{
- const OPT='ndvn_retidy';const VER='4';const HOOK='ndvn_retidy_run';
+ const OPT='ndvn_retidy';const VER='5';const HOOK='ndvn_retidy_run';
  static function boot(){
   add_action(self::HOOK,[__CLASS__,'run']);
   add_action('init',function(){
@@ -36,10 +36,45 @@ class NDVN_Retidy{
   $wpdb->update($wpdb->posts,['post_title'=>$nt,'post_content'=>$nc],['ID'=>$id]);clean_post_cache($id);
   return true;
  }
+ /** 3.39.0 Viết lại MÔ TẢ tin cũ theo khung chuẩn SEO (như form phân tích). Bản gốc lưu ở _ndvn_desc_bak. Trả về true nếu có đổi. */
+ static function desc_one($id){
+  if(!class_exists('NDVN_Intake_Analyzer')||!method_exists('NDVN_Intake_Analyzer','seo_description'))return false;global $wpdb;
+  $p=get_post($id);if(!$p||$p->post_type!=='nd_property')return false;
+  $c=(string)$p->post_content;
+  if(strpos($c,'Thông tin chính:')!==false||get_post_meta($id,'_ndvn_desc_bak',true))return false;          // đã viết lại
+  if(preg_match('/<(?:img|table|figure|iframe|video|h[1-6])\b|<!--/i',$c))return false;                   // bài trình bày phức tạp: giữ nguyên
+  $html=(bool)preg_match('/<(?:p|br|div|li)\b/i',$c);
+  $txt=preg_replace(['/<br\s*\/?>/i','/<\/(?:p|div|li)>/i','/<li[^>]*>/i'],["\n","\n","• "],$c);
+  $txt=html_entity_decode(wp_strip_all_tags($txt,false),ENT_QUOTES,'UTF-8');
+  $txt=trim(preg_replace("/\n{3,}/","\n\n",str_replace("\r",'',$txt)));
+  $tid=function($tax,$pid){$t=get_the_terms($pid,$tax);return ($t&&!is_wp_error($t))?$t:[];};
+  $a=['title'=>(string)$p->post_title,'public'=>$txt];
+  $tx=$tid('nd_transaction',$id);$a['transaction']=$tx?(int)$tx[0]->term_id:0;
+  $ty=$tid('nd_type',$id);$a['type']=$ty?(int)$ty[0]->term_id:0;
+  $ward=0;$prov=0;
+  foreach($tid('nd_location',$id) as $t){$top=$t;$d=0;while($top->parent){$pp=get_term((int)$top->parent,'nd_location');if(!$pp||is_wp_error($pp))break;$top=$pp;$d++;}
+   if($d>0&&!$ward){$ward=(int)$t->term_id;$prov=(int)$top->term_id;}elseif($d===0&&!$prov)$prov=(int)$t->term_id;}
+  $a['ward']=$ward;$a['province']=$prov;
+  $g=function($k)use($id){return get_post_meta($id,'_nd_'.$k,true);};
+  foreach(['area','width','length','frontage','road_width','bedrooms','bathrooms','floors','residential_area'] as $k){$v=(float)$g($k);$a[$k]=$v>0?$v:0;}
+  foreach(['legal','land_note','address','address_old'] as $k)$a[$k]=trim((string)$g($k));
+  $price=(float)$g('price');if($g('price_display')==='negotiable')$price=0;
+  $rent=false;foreach($tx as $t){$n=mb_strtolower($t->name,'UTF-8');if(strpos($n,'thuê')!==false&&strpos($n,'cần thuê')===false)$rent=true;}
+  $a['price']=$price;$a['price_text']=($rent&&$price>0)?NDVN_Intake_Analyzer::money_vn($price).'/tháng':'';
+  $nc=trim((string)NDVN_Intake_Analyzer::seo_description($a));
+  if($nc===''||mb_strlen($nc)<40)return false;
+  if($html)$nc=wpautop(esc_html($nc));
+  if(trim($nc)===trim($c))return false;
+  update_post_meta($id,'_ndvn_desc_bak',['content'=>$c,'at'=>time()]);
+  $wpdb->update($wpdb->posts,['post_content'=>$nc],['ID'=>$id]);clean_post_cache($id);
+  return true;
+ }
+ /** Khôi phục mô tả gốc (dùng khi cần quay lại). */
+ static function desc_restore($id){$b=get_post_meta($id,'_ndvn_desc_bak',true);if(!is_array($b)||!isset($b['content']))return false;global $wpdb;$wpdb->update($wpdb->posts,['post_content'=>$b['content']],['ID'=>$id]);delete_post_meta($id,'_ndvn_desc_bak');clean_post_cache($id);return true;}
  static function web($s){
   global $wpdb;
   $ids=$wpdb->get_col($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type='nd_property' AND post_status IN ('publish','pending','draft','private') AND ID>%d ORDER BY ID ASC LIMIT 60",(int)$s['last']));
-  foreach($ids as $id){$s['last']=(int)$id;$s['web_seen']++;if(self::tidy_one((int)$id))$s['web_changed']++;}
+  foreach($ids as $id){$s['last']=(int)$id;$s['web_seen']++;$ch=self::tidy_one((int)$id);if(self::desc_one((int)$id)){$ch=true;$s['desc_changed']=($s['desc_changed']??0)+1;}if($ch)$s['web_changed']++;}
   if(count($ids)<60){$s['phase']=class_exists('NDVN_FB_Page')?'fb':'done';}
   update_option(self::OPT,$s,false);
   if($s['phase']==='done')self::finish($s);else self::next(30);
@@ -71,10 +106,10 @@ class NDVN_Retidy{
  }
  static function finish($s){
   if(!class_exists('NhaDep_AI_Notifications'))return;
-  $body='Tin trên web: đã rà '.(int)$s['web_seen'].', chuẩn hóa '.(int)$s['web_changed'].'. Bài Fanpage: đã rà '.(int)$s['fb_seen'].', sửa '.(int)$s['fb_changed'].($s['fb_err']?', lỗi '.(int)$s['fb_err'].' ('.mb_substr((string)$s['msg'],0,80).')':'').'.'.(($s['phase']??'')==='paused'?' Đã tạm dừng vì Facebook báo lỗi liên tiếp.':'');
+  $body='Tin trên web: đã rà '.(int)$s['web_seen'].', chuẩn hóa '.(int)$s['web_changed'].' (viết lại mô tả '.(int)($s['desc_changed']??0).'). Bài Fanpage: đã rà '.(int)$s['fb_seen'].', sửa '.(int)$s['fb_changed'].($s['fb_err']?', lỗi '.(int)$s['fb_err'].' ('.mb_substr((string)$s['msg'],0,80).')':'').'.'.(($s['phase']??'')==='paused'?' Đã tạm dừng vì Facebook báo lỗi liên tiếp.':'');
   foreach(get_users(['role'=>'administrator','fields'=>'ID']) as $a)NhaDep_AI_Notifications::add((int)$a,'crm','✅ Đã chuẩn hóa tin cũ',$body,class_exists('NhaDep_AI_Operations')?NhaDep_AI_Operations::page_url('fanpage'):home_url('/'));
  }
  /** Cho trợ lý / tab Fanpage xem tiến độ. */
- static function status(){$s=self::st();if(!$s)return null;return ['phase'=>$s['phase']??'','web_seen'=>(int)($s['web_seen']??0),'web_changed'=>(int)($s['web_changed']??0),'fb_seen'=>(int)($s['fb_seen']??0),'fb_changed'=>(int)($s['fb_changed']??0),'fb_err'=>(int)($s['fb_err']??0),'last_error'=>(string)($s['msg']??'')];}
+ static function status(){$s=self::st();if(!$s)return null;return ['phase'=>$s['phase']??'','web_seen'=>(int)($s['web_seen']??0),'web_changed'=>(int)($s['web_changed']??0),'desc_changed'=>(int)($s['desc_changed']??0),'fb_seen'=>(int)($s['fb_seen']??0),'fb_changed'=>(int)($s['fb_changed']??0),'fb_err'=>(int)($s['fb_err']??0),'last_error'=>(string)($s['msg']??'')];}
 }
 NDVN_Retidy::boot();

@@ -8,7 +8,7 @@
  */
 if(!defined('ABSPATH'))exit;
 class NDVN_Retidy{
- const OPT='ndvn_retidy';const VER='5';const HOOK='ndvn_retidy_run';
+ const OPT='ndvn_retidy';const VER='6';const HOOK='ndvn_retidy_run';
  static function boot(){
   add_action(self::HOOK,[__CLASS__,'run']);
   add_action('init',function(){
@@ -40,10 +40,14 @@ class NDVN_Retidy{
  static function desc_one($id){
   if(!class_exists('NDVN_Intake_Analyzer')||!method_exists('NDVN_Intake_Analyzer','seo_description'))return false;global $wpdb;
   $p=get_post($id);if(!$p||$p->post_type!=='nd_property')return false;
-  $c=(string)$p->post_content;
-  if(strpos($c,'Thông tin chính:')!==false||get_post_meta($id,'_ndvn_desc_bak',true))return false;          // đã viết lại
+  $cur=(string)$p->post_content;$bak=get_post_meta($id,'_ndvn_desc_bak',true);
+  // 3.39.1 Viết lại từ BẢN GỐC (nếu đã lưu) để không chồng khung cũ lên nhau.
+  $c=(is_array($bak)&&isset($bak['content']))?(string)$bak['content']:$cur;
+  if(!$bak&&strpos($c,'Thông tin chính:')!==false){                                                         // khung cũ của form 3.38.9: chỉ lấy phần mô tả chi tiết
+   if(!preg_match('/Mô tả chi tiết:(.*?)(?:Xem ảnh thực tế|$)/su',$c,$mm))return false;$c=trim($mm[1]);if($c==='')return false;$c=preg_replace('/^(?:<br\s*\/?>|\s)+/i','',$c);
+  }
   if(preg_match('/<(?:img|table|figure|iframe|video|h[1-6])\b|<!--/i',$c))return false;                   // bài trình bày phức tạp: giữ nguyên
-  $html=(bool)preg_match('/<(?:p|br|div|li)\b/i',$c);
+  $html=(bool)preg_match('/<(?:p|br|div|li)\b/i',$cur);
   $txt=preg_replace(['/<br\s*\/?>/i','/<\/(?:p|div|li)>/i','/<li[^>]*>/i'],["\n","\n","• "],$c);
   $txt=html_entity_decode(wp_strip_all_tags($txt,false),ENT_QUOTES,'UTF-8');
   $txt=trim(preg_replace("/\n{3,}/","\n\n",str_replace("\r",'',$txt)));
@@ -64,8 +68,8 @@ class NDVN_Retidy{
   $nc=trim((string)NDVN_Intake_Analyzer::seo_description($a));
   if($nc===''||mb_strlen($nc)<40)return false;
   if($html)$nc=wpautop(esc_html($nc));
-  if(trim($nc)===trim($c))return false;
-  update_post_meta($id,'_ndvn_desc_bak',['content'=>$c,'at'=>time()]);
+  if(trim($nc)===trim($cur))return false;
+  if(!$bak)update_post_meta($id,'_ndvn_desc_bak',['content'=>$cur,'at'=>time()]);
   $wpdb->update($wpdb->posts,['post_content'=>$nc],['ID'=>$id]);clean_post_cache($id);
   return true;
  }

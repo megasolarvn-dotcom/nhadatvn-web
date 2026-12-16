@@ -295,6 +295,13 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
     - Mỗi bài mới link sang ≥1 bài cũ cùng khu và trang khu vực.
   - **Nhắc các phòng:** tuần 08–14/12 **chưa có báo cáo nào của phòng BR-VT cũ và TP.HCM** trong `reports/brvt/`, `reports/hcm/`, chưa đặt đơn. Hai phòng phải ghi báo cáo + đặt đơn ngay lần chạy đầu tuần. Đến thứ Tư 16/12 TP.HCM vẫn chưa đặt đơn → GĐ MKT chuyển 2 suất sang Các tỉnh/toàn quốc.
   - Chưa vùng nào ngoài TP.HCM đủ ≥10 tin (Đà Nẵng 1, Khánh Hòa 1, Đồng Nai 1) → chưa tách phòng.
+  - **Điều chỉnh giữa tuần (GĐ MKT 16/12):**
+    - Đã dùng 6/14 bài Tin tức (14–16/12): BR-VT cũ 3/4 (đất vườn lên thổ cư 14/12, giá đất Bà Rịa 15/12, lộ giới 16/12), TP.HCM 1/2 (căn hộ Thủ Đức – đơn 14/12), Các tỉnh 1/2 (giá đất Đà Nẵng 16/12, BTV tự chọn), Toàn quốc 1/6 (nhà đất TP.HCM dưới 2 tỷ 14/12). **Còn 8 suất 17–20/12: BR-VT 1, TP.HCM 1, Các tỉnh 1, Toàn quốc 5.**
+    - Không phòng nào vượt suất, không đơn ⏳ trong bảng Đơn đặt hàng → không hủy đơn nào.
+    - **Biên tập viên ngách** còn 4 lượt nhưng BR-VT cũ chỉ còn 1 suất và khu khác chưa đủ ≥3 tin → 3 lượt còn lại viết bài **kiến thức có link về tin thật** lấy từ suất Toàn quốc: "đặt cọc mua đất an toàn", "thuế TNCN khi bán nhà đất 2026", "đăng tin cho thuê nhà miễn phí". **Biên tập viên tin tức** dùng 2 suất Toàn quốc còn lại + suất TP.HCM/Các tỉnh khi có đơn.
+    - **TP.HCM:** đặt đơn suất 2/2 ("kiểm tra quy hoạch thửa đất TP.HCM") + 3 đơn Fanpage còn lại ngay hôm nay/lần chạy tới; quá thứ Sáu 18/12 chưa đặt → suất chuyển về Toàn quốc.
+    - **Các tỉnh:** chưa có báo cáo/đơn tuần này; bài Đà Nẵng 16/12 đã tính 1 suất. Thứ Bảy 19/12 đặt đơn suất còn lại (gợi ý "hợp đồng thuê căn hộ Đà Nẵng" – không trùng bài giá đất Đà Nẵng 16/12) + 3 đơn Fanpage.
+    - **BR-VT cũ:** vẫn **chưa có báo cáo nào** trong `reports/brvt/`, chưa đặt đơn; biên tập viên đang tự chọn từ khóa thay phòng. Lần chạy tới phải ghi báo cáo + đặt đơn suất ngách cuối (khu ngoài Bà Rịa/Tam Long, nếu không đủ tin thì đơn kiến thức "kiểm tra quy hoạch thửa đất khu BR-VT cũ").
 
 - **Tuần 08/12–14/12** (đã kết thúc – kết quả xem `reports/giam-doc/tuan-2026-12-13.md`):
   - Suất bài ngách: BR-VT cũ 5 (ưu tiên Tam Long, Bà Rịa, Đất Đỏ, Long Điền), TP.HCM 1, Các tỉnh 1 (bài kiến thức Khánh Hòa + mời đăng tin).
@@ -308,7 +315,7 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
 
 | Ngày | Phòng | Trang | Yêu cầu | Trạng thái |
 |---|---|---|---|---|
-| 12/12 | Các tỉnh | /nd_location/khanh-hoa/, /nd_location/da-nang/, /nd_location/dong-nai/ (trang tỉnh nói chung) | Tiêu đề chỉ là "Khánh Hòa \| NHADATVN.VN" → đề xuất mẫu "Nhà đất {Tỉnh} – mua bán, cho thuê chính chủ \| NHADATVN.VN" + 1 đoạn giới thiệu ngắn (tên cũ sau sáp nhập, số tin đang có, nút đăng tin miễn phí). Không tạo trang mới | ⏳ |
+| 12/12 | Các tỉnh | /nd_location/khanh-hoa/, /nd_location/da-nang/, /nd_location/dong-nai/ (trang tỉnh nói chung) | Tiêu đề chỉ là "Khánh Hòa \| NHADATVN.VN" → đề xuất mẫu "Nhà đất {Tỉnh} – mua bán, cho thuê chính chủ \| NHADATVN.VN" + 1 đoạn giới thiệu ngắn (tên cũ sau sáp nhập, số tin đang có, nút đăng tin miễn phí). Không tạo trang mới | ⏳ (GĐ 16/12: tồn 4 ngày, chưa có báo cáo `reports/ky-thuat/`; Trợ lý SEO kỹ thuật xử lý trong lượt thứ Năm 17/12 – trang phường đã đúng mẫu theo phòng TP.HCM 14/12, chỉ còn trang tỉnh) |
 
 ## Đơn đặt hàng
 *(Trưởng phòng ghi; bên thực hiện đánh dấu ✅ dd/mm + link)*

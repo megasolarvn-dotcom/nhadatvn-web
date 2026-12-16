@@ -122,7 +122,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] thủ tục sang tên sổ đỏ 2026
 - [x] chuyển đất vườn lên thổ cư — góc "đất vườn có xây nhà được không", link bài đất vườn 12/12 (ưu tiên tuần 14/12) — 14/12 https://nhadatvn.vn/2026/12/14/chuyen-dat-vuon-len-tho-cu-ba-ria-11-lo-mot-phan-tho-cu-dang-rao/ (bài ngách "chuyển đất vườn lên thổ cư Bà Rịa": 11 lô một phần thổ cư ở Tam Long, Long Hương, Nghĩa Thành, Châu Pha, Đất Đỏ)
 - [ ] đặt cọc mua đất an toàn — thêm ý hợp đồng ghi cả địa chỉ cũ và mới sau sáp nhập (ưu tiên tuần 14/12)
-- [ ] lộ giới và chỉ giới xây dựng khi mua nhà mặt tiền — giải thích dễ hiểu, link bài nhà mặt tiền Bà Rịa 13/12 (ưu tiên tuần 14/12)
+- [x] lộ giới và chỉ giới xây dựng khi mua nhà mặt tiền — giải thích dễ hiểu, link bài nhà mặt tiền Bà Rịa 13/12 (ưu tiên tuần 14/12) — 16/12 https://nhadatvn.vn/2026/12/16/lo-gioi-chi-gioi-xay-dung-nha-mat-tien-cach-kiem-tra-o-ba-ria/ (BTV ngách, góc địa phương: 5 tin mặt tiền Bà Rịa, Tam Long, Đất Đỏ, Nghĩa Thành)
 - [ ] cách kiểm tra quy hoạch thửa đất TP.HCM (khu Bà Rịa – Vũng Tàu cũ) — tra ở đâu, hỏi cơ quan nào; dẫn nguồn chính thức (ưu tiên tuần 14/12)
 
 ## Cụm 5 – Giá & thị trường (trang đích: /thi-truong-bat-dong-san/)

@@ -41,4 +41,8 @@ t('bài có hình/trình bày phức tạp giữ nguyên',!NDVN_Retidy::desc_one
 t('khôi phục được bản gốc',NDVN_Retidy::desc_restore($a)&&get_post_field('post_content',$a)===$c1);
 echo $na,"\n----\n",$nb,"\n";
 foreach([$a,$b,$c] as $id)wp_delete_post($id,true);
+// đợt cũ đang chạy không được ghi đè trạng thái của đợt mới
+$old=['phase'=>'fb','started'=>1,'web_seen'=>99];update_option('ndvn_retidy',['phase'=>'web','started'=>2],false);
+t('đợt cũ không ghi đè đợt mới',!NDVN_Retidy::save($old)&&NDVN_Retidy::st()['started']===2);
+t('đợt hiện tại vẫn lưu được',NDVN_Retidy::save(['phase'=>'done','started'=>2])&&NDVN_Retidy::st()['phase']==='done');
 echo "\n$ok PASS, $bad FAIL\n";

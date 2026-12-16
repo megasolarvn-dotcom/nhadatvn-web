@@ -8,7 +8,7 @@
  */
 if(!defined('ABSPATH'))exit;
 class NDVN_Retidy{
- const OPT='ndvn_retidy';const VER='7';const HOOK='ndvn_retidy_run';
+ const OPT='ndvn_retidy';const VER='8';const HOOK='ndvn_retidy_run';
  static function boot(){
   add_action(self::HOOK,[__CLASS__,'run']);
   add_action('init',function(){
@@ -19,6 +19,8 @@ class NDVN_Retidy{
   },30);
  }
  static function st(){$s=get_option(self::OPT,[]);return is_array($s)?$s:[];}
+ /** Lưu trạng thái – trừ khi trong lúc chạy đã có đợt mới bắt đầu (tránh đợt cũ ghi đè). */
+ static function save($s){wp_cache_delete(self::OPT,'options');wp_cache_delete('alloptions','options');$cur=get_option(self::OPT,[]);if(is_array($cur)&&(int)($cur['started']??0)!==(int)($s['started']??0))return false;update_option(self::OPT,$s,false);return true;}
  static function next($sec){if(!wp_next_scheduled(self::HOOK))wp_schedule_single_event(time()+$sec,self::HOOK);}
  static function run(){
   $s=self::st();if(!$s||($s['phase']??'')==='done')return;
@@ -80,7 +82,7 @@ class NDVN_Retidy{
   $ids=$wpdb->get_col($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type='nd_property' AND post_status IN ('publish','pending','draft','private') AND ID>%d ORDER BY ID ASC LIMIT 60",(int)$s['last']));
   foreach($ids as $id){$s['last']=(int)$id;$s['web_seen']++;$ch=self::tidy_one((int)$id);if(self::desc_one((int)$id)){$ch=true;$s['desc_changed']=($s['desc_changed']??0)+1;}if($ch)$s['web_changed']++;}
   if(count($ids)<60){$s['phase']=class_exists('NDVN_FB_Page')?'fb':'done';}
-  update_option(self::OPT,$s,false);
+  if(!self::save($s))return;
   if($s['phase']==='done')self::finish($s);else self::next(30);
  }
  static function fb($s){
@@ -103,9 +105,9 @@ class NDVN_Retidy{
    }
    $s['streak']=0;$m['fx']=time();$m['fxv']=self::VER;update_post_meta($id,$r->meta_key,$m);
   }
-  if($s['streak']>=5){$s['phase']='paused';update_option(self::OPT,$s,false);self::finish($s);return;}
+  if($s['streak']>=5){$s['phase']='paused';if(self::save($s))self::finish($s);return;}
   if(count($rows)<40&&$edits<8)$s['phase']='done';
-  update_option(self::OPT,$s,false);
+  if(!self::save($s))return;
   if($s['phase']==='done')self::finish($s);else self::next($edits?180:20);
  }
  static function finish($s){
@@ -114,6 +116,6 @@ class NDVN_Retidy{
   foreach(get_users(['role'=>'administrator','fields'=>'ID']) as $a)NhaDep_AI_Notifications::add((int)$a,'crm','✅ Đã chuẩn hóa tin cũ',$body,class_exists('NhaDep_AI_Operations')?NhaDep_AI_Operations::page_url('fanpage'):home_url('/'));
  }
  /** Cho trợ lý / tab Fanpage xem tiến độ. */
- static function status(){$s=self::st();if(!$s)return null;return ['phase'=>$s['phase']??'','web_seen'=>(int)($s['web_seen']??0),'web_changed'=>(int)($s['web_changed']??0),'desc_changed'=>(int)($s['desc_changed']??0),'fb_seen'=>(int)($s['fb_seen']??0),'fb_changed'=>(int)($s['fb_changed']??0),'fb_err'=>(int)($s['fb_err']??0),'last_error'=>(string)($s['msg']??'')];}
+ static function status(){$s=self::st();if(!$s)return null;return ['ver'=>(string)get_option('ndvn_retidy_v'),'code_ver'=>self::VER,'started'=>(int)($s['started']??0),'phase'=>$s['phase']??'','web_seen'=>(int)($s['web_seen']??0),'web_changed'=>(int)($s['web_changed']??0),'desc_changed'=>(int)($s['desc_changed']??0),'fb_seen'=>(int)($s['fb_seen']??0),'fb_changed'=>(int)($s['fb_changed']??0),'fb_err'=>(int)($s['fb_err']??0),'last_error'=>(string)($s['msg']??'')];}
 }
 NDVN_Retidy::boot();

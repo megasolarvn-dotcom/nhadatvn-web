@@ -64,7 +64,9 @@ final class NDVN_App_Editor {
   $gal=array_values(array_filter(array_map('absint',(array)get_post_meta($id,'_nd_gallery',true))));$thumb=(int)get_post_thumbnail_id($id);if($thumb&&!in_array($thumb,$gal,true))array_unshift($gal,$thumb);
   echo '<section class="nd-ops-panel"><h3>Hình ảnh ('.count($gal).')</h3>';
   if($gal){echo '<div class="ndae-photos">';foreach($gal as $a){$u=wp_get_attachment_image_url($a,'thumbnail');if(!$u)continue;echo '<div class="ndae-photo"><img src="'.esc_url($u).'" alt="" loading="lazy"><label class="ndae-cover"><input type="radio" name="cover" value="'.$a.'"'.checked($thumb,$a,false).'> Ảnh bìa</label><label class="ndae-del"><input type="checkbox" name="remove[]" value="'.$a.'"> Xóa</label></div>';}echo '</div>';}
-  if($gal&&class_exists('NDVN_Photo_Redact'))echo NDVN_Photo_Redact::link($id);echo '<label class="ndae-upload">📷 Thêm ảnh<input type="file" name="photos[]" accept="image/*" multiple></label></section>';
+  if($gal&&class_exists('NDVN_Photo_Redact'))echo NDVN_Photo_Redact::link($id);echo '<label class="ndae-upload">📷 Thêm ảnh<input type="file" name="photos[]" accept="image/*" multiple></label>';
+  if(class_exists('NDVN_YouTube'))echo '<input type="hidden" name="video_ok_present" value="1"><label class="ndae-inline"><input type="checkbox" name="video_ok" value="1"'.checked($g('_nd_video_ok'),'1',false).'> Chủ tin <b>đồng ý</b> cho dùng ảnh tin này làm video giới thiệu trên kênh YouTube của web</label>'.(($ym=get_post_meta($id,'_ndvn_yt',true))&&!empty($ym['id'])?' <a href="https://youtu.be/'.esc_attr($ym['id']).'" target="_blank">▶ Xem video đã đăng</a>':'');
+  echo '</section>';
   // Nguồn tin nội bộ
   echo '<section class="nd-ops-panel ndae-private"><h3>Nguồn tin (nội bộ – không công khai)</h3><div class="ndae-grid"><label>Tên người gửi<input name="src_name" value="'.esc_attr($g('_nd_private_owner_name')).'"></label><label>SĐT người gửi<input name="src_phone" inputmode="tel" value="'.esc_attr($g('_nd_private_owner_phone')).'"></label><label>Số tờ<input name="so_to" value="'.esc_attr($g('_nd_so_to')).'"></label><label>Số thửa<input name="so_thua" value="'.esc_attr($g('_nd_so_thua')).'"></label><label class="ndae-wide">Link nguồn<input type="url" name="src_url" value="'.esc_attr($g('_nd_source_url')).'"></label><label class="ndae-wide">Ghi chú<textarea name="src_note" rows="2">'.esc_textarea($g('_nd_private_owner_note')).'</textarea></label></div>';
   $raw=$g('_nd_source_raw');if($raw)echo '<details><summary>Nội dung gốc khi nhập</summary><pre class="ndae-raw">'.esc_html($raw).'</pre></details>';
@@ -89,6 +91,7 @@ final class NDVN_App_Editor {
   if($in('negotiable_present')){if($in('negotiable'))$mode='negotiable';elseif($mode==='negotiable')$mode=get_post_meta($id,'_nd_price_input_unit',true)==='per_m2'?'per_m2':'auto';}
   if($mode!==$mode_old&&in_array($mode,['auto','total','per_m2','negotiable'],true))update_post_meta($id,'_nd_price_display',$mode);
   foreach(['width','length','frontage','road_width','bedrooms','bathrooms'] as $k){$v=trim((string)$in($k));if($v==='')delete_post_meta($id,'_nd_'.$k);else update_post_meta($id,'_nd_'.$k,max(0,(float)str_replace(',','.',$v)));}
+  if($in('video_ok_present')){if($in('video_ok'))update_post_meta($id,'_nd_video_ok','1');else delete_post_meta($id,'_nd_video_ok');}
   update_post_meta($id,'_nd_legal',$txt('legal',200));update_post_meta($id,'_nd_address',$txt('address',255));
   if(trim((string)$in('phone'))!==(string)get_post_meta($id,'_nd_phone',true)){$ph=preg_replace('/[^\d+]/','',(string)$in('phone'));update_post_meta($id,'_nd_phone',mb_substr($ph,0,15));} /* fix-qa: keep formatting unless changed */
   if($in('clear_geo')){delete_post_meta($id,'_nd_lat');delete_post_meta($id,'_nd_lng');}

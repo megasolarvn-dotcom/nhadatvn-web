@@ -2,7 +2,7 @@
 /**
  * Plugin Name: NHADATVN.VN Core
  * Description: Quan ly bat dong san, bo loc, tiep nhan khach hang va dang tin cho WordPress.
- * Version: 3.39.5
+ * Version: 3.40.0
  * Requires PHP: 7.4
  * Text Domain: nhadep-ai
  */
@@ -524,6 +524,7 @@ require_once __DIR__.'/includes/login-screen.php';
 require_once __DIR__.'/includes/mail-smtp.php';
 require_once __DIR__.'/includes/demand-insights.php';
 require_once __DIR__.'/includes/facebook-page.php';
+require_once __DIR__.'/includes/youtube.php';
 require_once __DIR__.'/includes/social-login.php';
 require_once __DIR__.'/includes/messenger-notify.php';
 require_once __DIR__.'/includes/retidy.php';

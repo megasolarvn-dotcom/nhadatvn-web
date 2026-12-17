@@ -34,6 +34,9 @@
    var on=!!s&&Notification.permission==='granted';bell.classList.toggle('is-on',on);
    bell.querySelector('span').textContent=on?'Đã bật thông báo':(C.staff?'Bật thông báo quản lý':'Nhận '+((C.topics&&C.topics.label)||'tin mới'));
    bell.setAttribute('aria-pressed',on?'true':'false');
+   // Đã bật thì không cần chuông nữa: lúc mở trang thì ẩn luôn, vừa bật xong thì ẩn sau 2,5 giây.
+   if(on){var b0=bell;bell=null;setTimeout(function(){b0.classList.remove('is-in');setTimeout(function(){b0.remove();},400);},b0.dataset.fresh?0:2500);}
+   else if(bell)delete bell.dataset.fresh;
   });
  }
  function showBell(){
@@ -43,7 +46,7 @@
   document.body.appendChild(bell);
   bell.querySelector('.ndvn-pwa-bell-main').addEventListener('click',function(){if(bell.classList.contains('is-on'))unsubscribe();else subscribe();});
   bell.querySelector('.ndvn-pwa-bell-x').addEventListener('click',function(){LS.set('ndvn_bell_hide',String(Date.now()));bell.remove();bell=null;});
-  refreshBell();setTimeout(function(){bell&&bell.classList.add('is-in')},30);
+  bell.dataset.fresh='1';refreshBell();setTimeout(function(){bell&&bell.classList.add('is-in')},30);
  }
  // Hiện chuông: ngay ở trang điều hành / danh sách / chi tiết tin; trang khác sau khi cuộn.
  var path=location.pathname;

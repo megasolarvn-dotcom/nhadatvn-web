@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- Mẫu video dọc 1080x1920 của Xưởng video NHADATVN. Dữ liệu: data.js (window.D) do factory.py tạo. render(t) vẽ khung hình tại giây t. -->
+<style>
+:root{--teal:#008e83;--navy:#0c243d;--gold:#ffb703;--blue:#1a73e8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:'Be Vietnam Pro','DejaVu Sans',sans-serif;color:#fff}
+.sc{position:absolute;inset:0;overflow:hidden;opacity:0;display:none}
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.blur{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(30px) brightness(.55)}
+.fit{position:absolute;left:0;right:0;top:260px;width:100%;height:1080px;object-fit:contain}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 42%,rgba(4,18,32,.93) 80%)}
+.brand{position:absolute;top:70px;left:60px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:38px;z-index:20}
+.brand i{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:16px;background:var(--teal);font-style:normal;font-size:36px}
+.brand span{text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border-radius:12px;padding:8px 20px;font-size:34px}
+.h1{font-weight:900;font-size:84px;line-height:1.05;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+.h2{font-weight:700;font-size:46px;line-height:1.25}
+.price{display:inline-flex;align-items:baseline;gap:12px;background:var(--teal);border-radius:24px;padding:14px 32px;font-weight:900;font-size:96px;box-shadow:0 18px 50px rgba(0,142,131,.45)}
+.price small{font-size:40px;font-weight:700;opacity:.92}
+.cap{position:absolute;left:60px;right:60px}
+.card{background:rgba(255,255,255,.96);color:var(--navy);border-radius:26px;padding:22px 30px;display:flex;align-items:center;gap:22px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.card .ic{font-size:56px;width:80px;text-align:center}
+.card b{display:block;font-size:48px;font-weight:800;line-height:1.1}
+.card span{font-size:30px;color:#4a5b6b;font-weight:500}
+.mapwrap{position:absolute;inset:0;background:#e9eef0}
+.mapimg{position:absolute;left:0;top:0;transform-origin:0 0;filter:saturate(.8) brightness(1.03)}
+.pin{position:absolute;width:0;height:0;z-index:5}
+.pin .p{position:absolute;left:-46px;top:-118px;width:92px;height:118px}
+.pin .pulse{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;background:rgba(0,142,131,.28)}
+.chip{position:absolute;background:#fff;color:var(--navy);border-radius:999px;padding:12px 26px;font-weight:700;font-size:32px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;max-width:960px;overflow:hidden;text-overflow:ellipsis}
+.topbar{position:absolute;top:0;left:0;right:0;height:320px;background:linear-gradient(180deg,rgba(4,18,32,.85),rgba(4,18,32,0))}
+svg.routes{position:absolute;inset:0;width:1080px;height:1920px;z-index:4}
+.poi{position:absolute;z-index:6;transform:translate(-50%,-50%)}
+.poi .dot{width:62px;height:62px;border-radius:50%;background:#fff;border:5px solid var(--blue);display:grid;place-items:center;font-size:32px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.list{position:absolute;left:40px;right:40px;bottom:150px;background:rgba(255,255,255,.97);border-radius:30px;padding:24px 34px;color:var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.list h3{font-size:38px;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+.list h3 small{font-size:23px;color:#6b7b8b;font-weight:500}
+.row{display:flex;align-items:center;gap:16px;font-size:31px;padding:8px 0;border-top:1px solid #e6edf0}
+.row .ic{font-size:34px;width:48px}
+.row .nm{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ds{font-weight:800;color:var(--teal)}
+.row .tm{font-size:25px;color:#6b7b8b;width:150px;text-align:right}
+.bg-navy{position:absolute;inset:0;background:radial-gradient(1200px 900px at 80% 0%,#0f5c63 0%,#0c243d 55%,#071526 100%)}
+.bar{margin:24px 0}
+.bar .lab{display:flex;justify-content:space-between;font-size:33px;font-weight:600;margin-bottom:10px}
+.bar .tr{height:58px;border-radius:14px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar .fl{height:100%;border-radius:14px;width:0}
+.note{font-size:26px;color:#a9c0cf;line-height:1.45}
+.verdict{display:inline-block;margin-top:30px;background:#e8f7f1;color:#0f5c4d;font-weight:800;font-size:40px;border-radius:18px;padding:14px 26px}
+.attr{position:absolute;right:16px;bottom:12px;font-size:20px;color:#334;background:rgba(255,255,255,.8);padding:3px 10px;border-radius:8px;z-index:30}
+.sub{position:absolute;left:60px;right:60px;bottom:64px;text-align:center;z-index:40}
+.sub span{display:inline;background:rgba(0,0,0,.62);color:#fff;font-size:36px;font-weight:600;line-height:1.55;padding:6px 16px;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.prog{position:absolute;left:0;top:0;height:8px;background:var(--gold);z-index:50}
+.qr{margin:56px auto 0;width:440px;height:440px;background:#fff;border-radius:34px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.qr img{width:100%;height:100%;image-rendering:pixelated}
+</style></head><body>
+<div id="stage"></div>
+<div class="brand" id="brand"><i>🏠</i><span>NHADATVN.VN</span></div>
+<div class="sub" id="sub"><span id="subt"></span></div>
+<div class="prog" id="prog"></div>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const out=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PIN='<svg class="p" viewBox="0 0 92 118"><path d="M46 4C23 4 6 21 6 43c0 30 40 70 40 70s40-40 40-70C86 21 69 4 46 4z" fill="#008e83" stroke="#fff" stroke-width="6"/><circle cx="46" cy="43" r="15" fill="#fff"/></svg>';
+const SC=[];let T=0;
+function add(id,dur,html,anim,sub){const a=T?T-.4:0;const b=a+dur;SC.push({id,a,b,anim,sub});T=b;
+ const d=document.createElement('div');d.className='sc';d.id=id;d.innerHTML=html;$('stage').appendChild(d);}
+function place(img,cx,cy,s){const w=img.naturalWidth||parseFloat(img.dataset.w),h=img.naturalHeight||parseFloat(img.dataset.h);img.style.transform=`translate(${cx-w*s/2}px,${cy-h*s/2}px) scale(${s})`;}
+// 1) Mở đầu
+add('hook',5.6,`<img class="full" id="hk" src="${D.images[0]}"><div class="shade"></div>
+ <div class="cap" style="bottom:300px"><div class="tag" id="hkt">${esc(D.tag)}</div>
+ <div class="h1" style="margin-top:24px" id="hkh">${esc(D.headline)}</div>
+ <div class="h2" style="margin-top:20px;color:#d7ecf0" id="hks">📍 ${esc(D.place)}</div>
+ ${D.price_big?`<div style="margin-top:30px" id="hkp"><span class="price">${esc(D.price_big[0])} <small>${esc(D.price_big[1])}</small></span></div>`:'<div id="hkp"></div>'}</div>`,
+ (t,a,b)=>{$('hk').style.transform=`scale(${1.16-0.1*seg(t,a,b)})`;$('hkt').style.transform=`translateX(${-800*(1-out(seg(t,a+.2,a+.9)))}px)`;
+  $('hkh').style.opacity=out(seg(t,a+.5,a+1.3));$('hkh').style.transform=`translateY(${60*(1-out(seg(t,a+.5,a+1.3)))}px)`;$('hks').style.opacity=out(seg(t,a+1.2,a+1.9));
+  $('hkp').style.transformOrigin='left center';$('hkp').style.transform=`scale(${back(seg(t,a+1.8,a+2.5))})`;},D.sub_hook);
+// 2) Bay từ trên cao xuống vị trí
+if(D.maps&&D.maps.length){add('fly',7.4,`<div class="mapwrap">${D.maps.map(m=>`<img class="mapimg" id="m${m.z}" src="${m.src}" data-w="${m.w}" data-h="${m.h}">`).join('')}</div><div class="topbar"></div>
+ <div class="pin" id="fpin" style="left:540px;top:960px"><div class="pulse" id="fpul"></div>${PIN}</div>
+ <div class="cap" style="top:190px"><div class="h2" style="font-size:56px;font-weight:800">📍 Vị trí trên bản đồ</div></div>
+ ${(D.chips||[]).map((c,i)=>`<div class="chip" id="fc${i}" style="left:60px;top:${330+i*80}px">${esc(c)}</div>`).join('')}
+ <div class="attr">© OpenStreetMap</div>`,
+ (t,a,b)=>{const z0=D.maps[0].z-.4,z1=D.maps[D.maps.length-1].z+.2;const z=z0+(z1-z0)*ease(seg(t,a+.2,b-1.4));
+  D.maps.forEach((m,k)=>{const img=$('m'+m.z);place(img,540,960,Math.pow(2,z-m.z));const nx=D.maps[k+1]?D.maps[k+1].z:99;let w=k===0?1:cl((z-(m.z-.6))/.6);if(z>=nx)w=0;img.style.opacity=w;});
+  $('fpin').style.transform=`translateY(${-400*(1-back(seg(t,b-2.2,b-1.6)))}px)`;$('fpin').style.opacity=seg(t,b-2.2,b-2);
+  const pp=(t*1.2)%1;$('fpul').style.transform=`scale(${.3+pp})`;$('fpul').style.opacity=t>b-1.6?1-pp:0;
+  (D.chips||[]).forEach((c,i)=>{$('fc'+i).style.opacity=seg(t,a+.6+i*.6,a+1.1+i*.6)*(1-seg(t,b-2.6,b-2.2));});},D.sub_map);}
+// 3) Thông số
+if(D.cards.length){add('spec',6.8,`<img class="full" id="spi" src="${D.images[1]||D.images[0]}"><div class="shade" style="background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.05) 24%,rgba(4,18,32,.8) 52%,rgba(4,18,32,.95) 100%)"></div>
+ <div class="cap" style="top:200px"><div class="h1" style="font-size:70px">Thông tin chính</div></div>
+ <div class="cap" style="top:${D.cards.length>4?700:780}px;display:grid;gap:20px" id="spc">${D.cards.map(c=>`<div class="card"><div class="ic">${c[0]}</div><div><b>${esc(c[1])}</b>${c[2]?`<span>${esc(c[2])}</span>`:''}</div></div>`).join('')}</div>`,
+ (t,a,b)=>{$('spi').style.transform=`scale(${1.05+.1*seg(t,a,b)})`;[...$('spc').children].forEach((c,i)=>{const k=out(seg(t,a+.8+i*.5,a+1.4+i*.5));c.style.opacity=k;c.style.transform=`translateX(${(1-k)*(i%2?500:-500)}px)`;});},D.sub_spec);}
+// 4) Ảnh thực tế (mỗi ảnh 1 ý mô tả)
+(D.photos||[]).forEach((p,i)=>{add('ph'+i,3.6,`<img class="blur" src="${p.src}"><img class="fit" id="phi${i}" src="${p.src}"><div class="shade" style="background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 60%,rgba(4,18,32,.85) 100%)"></div>
+ ${i===0?'<div class="cap" style="top:190px"><div class="tag" style="background:#fff">📷 HÌNH ẢNH THỰC TẾ</div></div>':''}`,
+ (t,a,b)=>{$('phi'+i).style.transform=`scale(${1+.08*seg(t,a,b)}) translateX(${(i%2?-1:1)*(20-40*seg(t,a,b))}px)`;},p.cap);});
+// 5) Tiện ích quanh nhà
+if(D.nb&&D.nb.pois.length>=3){const N=D.nb;let svg='',pois='',rows='';
+ N.pois.forEach((p,i)=>{const x=N.cx+p.dx,y=N.cy+p.dy,mx=(N.cx+x)/2,my=(N.cy+y)/2-40;
+  pois+=`<div class="poi" id="po${i}" style="left:${x}px;top:${y}px"><div class="dot">${p.icon}</div></div>`;
+  svg+=`<path id="ra${i}" d="M${N.cx},${N.cy} Q${mx},${my} ${x},${y}" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path id="rb${i}" d="M${N.cx},${N.cy} Q${mx},${my} ${x},${y}" fill="none" stroke="#1a73e8" stroke-width="9" stroke-linecap="round"/>`;
+  rows+=`<div class="row" id="rw${i}"><span class="ic">${p.icon}</span><span class="nm">${esc(p.name)}</span><span class="ds">${esc(p.dist)}</span><span class="tm">${esc(p.time)}</span></div>`;});
+ const dur=3+N.pois.length*1.6;
+ add('nb',dur,`<div class="mapwrap"><img class="mapimg" id="nbm" src="${N.src}" data-w="${N.w}" data-h="${N.h}"></div><div class="topbar"></div><svg class="routes">${svg}</svg>${pois}
+  <div class="pin" id="nbp" style="left:${N.cx}px;top:${N.cy}px"><div class="pulse" id="nbpu"></div>${PIN}</div>
+  <div class="cap" style="top:180px"><div class="h2" style="font-size:56px;font-weight:800">🗺️ Tiện ích quanh nhà</div></div>
+  <div class="list" id="nbl"><h3>Gần nhất mỗi loại <small>khoảng cách đường chim bay</small></h3>${rows}</div><div class="attr">© OpenStreetMap</div>`,
+ (t,a,b)=>{place($('nbm'),N.cx+N.ox,N.cy+N.oy,1+.03*seg(t,a,b));$('nbp').style.transform=`translateY(${-300*(1-back(seg(t,a+.3,a+.9)))}px)`;
+  const p4=(t*1.2)%1;$('nbpu').style.transform=`scale(${.3+p4})`;$('nbpu').style.opacity=1-p4;$('nbl').style.transform=`translateY(${(1-out(seg(t,a+.6,a+1.3)))*800}px)`;
+  N.pois.forEach((p,i)=>{const s=a+1.2+i*1.5,k=ease(seg(t,s,s+.9));for(const r of ['ra','rb']){const e=$(r+i);const L=e.getTotalLength();e.style.strokeDasharray=L;e.style.strokeDashoffset=L*(1-k);}
+   const pk=back(seg(t,s+.7,s+1.1));$('po'+i).style.transform=`translate(-50%,-50%) scale(${pk})`;$('po'+i).style.opacity=seg(t,s+.7,s+.8);
+   const rk=out(seg(t,s+.8,s+1.3));$('rw'+i).style.opacity=rk;$('rw'+i).style.transform=`translateX(${(1-rk)*60}px)`;});},D.sub_nb);}
+// 6) Giá so với khu vực (chỉ khi giá không cao hơn khu vực quá nhiều)
+if(D.mkt){const M=D.mkt;add('mk',6.6,`<div class="bg-navy"></div><div class="cap" style="top:220px"><div class="tag">📊 GIÁ & THỊ TRƯỜNG</div>
+ <div class="h1" style="font-size:72px;margin-top:26px">${esc(M.head)}</div><div class="h2" style="color:#9fd8d2;margin-top:8px">${esc(M.headsub)}</div>
+ <div style="margin-top:70px" id="mkb">${M.bars.map(r=>`<div class="bar"><div class="lab"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div><div class="tr"><div class="fl" style="background:${r[3]}" data-w="${r[2]}"></div></div></div>`).join('')}</div>
+ ${M.verdict?`<div class="verdict" id="mkv">${esc(M.verdict)}</div>`:'<div id="mkv"></div>'}
+ <p class="note" style="margin-top:40px">${esc(M.note)}</p></div>`,
+ (t,a,b)=>{document.querySelectorAll('#mkb .fl').forEach((f,i)=>{f.style.width=(parseFloat(f.dataset.w)*ease(seg(t,a+1+i*.5,a+2.2+i*.5)))+'%';});$('mkv').style.opacity=out(seg(t,a+2.8,a+3.4));},D.sub_mkt);}
+// 7) Kêu gọi
+add('cta',5.2,`<div class="bg-navy"></div><div class="cap" style="top:330px;text-align:center" id="ctc"><div class="h1" style="font-size:76px">Xem ảnh, bản đồ<br>& liên hệ chính chủ</div>
+ <div class="qr"><img src="qr.png"></div><div class="h2" style="margin-top:44px;font-size:60px;font-weight:900">nhadatvn.vn</div>
+ <div class="h2" style="margin-top:6px;color:#9fd8d2;font-size:38px">Mã tin ${esc(D.id)} · Đăng tin miễn phí</div></div>`,
+ (t,a,b)=>{$('ctc').style.transform=`scale(${.92+.08*out(seg(t,a,a+1))})`;},D.sub_cta);
+window.T=T;
+function render(t){
+ for(const s of SC){const e=$(s.id);const on=t>=s.a-.05&&t<=s.b+.05;e.style.display=on?'block':'none';if(!on)continue;
+  e.style.opacity=s.a===0?1-seg(t,s.b-.4,s.b):Math.min(seg(t,s.a,s.a+.4),1-seg(t,s.b-.4,s.b));if(s.id==='cta')e.style.opacity=seg(t,s.a,s.a+.4);s.anim(t,s.a,s.b);}
+ $('prog').style.width=(t/T*100)+'%';
+ let sub='';for(const s of SC)if(s.sub&&t>=s.a+.3&&t<s.b-.3)sub=s.sub;$('subt').textContent=sub;$('sub').style.opacity=sub?1:0;
+ $('brand').style.opacity=1-seg(t,T-5.2,T-4.8);}
+window.render=render;
+</script></body></html>

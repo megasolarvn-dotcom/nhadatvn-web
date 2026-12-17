@@ -84,7 +84,9 @@ final class NDVN_YouTube {
  /* ---------- Tin đủ điều kiện ---------- */
  static function images($id,$size='large',$max=10){
   $gal=array_values(array_filter(array_map('absint',(array)get_post_meta($id,'_nd_gallery',true))));$t=(int)get_post_thumbnail_id($id);if($t&&!in_array($t,$gal,true))array_unshift($gal,$t);
-  $u=[];foreach($gal as $a){$x=wp_get_attachment_image_url($a,$size);if($x)$u[]=$x;if(count($u)>=$max)break;}return $u;}
+  $u=[];foreach($gal as $a){if(self::is_doc($a))continue;$x=wp_get_attachment_image_url($a,$size);if($x)$u[]=$x;if(count($u)>=$max)break;}return $u;}
+ /** Ảnh giấy tờ (sổ đỏ, CCCD…) không bao giờ đưa vào video công khai, kể cả đã che. */
+ static function is_doc($a){if(get_post_meta($a,'_nd_doc_img',true)||get_post_meta($a,'_nd_redacted',true))return true;$f=strtolower(remove_accents(basename((string)get_attached_file($a)).' '.get_the_title($a)));return (bool)preg_match('/(^|[-_ ])(so[-_ ]?(do|hong)|cccd|cmnd|can[-_ ]?cuoc|giay[-_ ]?to|giayto|gcn|qsdd|che)([-_ .]|$)/i',$f);}
  /** Ảnh dùng được cho video: tin của quản trị web, hoặc chủ tin đồng ý. */
  static function consent($id){if(get_post_meta($id,'_nd_video_ok',true)==='1')return true;$a=(int)get_post_field('post_author',$id);return $a&&user_can($a,'manage_options');}
  static function eligible($id){return get_post_type($id)==='nd_property'&&get_post_status($id)==='publish'&&!get_post_meta($id,'_nd_paused',true)&&!get_post_meta($id,self::META,true)&&self::consent($id)&&count(self::images($id,'thumbnail',3))>=3;}
@@ -104,7 +106,11 @@ final class NDVN_YouTube {
    'price'=>function_exists('nd_price')?nd_price($id):'','price_value'=>(float)$g('price'),'area'=>(float)$g('area'),'width'=>(float)$g('width'),'length'=>(float)$g('length'),
    'frontage'=>(float)$g('frontage'),'road_width'=>(float)$g('road_width'),'floors'=>(float)$g('floors'),'bedrooms'=>(float)$g('bedrooms'),'legal'=>(string)$g('legal'),
    'transaction'=>$tx?$tx[0]->name:'','type'=>$ty?$ty[0]->name:'','ward'=>$ward,'province'=>$prov,'address'=>(string)$g('address'),
-   'lat'=>$g('lat')!==''?(float)$g('lat'):null,'lng'=>$g('lng')!==''?(float)$g('lng'):null,'images'=>self::images($id,'large',10)];}
+   'lat'=>$g('lat')!==''?(float)$g('lat'):null,'lng'=>$g('lng')!==''?(float)$g('lng'):null,'images'=>self::images($id,'large',10),'nearby'=>self::nearby($id)];}
+ /** Tiện ích gần nhất mỗi loại (dữ liệu OpenStreetMap đã lưu của tin). */
+ static function nearby($id){if(!class_exists('NDVN_Nearby'))return [];$d=NDVN_Nearby::cached($id);if(!$d||empty($d['items']))return [];$cats=NDVN_Nearby::cats();$o=[];
+  foreach($d['items'] as $c=>$list){if(empty($list[0])||$list[0]['d']>2000)continue;$x=$list[0];$o[]=['cat'=>$cats[$c][0]??$c,'icon'=>$cats[$c][1]??'📍','name'=>$x['n'],'lat'=>$x['lat'],'lng'=>$x['lng'],'m'=>(int)$x['d'],'dist'=>NDVN_Nearby::dist_label((int)$x['d']),'time'=>NDVN_Nearby::short_time((int)$x['d'])];}
+  usort($o,function($a,$b){return $a['m']<=>$b['m'];});return array_slice($o,0,6);}
 
  /* ---------- Tiêu đề / mô tả video ---------- */
  static function meta_for($id){

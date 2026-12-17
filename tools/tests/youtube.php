@@ -18,6 +18,8 @@ t('tin của quản trị, đủ 3 ảnh → đủ điều kiện',NDVN_YouTube:
 t('tin khách chưa đồng ý → không dùng ảnh',!NDVN_YouTube::eligible($b));
 update_post_meta($b,'_nd_video_ok','1');t('khách đã đồng ý → đủ điều kiện',NDVN_YouTube::eligible($b));
 t('ít hơn 3 ảnh → không',!NDVN_YouTube::eligible($c));
+$doc=$img();update_post_meta($doc,'_nd_doc_img',1);update_post_meta($c,'_nd_gallery',array_merge((array)get_post_meta($c,'_nd_gallery',true),[$doc]));
+t('ảnh giấy tờ (sổ đỏ, CCCD) không tính, không đưa vào video',!NDVN_YouTube::eligible($c)&&count(NDVN_YouTube::images($c))===2);
 $d=NDVN_YouTube::data($a);t('dữ liệu dựng video không có SĐT',strpos(json_encode($d,JSON_UNESCAPED_UNICODE),'0909')===false&&count($d['images'])===3&&$d['lead']!=='');
 $mt=NDVN_YouTube::meta_for($a);t('tiêu đề video ≤100 ký tự, có thương hiệu',mb_strlen($mt['snippet']['title'])<=100&&strpos($mt['snippet']['title'],'NHADATVN')!==false);
 t('mô tả có link tin và hashtag',strpos($mt['snippet']['description'],get_permalink($a))!==false&&strpos($mt['snippet']['description'],'#nhadatvn')!==false);

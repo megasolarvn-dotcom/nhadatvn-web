@@ -35,6 +35,18 @@ $priv='public';t('đồng bộ trạng thái',NDVN_YouTube::sync()>=1&&NDVN_YouT
 NDVN_YouTube::start($b,10);NDVN_YouTube::done($b,'vid2');
 t('đủ số video/ngày → dừng',is_wp_error(NDVN_YouTube::start($mk($admin,3),10)));
 $m=get_post_meta($a,'_ndvn_yt',true);$m['id']='gone';update_post_meta($a,'_ndvn_yt',$m);NDVN_YouTube::sync();t('video bị xóa trên YouTube → ẩn khỏi trang',NDVN_YouTube::public_video($a)===null);
+// giọng đọc
+t('chưa có khóa giọng đọc → báo lỗi rõ',is_wp_error(NDVN_YouTube::tts('Xin chào')));
+$o=get_option('ndvn_yt');$o['tts_key']='AIzaTEST';update_option('ndvn_yt',$o,false);
+add_filter('pre_http_request',function($pre,$a,$url){if(strpos($url,'texttospeech.googleapis.com')===false)return $pre;$GLOBALS['ttsreq']=$a;return ['body'=>json_encode(['audioContent'=>base64_encode('MP3DATA')]),'response'=>['code'=>200],'headers'=>[]];},20,3);
+$v=NDVN_YouTube::tts('Cho thuê căn hộ   tại Bà Rịa','vi-VN-Chirp3-HD-Charon');
+t('đọc thành công, trả âm thanh',!is_wp_error($v)&&base64_decode($v['audio'])==='MP3DATA'&&$v['voice']==='vi-VN-Chirp3-HD-Charon');
+t('khóa gửi ở header, không nằm trong địa chỉ',($GLOBALS['ttsreq']['headers']['X-Goog-Api-Key']??'')==='AIzaTEST'&&strpos(json_encode($GLOBALS['ttsreq']['body']),'AIza')===false);
+t('giọng lạ → dùng giọng mặc định',NDVN_YouTube::tts('a','giong-la')['voice']==='vi-VN-Chirp3-HD-Aoede');
+$o=get_option('ndvn_yt');$o['tts_use']=[wp_date('Ymd')=>NDVN_YouTube::TTS_DAY-5];update_option('ndvn_yt',$o,false);
+t('vượt hạn mức ký tự/ngày → dừng',is_wp_error(NDVN_YouTube::tts('Một câu dài hơn năm ký tự')));
+t('trạng thái báo giọng đang bật',NDVN_YouTube::status()['voice']==='vi-VN-Chirp3-HD-Aoede');
+$rq=new WP_REST_Request('GET','/ndvn-agent/v1/yt-data');$rq->set_param('id',$b);$rs=rest_do_request($rq);t('xem lại dữ liệu tin đã có video (để dựng lại, không đăng lại)',!$rs->is_error()||$rs->get_status()===401);
 // không kết nối
 $o=get_option('ndvn_yt');$o['refresh']='';update_option('ndvn_yt',$o,false);t('chưa kết nối → không mở phiên',is_wp_error(NDVN_YouTube::start($b,10)));
 foreach([$a,$b,$c] as $id){foreach((array)get_post_meta($id,'_nd_gallery',true) as $x)wp_delete_attachment($x,true);wp_delete_post($id,true);}require_once ABSPATH.'wp-admin/includes/user.php';wp_delete_user($user);

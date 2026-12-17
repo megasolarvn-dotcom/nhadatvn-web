@@ -179,6 +179,101 @@ def music(path, secs, sr=44100):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(d.tobytes())
 
 
+# ---------- giọng đọc ----------
+ABBR = [(r'\bCHDV\b', 'căn hộ dịch vụ'), (r'\bHXH\b', 'hẻm xe hơi'), (r'\bSHR\b', 'sổ hồng riêng'), (r'\bMT\b', 'mặt tiền'), (r'\bPN\b', 'phòng ngủ'),
+        (r'\bWC\b', 'vệ sinh'), (r'\bKDC\b', 'khu dân cư'), (r'\bKCN\b', 'khu công nghiệp'), (r'\bTP\.?\s*', 'thành phố '), (r'\bTX\.?\s*', 'thị xã '),
+        (r'(?i)\btp\.?\s*hcm\b', 'thành phố Hồ Chí Minh'), (r'\bQ\.\s*', 'quận '), (r'\bP\.\s*', 'phường '), (r'\bHCM\b', 'Hồ Chí Minh'), (r'\bBĐS\b', 'bất động sản'), (r'\bCC\b', 'chung cư')]
+
+
+def speak(s):
+    """Chuẩn hóa chữ cho máy đọc tự nhiên: viết tắt, đơn vị, ký hiệu."""
+    s = str(s or '')
+    s = re.sub(r'[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F📍]', ' ', s)
+    for a, b in ABBR:
+        s = re.sub(a, b, s)
+    s = re.sub(r'(\d)\s*[x×]\s*(\d)', r'\1 nhân \2', s)
+    s = re.sub(r'(\d)\s*(?:m²|m2)?\s*[-–]\s*(\d)', r'\1 đến \2', s)
+    s = re.sub(r'/\s*(?:m²|m2)\b', ' một mét vuông', s)
+    s = re.sub(r'm²|(?<=\d)m2\b|\bm2\b', ' mét vuông', s)
+    s = re.sub(r'(\d)\s*km\b', r'\1 ki lô mét', s)
+    s = re.sub(r'(\d)\s*m\b', r'\1 mét', s)
+    s = re.sub(r'/\s*tháng', ' một tháng', s)
+    s = re.sub(r'≈\s*', 'khoảng ', s)
+    s = re.sub(r'(\d)\.(\d{3})(?!\d)', r'\1\2', s)  # 1.500 → 1500
+    s = re.sub(r'\.{2,}', '.', s)
+    s = s.replace('–', ', ').replace(' - ', ', ').replace('…', '.').replace('·', ',').replace('&', 'và')
+    s = re.sub(r'nhadatvn\.vn', 'nhà đất vê en chấm vê en', s, flags=re.I)
+    s = re.sub(r'NHADATVN', 'Nhà Đất V N', s)
+    s = re.sub(r'\s+([,.])', r'\1', re.sub(r'\s+', ' ', s)).strip(' ,')
+    return s
+
+
+def voice_script(d, D, rent):
+    """Lời đọc cho từng cảnh (khớp thứ tự cảnh trong template). Không có SĐT, tên chủ."""
+    v = {}
+    tx = (d.get('transaction') or 'Bán').strip().lower()
+    pv = d.get('province') or ''
+    if pv in ('Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ', 'Huế'):
+        pv = 'thành phố ' + pv
+    wd_ = re.sub(r'^(Phường|Xã|Thị trấn)\b', lambda m: m.group(1).lower(), d.get('ward') or '')
+    place = ', '.join(x for x in [wd_, pv] if x)
+    head = D['headline'].rstrip('…')
+    v['hook'] = f"{tx.capitalize()} {head[:1].lower() + head[1:]}" + (f", tại {place}" if place and place.lower() not in head.lower() else '') + (f". Giá {d['price']}." if d.get('price') else '.')
+    if D.get('maps'):
+        a = short(d.get('address'), 60)
+        v['fly'] = 'Cùng xem vị trí trên bản đồ' + (f': {a}' if a else (f', thuộc {place}' if place else '')) + '.'
+    sp = []
+    if d.get('area'):
+        sp.append(f"diện tích {num(d['area'])} m²" + (f", ngang {num(d['width'])} m, dài {num(d['length'])} m" if 'Ngang' in (D['cards'][0][2] if D['cards'] else '') else ''))
+    if d.get('frontage'):
+        sp.append(f"mặt tiền {num(d['frontage'])} m")
+    if d.get('road_width'):
+        sp.append(f"đường trước nhà rộng {num(d['road_width'])} m")
+    if d.get('floors'):
+        sp.append(f"{int(d['floors'])} tầng")
+    if d.get('bedrooms'):
+        sp.append(f"{int(d['bedrooms'])} phòng ngủ")
+    if d.get('legal'):
+        sp.append('pháp lý ' + d['legal'].lower())
+    if sp and D.get('cards'):
+        v['spec'] = 'Thông tin chính: ' + ', '.join(sp) + '.'
+    for i, p in enumerate(D.get('photos') or []):
+        if p.get('cap') and not re.match(r'\s*(địa chỉ|vị trí|liên hệ)', p['cap'], re.I):
+            v['ph' + str(i)] = p['cap'].rstrip('….,;: ') + '.'
+    if D.get('nb'):
+        ps = D['nb']['pois'][:3]
+        v['nb'] = 'Xung quanh có ' + '; '.join(f"{p['name']} cách {p['dist']}" for p in ps) + '.'
+    if D.get('mkt'):
+        m = D['mkt']
+        v['mk'] = f"So với khu vực, {m['bars'][1][0].lower()} khoảng {m['bars'][1][1]}." + (f" {m['verdict']}." if m.get('verdict') else '')
+    v['cta'] = f"Xem thêm hình ảnh, bản đồ và liên hệ chính chủ tại nhadatvn.vn, mã tin {d['id']}. Đăng tin miễn phí."
+    return {k: speak(x) for k, x in v.items() if x}
+
+
+def mp3_secs(f):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', f], capture_output=True, text=True)
+    return float(r.stdout.strip() or 0)
+
+
+def voices(D, wd):
+    """Đọc lời từng cảnh qua web (khóa Google của chủ web giữ trên web). Không có khóa → video chỉ có nhạc."""
+    import base64
+    st = api('GET', '/yt-status')
+    if not st.get('voice'):
+        print('  (chưa bật giọng đọc trong Điều hành → YouTube – video chỉ có nhạc nền)')
+        return {}
+    out = {}
+    for k, text in D.get('vt', {}).items():
+        r = api('POST', '/yt-tts', {'text': text})
+        if not r.get('audio'):
+            print('  bỏ giọng đọc:', r.get('message') or r)
+            return {}
+        f = os.path.join(wd, f'vo_{k}.mp3')
+        open(f, 'wb').write(base64.b64decode(r['audio']))
+        out[k] = {'file': f, 'secs': round(mp3_secs(f), 2)}
+    return out
+
+
 # ---------- dựng ----------
 def build(d, wd):
     from PIL import Image
@@ -186,7 +281,10 @@ def build(d, wd):
     os.makedirs(wd, exist_ok=True)
     tiles = os.path.join(wd, 'tiles'); os.makedirs(tiles, exist_ok=True)
     imgs = []
-    for i, u in enumerate([x for x in d['images'] if not re.search(r'(^|[-_/])(giayto|so-?do|so-?hong|cccd|cmnd|gcn)[-_.]|-che[.-]', x.lower())][:8]):
+    ok = [x for x in d['images'] if not re.search(r'(^|[-_/])(giayto|so-?do|so-?hong|cccd|cmnd|gcn)[-_.]|-che[.-]', x.lower())]
+    aerial = [x for x in ok if re.search(r'flycam|drone|tren-?cao|aerial|toan-?canh', x.lower())]
+    ok = aerial[:1] + [x for x in ok if x not in aerial[:1]]  # ảnh flycam (nếu chủ tin có) làm cảnh mở đầu
+    for i, u in enumerate(ok[:8]):
         try:
             f = os.path.join(wd, f'img{i}.jpg')
             raw = os.path.join(wd, f'raw{i}')
@@ -228,7 +326,7 @@ def build(d, wd):
     D['photos'] = [{'src': imgs[i], 'cap': caps[(i - 2) % len(caps)] if caps else ''} for i in range(2, min(len(imgs), 6))]
     if d.get('lat') is not None and d.get('lng') is not None:
         lat, lng = d['lat'], d['lng']
-        D['maps'] = [map_crop(lat, lng, z, W, H, tiles, os.path.join(wd, f'map{z}.png')) for z, W, H in [(12, 1400, 2200), (14, 1400, 2200), (16, 1600, 2400), (17, 1600, 2400)]]
+        D['maps'] = [map_crop(lat, lng, z, W, H, tiles, os.path.join(wd, f'map{z}.png')) for z, W, H in [(12, 1400, 2200), (14, 1600, 2400), (16, 2200, 3000), (17, 2400, 3200)]]
         D['chips'] = [x for x in [place_short(d).replace(' · ', ', '), short(d.get('address'), 44)] if x]
         D['sub_map'] = 'Vị trí: ' + place_short(d).replace(' · ', ', ')
         pois = d.get('nearby') or []
@@ -257,14 +355,18 @@ def build(d, wd):
     qrcode.make(d['url'], border=1).save(os.path.join(wd, 'qr.png'))
     for c in D['cards']:
         c[1] = c[1].replace(' m²', '\u00a0m²').replace(' tỷ', '\u00a0tỷ')
+    D['vt'] = voice_script(d, D, rent)
     open(os.path.join(wd, 'data.js'), 'w').write('window.D=' + json.dumps(D, ensure_ascii=False) + ';')
     shutil.copy(os.path.join(HERE, 'template.html'), os.path.join(wd, 'v.html'))
     return D
 
 
-def render(wd, out, workers=4):
+def render(wd, out, workers=4, vo=None):
     js = os.path.join(HERE, 'render.js')
-    T = float(subprocess.run(['node', js, wd, 'len'], capture_output=True, text=True, check=True).stdout.strip())
+    if vo:  # cảnh dài theo lời đọc
+        open(os.path.join(wd, 'vo.js'), 'w').write('window.VO=' + json.dumps({k: v['secs'] for k, v in vo.items()}) + ';')
+    plan = json.loads(subprocess.run(['node', js, wd, 'plan'], capture_output=True, text=True, check=True).stdout.strip())
+    T = plan['T']
     n = int(T * FPS)
     fr = os.path.join(wd, 'fr'); shutil.rmtree(fr, ignore_errors=True); os.makedirs(fr)
     step = math.ceil(n / workers)
@@ -273,8 +375,19 @@ def render(wd, out, workers=4):
         if p.wait():
             raise RuntimeError('Dựng khung hình lỗi')
     music(os.path.join(wd, 'music.wav'), n / FPS)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(fr, '%05d.jpg'), '-i', os.path.join(wd, 'music.wav'),
-                    '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', out], check=True)
+    ins = ['-framerate', str(FPS), '-i', os.path.join(fr, '%05d.jpg'), '-i', os.path.join(wd, 'music.wav')]
+    vk = [k for k in (vo or {}) if k in plan['at']]
+    if vk:
+        flt = ['[1:a]volume=0.32[m]']  # nhạc nhỏ lại khi có giọng
+        for i, k in enumerate(vk):
+            ins += ['-i', vo[k]['file']]
+            ms = int(plan['at'][k] * 1000)
+            flt.append(f'[{i + 2}:a]aresample=44100,volume=1.6,adelay={ms}|{ms}[v{i}]')
+        flt.append('[m]' + ''.join(f'[v{i}]' for i in range(len(vk))) + f'amix=inputs={len(vk) + 1}:normalize=0:duration=first,alimiter=limit=0.95[a]')
+        amap = ['-filter_complex', ';'.join(flt), '-map', '0:v', '-map', '[a]']
+    else:
+        amap = []
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error'] + ins + amap + ['-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out], check=True)
     subprocess.run(['node', js, wd, 'thumb'], check=True)
     shutil.rmtree(fr, ignore_errors=True)
     return T
@@ -307,6 +420,10 @@ def main():
             print(x['id'], len(x['images']), 'ảnh', '· tọa độ' if x.get('lat') else '', '·', len(x.get('nearby') or []), 'tiện ích ·', x['title'][:70])
         return
     items = [x for x in q['items'] if not a.id or x['id'] == a.id]
+    if a.id and not items and not a.upload:  # dựng lại để xem (không đăng) tin đã có video
+        items = [api('GET', f'/yt-data?id={a.id}')]
+        if not items[0].get('id'):
+            sys.exit('Không lấy được dữ liệu tin: ' + json.dumps(items[0], ensure_ascii=False)[:200])
     if a.id and not items:
         sys.exit(f'Tin {a.id} không có trong danh sách chờ (chưa đồng ý dùng ảnh, ít ảnh, đã có video hoặc đang ẩn).')
     if a.auto:
@@ -319,9 +436,10 @@ def main():
     for d in items:
         wd = os.path.join(a.out, str(d['id']))
         print('▶ Tin', d['id'], d['title'][:60])
-        build(d, wd)
+        D = build(d, wd)
+        vo = voices(D, wd)
         mp4 = os.path.join(a.out, f"video-{d['id']}.mp4")
-        T = render(wd, mp4)
+        T = render(wd, mp4, vo=vo)
         print(f'  ✓ {mp4} ({T:.0f}s, {os.path.getsize(mp4) / 1e6:.1f} MB)')
         r = {'id': d['id'], 'file': mp4, 'secs': round(T)}
         if a.upload:

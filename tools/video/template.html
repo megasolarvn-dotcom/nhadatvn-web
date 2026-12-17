@@ -25,6 +25,12 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family
 .card b{display:block;font-size:48px;font-weight:800;line-height:1.1}
 .card span{font-size:30px;color:#4a5b6b;font-weight:500}
 .mapwrap{position:absolute;inset:0;background:#e9eef0}
+.mapbox{position:absolute;inset:0;overflow:hidden;z-index:0;background:#e9eef0;isolation:isolate}
+.mapbox .tilt{position:absolute;inset:-700px;transform-origin:1240px 1660px;background:#e9eef0}
+.mapbox .tilt .mapimg{margin:700px 0 0 700px}
+.fly-ov{position:absolute;inset:0;z-index:3;transform:translateZ(3000px)}
+.mapbox{transform:translateZ(0)}
+#brand,#sub,#prog{transform:translateZ(3000px)} /* Chromium vẽ lớp 3D đè lên chữ – đẩy chữ lên trước */
 .mapimg{position:absolute;left:0;top:0;transform-origin:0 0;filter:saturate(.8) brightness(1.03)}
 .pin{position:absolute;width:0;height:0;z-index:5}
 .pin .p{position:absolute;left:-46px;top:-118px;width:92px;height:118px}
@@ -60,7 +66,7 @@ svg.routes{position:absolute;inset:0;width:1080px;height:1920px;z-index:4}
 <div class="brand" id="brand"><i>🏠</i><span>NHADATVN.VN</span></div>
 <div class="sub" id="sub"><span id="subt"></span></div>
 <div class="prog" id="prog"></div>
-<script src="data.js"></script>
+<script>window.VO={};</script><script src="data.js"></script><script src="vo.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -71,7 +77,12 @@ const seg=(t,a,b)=>cl((t-a)/(b-a));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PIN='<svg class="p" viewBox="0 0 92 118"><path d="M46 4C23 4 6 21 6 43c0 30 40 70 40 70s40-40 40-70C86 21 69 4 46 4z" fill="#008e83" stroke="#fff" stroke-width="6"/><circle cx="46" cy="43" r="15" fill="#fff"/></svg>';
 const SC=[];let T=0;
-function add(id,dur,html,anim,sub){const a=T?T-.4:0;const b=a+dur;SC.push({id,a,b,anim,sub});T=b;
+const VO=window.VO||{},VT=D.vt||{},AT={};
+// Phụ đề theo lời đọc: chia câu thành đoạn ngắn, hiện lần lượt theo thời lượng giọng.
+function chunks(s){const w=s.split(' ');const o=[];let c='';for(const x of w){if((c+' '+x).trim().length>58&&c){o.push(c);c=x;}else c=(c+' '+x).trim();if(/[.,;:]$/.test(x)&&c.length>34){o.push(c);c='';}}if(c)o.push(c);return o;}
+function add(id,dur,html,anim,sub){const a=T?T-.4:0;if(VO[id])dur=Math.max(dur,VO[id]+1.1);const b=a+dur;
+ let cs=null;if(VO[id]&&VT[id]){AT[id]=a+.45;const ps=chunks(VT[id]);const L=ps.reduce((n,p)=>n+p.length,0);let k=AT[id];cs=ps.map(p=>{const d=VO[id]*p.length/L;const r=[k,k+d,p];k+=d;return r;});}
+ SC.push({id,a,b,anim,sub,cs});T=b;
  const d=document.createElement('div');d.className='sc';d.id=id;d.innerHTML=html;$('stage').appendChild(d);}
 function place(img,cx,cy,s){const w=img.naturalWidth||parseFloat(img.dataset.w),h=img.naturalHeight||parseFloat(img.dataset.h);img.style.transform=`translate(${cx-w*s/2}px,${cy-h*s/2}px) scale(${s})`;}
 // 1) Mở đầu
@@ -84,13 +95,14 @@ add('hook',5.6,`<img class="full" id="hk" src="${D.images[0]}"><div class="shade
   $('hkh').style.opacity=out(seg(t,a+.5,a+1.3));$('hkh').style.transform=`translateY(${60*(1-out(seg(t,a+.5,a+1.3)))}px)`;$('hks').style.opacity=out(seg(t,a+1.2,a+1.9));
   $('hkp').style.transformOrigin='left center';$('hkp').style.transform=`scale(${back(seg(t,a+1.8,a+2.5))})`;},D.sub_hook);
 // 2) Bay từ trên cao xuống vị trí
-if(D.maps&&D.maps.length){add('fly',7.4,`<div class="mapwrap">${D.maps.map(m=>`<img class="mapimg" id="m${m.z}" src="${m.src}" data-w="${m.w}" data-h="${m.h}">`).join('')}</div><div class="topbar"></div>
+if(D.maps&&D.maps.length){add('fly',7.4,`<div class="mapbox"><div class="tilt" id="fmw">${D.maps.map(m=>`<img class="mapimg" id="m${m.z}" src="${m.src}" data-w="${m.w}" data-h="${m.h}">`).join('')}</div></div><div class="fly-ov"><div class="topbar"></div>
  <div class="pin" id="fpin" style="left:540px;top:960px"><div class="pulse" id="fpul"></div>${PIN}</div>
  <div class="cap" style="top:190px"><div class="h2" style="font-size:56px;font-weight:800">📍 Vị trí trên bản đồ</div></div>
  ${(D.chips||[]).map((c,i)=>`<div class="chip" id="fc${i}" style="left:60px;top:${330+i*80}px">${esc(c)}</div>`).join('')}
- <div class="attr">© OpenStreetMap</div>`,
+ <div class="attr">© OpenStreetMap</div></div>`,
  (t,a,b)=>{const z0=D.maps[0].z-.4,z1=D.maps[D.maps.length-1].z+.2;const z=z0+(z1-z0)*ease(seg(t,a+.2,b-1.4));
   D.maps.forEach((m,k)=>{const img=$('m'+m.z);place(img,540,960,Math.pow(2,z-m.z));const nx=D.maps[k+1]?D.maps[k+1].z:99;let w=k===0?1:cl((z-(m.z-.6))/.6);if(z>=nx)w=0;img.style.opacity=w;});
+  const tk=ease(seg(t,a+.6,b-1.2));$('fmw').style.transform=`perspective(1500px) rotateX(${32*tk}deg) rotateZ(${-7*tk}deg) scale(${1+.3*tk})`;
   $('fpin').style.transform=`translateY(${-400*(1-back(seg(t,b-2.2,b-1.6)))}px)`;$('fpin').style.opacity=seg(t,b-2.2,b-2);
   const pp=(t*1.2)%1;$('fpul').style.transform=`scale(${.3+pp})`;$('fpul').style.opacity=t>b-1.6?1-pp:0;
   (D.chips||[]).forEach((c,i)=>{$('fc'+i).style.opacity=seg(t,a+.6+i*.6,a+1.1+i*.6)*(1-seg(t,b-2.6,b-2.2));});},D.sub_map);}
@@ -131,12 +143,12 @@ add('cta',5.2,`<div class="bg-navy"></div><div class="cap" style="top:330px;text
  <div class="qr"><img src="qr.png"></div><div class="h2" style="margin-top:44px;font-size:60px;font-weight:900">nhadatvn.vn</div>
  <div class="h2" style="margin-top:6px;color:#9fd8d2;font-size:38px">Mã tin ${esc(D.id)} · Đăng tin miễn phí</div></div>`,
  (t,a,b)=>{$('ctc').style.transform=`scale(${.92+.08*out(seg(t,a,a+1))})`;},D.sub_cta);
-window.T=T;
+window.T=T;window.PLAN={T,at:AT};
 function render(t){
  for(const s of SC){const e=$(s.id);const on=t>=s.a-.05&&t<=s.b+.05;e.style.display=on?'block':'none';if(!on)continue;
   e.style.opacity=s.a===0?1-seg(t,s.b-.4,s.b):Math.min(seg(t,s.a,s.a+.4),1-seg(t,s.b-.4,s.b));if(s.id==='cta')e.style.opacity=seg(t,s.a,s.a+.4);s.anim(t,s.a,s.b);}
  $('prog').style.width=(t/T*100)+'%';
- let sub='';for(const s of SC)if(s.sub&&t>=s.a+.3&&t<s.b-.3)sub=s.sub;$('subt').textContent=sub;$('sub').style.opacity=sub?1:0;
+ let sub='';for(const s of SC){if(s.cs){if(t>=s.a&&t<s.b)for(const c of s.cs)if(t>=c[0]-.05&&t<c[1]+.05)sub=c[2];}else if(s.sub&&t>=s.a+.3&&t<s.b-.3)sub=s.sub;}$('subt').textContent=sub;$('sub').style.opacity=sub?1:0;
  $('brand').style.opacity=1-seg(t,T-5.2,T-4.8);}
 window.render=render;
 </script></body></html>

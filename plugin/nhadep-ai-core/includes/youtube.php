@@ -20,14 +20,14 @@ final class NDVN_YouTube {
   add_filter('ndvn_ops_allowed',function($a){$a['youtube']=current_user_can('manage_options');return $a;});
   add_filter('ndvn_ops_symbols',function($s){$s['youtube']='video-alt3';return $s;});
   add_action('ndvn_ops_tab_youtube',[__CLASS__,'tab']);
-  foreach(['save','connect','callback','forget','sync'] as $a)add_action('admin_post_ndvn_yt_'.$a,[__CLASS__,'act_'.$a]);
+  foreach(['save','connect','callback','forget','sync','voice'] as $a)add_action('admin_post_ndvn_yt_'.$a,[__CLASS__,'act_'.$a]);
   add_action('rest_api_init',[__CLASS__,'routes']);
   add_action('init',function(){if(!wp_next_scheduled(self::HOOK))wp_schedule_event(time()+900,'twicedaily',self::HOOK);});
   add_action(self::HOOK,[__CLASS__,'sync']);
   add_filter('the_content',[__CLASS__,'embed'],20);
   add_action('wp_head',[__CLASS__,'schema'],30);
  }
- static function o(){$o=get_option(self::OPT,[]);$o=is_array($o)?$o:[];return $o+['client_id'=>'','secret'=>'','refresh'=>'','access'=>'','exp'=>0,'channel'=>[],'privacy'=>'private','per_day'=>3,'log'=>[]];}
+ static function o(){$o=get_option(self::OPT,[]);$o=is_array($o)?$o:[];return $o+['client_id'=>'','secret'=>'','refresh'=>'','access'=>'','exp'=>0,'channel'=>[],'privacy'=>'private','per_day'=>3,'log'=>[],'tts_key'=>'','voice'=>'vi-VN-Chirp3-HD-Aoede','tts_use'=>[]];}
  static function put($o){update_option(self::OPT,$o,false);}
  static function cb(){return admin_url('admin-post.php?action=ndvn_yt_callback');}
  static function back($m){wp_safe_redirect(add_query_arg('ndyt',rawurlencode(mb_substr($m,0,300)),NhaDep_AI_Operations::page_url('youtube')));exit;}
@@ -37,10 +37,12 @@ final class NDVN_YouTube {
 
  /* ---------- Google OAuth ---------- */
  static function act_save(){self::guard('ndvn_yt_save');$o=self::o();
-  $o['client_id']=preg_replace('/[^A-Za-z0-9._\-]/','',(string)wp_unslash($_POST['client_id']??''));
+  if(isset($_POST['client_id']))$o['client_id']=preg_replace('/[^A-Za-z0-9._\-]/','',(string)wp_unslash($_POST['client_id']));
   $s=trim((string)wp_unslash($_POST['secret']??''));if($s!=='')$o['secret']=preg_replace('/[^A-Za-z0-9_\-]/','',$s);
   if(isset($_POST['privacy']))$o['privacy']=in_array($_POST['privacy'],['private','unlisted','public'],true)?$_POST['privacy']:'private';
   if(isset($_POST['per_day']))$o['per_day']=max(0,min(6,(int)$_POST['per_day']));
+  $k=trim((string)wp_unslash($_POST['tts_key']??''));if($k!=='')$o['tts_key']=preg_replace('/[^A-Za-z0-9_\-]/','',$k);if(!empty($_POST['tts_forget']))$o['tts_key']='';
+  if(isset($_POST['voice'])&&isset(self::voices()[$_POST['voice']]))$o['voice']=$_POST['voice'];
   self::put($o);self::back('saved');}
  static function act_connect(){self::guard('ndvn_yt_connect');$o=self::o();if(!$o['client_id']||!$o['secret'])self::back('noapp');
   $st=wp_generate_password(20,false);set_transient('ndvn_yt_state_'.get_current_user_id(),$st,15*MINUTE_IN_SECONDS);
@@ -166,15 +168,36 @@ final class NDVN_YouTube {
   echo '<script type="application/ld+json">'.wp_json_encode($d,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES).'</script>'."\n";}
 
  /* ---------- Cổng cho Xưởng video (trợ lý AI) ---------- */
+ /* ---------- Giọng đọc (Google Cloud Text-to-Speech, khóa API riêng của chủ web) ---------- */
+ const TTS_DAY=30000; // ký tự/ngày – một video ~700 ký tự, nằm trong mức miễn phí hằng tháng của Google
+ static function voices(){return ['vi-VN-Chirp3-HD-Aoede'=>'Nữ – ấm, tự nhiên (khuyên dùng)','vi-VN-Chirp3-HD-Leda'=>'Nữ – trẻ, tươi','vi-VN-Chirp3-HD-Charon'=>'Nam – trầm, chắc','vi-VN-Chirp3-HD-Puck'=>'Nam – trẻ, năng động','vi-VN-Neural2-A'=>'Nữ – Neural2','vi-VN-Neural2-D'=>'Nam – Neural2'];}
+ static function tts_used(){$u=self::o()['tts_use'];return (int)($u[wp_date('Ymd')]??0);}
+ static function tts($text,$voice=''){
+  $o=self::o();if($o['tts_key']==='')return new WP_Error('yt_tts','Chưa có khóa Google cho giọng đọc (Điều hành → YouTube → Giọng đọc).',['status'=>400]);
+  $text=trim(preg_replace('/\s+/u',' ',wp_strip_all_tags((string)$text)));if($text==='')return new WP_Error('yt_tts','Thiếu nội dung đọc.',['status'=>400]);
+  $text=mb_substr($text,0,1200);$n=mb_strlen($text);
+  if(self::tts_used()+$n>self::TTS_DAY)return new WP_Error('yt_tts','Đã dùng hết hạn mức giọng đọc hôm nay.',['status'=>429]);
+  $voice=isset(self::voices()[$voice])?$voice:$o['voice'];
+  $cfg=['audioEncoding'=>'MP3','sampleRateHertz'=>24000];if(strpos($voice,'Chirp3')===false)$cfg['speakingRate']=1.05;
+  $r=wp_remote_post('https://texttospeech.googleapis.com/v1/text:synthesize',['timeout'=>40,'headers'=>['Content-Type'=>'application/json','X-Goog-Api-Key'=>$o['tts_key']],'body'=>wp_json_encode(['input'=>['text'=>$text],'voice'=>['languageCode'=>'vi-VN','name'=>$voice],'audioConfig'=>$cfg])]);
+  if(is_wp_error($r))return $r;$j=json_decode((string)wp_remote_retrieve_body($r),true);
+  if(empty($j['audioContent'])){$m=(string)($j['error']['message']??('HTTP '.wp_remote_retrieve_response_code($r)));return new WP_Error('yt_tts','Google từ chối: '.mb_substr($m,0,200),['status'=>502]);}
+  $o=self::o();$d=wp_date('Ymd');$o['tts_use']=[$d=>(int)($o['tts_use'][$d]??0)+$n];self::put($o);
+  return ['audio'=>$j['audioContent'],'voice'=>$voice,'chars'=>$n];}
+ static function act_voice(){self::guard('ndvn_yt_voice');$x=self::tts('Xin chào, đây là kênh Nhà Đất V N. Cho thuê căn hộ dịch vụ tại phường Bà Rịa, giá năm triệu một tháng. Quét mã để xem chi tiết.',sanitize_text_field(wp_unslash($_POST['voice']??'')));
+  if(is_wp_error($x))self::back('err:'.$x->get_error_message());nocache_headers();header('Content-Type: audio/mpeg');echo base64_decode($x['audio']);exit;}
+
  static function routes(){
   if(!class_exists('NDVN_Agent_API'))return;$p=['permission_callback'=>['NDVN_Agent_API','auth']];$ns=NDVN_Agent_API::NS;
   register_rest_route($ns,'/yt-status',$p+['methods'=>'GET','callback'=>[__CLASS__,'status']]);
   register_rest_route($ns,'/yt-queue',$p+['methods'=>'GET','callback'=>function(WP_REST_Request $r){return ['connected'=>self::connected(),'left_today'=>max(0,(int)self::o()['per_day']-self::today()),'items'=>self::queue(max(1,min(6,(int)($r->get_param('n')?:3))))];}]);
   register_rest_route($ns,'/yt-start',$p+['methods'=>'POST','callback'=>function(WP_REST_Request $r){$x=self::start(absint($r->get_param('id')),absint($r->get_param('bytes')));NDVN_Agent_API::log('yt-start','#'.absint($r->get_param('id')).(is_wp_error($x)?' ✗ '.$x->get_error_message():''));return $x;}]);
+  register_rest_route($ns,'/yt-data',$p+['methods'=>'GET','callback'=>function(WP_REST_Request $r){$id=absint($r->get_param('id'));if(get_post_type($id)!=='nd_property'||get_post_status($id)!=='publish'||!self::consent($id))return new WP_Error('yt','Tin không dùng được cho video.',['status'=>404]);return self::data($id);}]);
+  register_rest_route($ns,'/yt-tts',$p+['methods'=>'POST','callback'=>function(WP_REST_Request $r){$x=self::tts((string)$r->get_param('text'),(string)$r->get_param('voice'));if(is_wp_error($x))NDVN_Agent_API::log('yt-tts','✗ '.$x->get_error_message());return $x;}]);
   register_rest_route($ns,'/yt-done',$p+['methods'=>'POST','callback'=>function(WP_REST_Request $r){$f=$r->get_file_params();$th=!empty($f['thumb']['tmp_name'])?$f['thumb']['tmp_name']:null;$x=self::done(absint($r->get_param('id')),(string)$r->get_param('video_id'),$th);NDVN_Agent_API::log('yt-done','#'.absint($r->get_param('id')).' '.(is_wp_error($x)?'✗ '.$x->get_error_message():$x['video_id']));return $x;}]);
  }
  static function status(){$o=self::o();$vids=[];global $wpdb;foreach($wpdb->get_results($wpdb->prepare("SELECT post_id,meta_value FROM {$wpdb->postmeta} WHERE meta_key=%s ORDER BY meta_id DESC LIMIT 10",self::META)) as $r){$m=maybe_unserialize($r->meta_value);$vids[]=['post'=>(int)$r->post_id,'video'=>$m['id']??'','privacy'=>$m['privacy']??'','at'=>wp_date('c',(int)($m['at']??0))];}
-  return ['connected'=>self::connected(),'channel'=>$o['channel']['title']??'','privacy'=>$o['privacy'],'per_day'=>(int)$o['per_day'],'today'=>self::today(),'recent'=>$vids];}
+  return ['connected'=>self::connected(),'channel'=>$o['channel']['title']??'','privacy'=>$o['privacy'],'per_day'=>(int)$o['per_day'],'today'=>self::today(),'voice'=>$o['tts_key']!==''?$o['voice']:'','tts_today'=>self::tts_used(),'recent'=>$vids];}
 
  /* ---------- Tab Điều hành ---------- */
  static function tab(){
@@ -192,6 +215,13 @@ final class NDVN_YouTube {
    echo '</select></label><button class="ndvn-app-primary">Lưu</button></form>';
    echo '<div class="ndfb-row"><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_sync').$nf('ndvn_yt_sync').'<button>Cập nhật trạng thái video</button></form><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_forget').$nf('ndvn_yt_forget').'<button onclick="return confirm(\'Ngắt kết nối kênh YouTube?\')">Ngắt kết nối</button></form></div>';
    $q=self::queue(5);echo '<h4>Tin chờ làm video ('.count($q).($q?'':' – chưa có tin nào đủ điều kiện').')</h4>';if($q){echo '<ul class="ndfb-log">';foreach($q as $x)echo '<li><a href="'.esc_url($x['url']).'" target="_blank">'.esc_html(mb_substr($x['title'],0,80)).'</a> · '.count($x['images']).' ảnh</li>';echo '</ul>';}
+   $vs='';foreach(self::voices() as $k=>$v)$vs.='<option value="'.esc_attr($k).'"'.selected($o['voice'],$k,false).'>'.esc_html($v).'</option>';
+   echo '<details class="ndfb-help"'.($o['tts_key']?'':' open').'><summary>🎙️ Giọng đọc cho video '.($o['tts_key']?'<b style="color:#0f766e">· đang bật</b>':'<b style="color:#b45309">· chưa bật</b>').'</summary>'
+    .'<form class="ndfb-form" method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_save').$nf('ndvn_yt_save')
+    .'<label>Khóa API Google (Text-to-Speech)<input name="tts_key" type="password" autocomplete="off" placeholder="'.($o['tts_key']?'•••••••• (đã lưu – để trống nếu không đổi)':'Dán khóa bắt đầu bằng AIza…').'"></label>'
+    .'<label>Giọng đọc<select name="voice">'.$vs.'</select></label>'.($o['tts_key']?'<label class="ndfb-chk"><input type="checkbox" name="tts_forget" value="1"> Xóa khóa (tắt giọng đọc)</label>':'').'<button>Lưu</button></form>'
+    .($o['tts_key']?'<form method="post" action="'.esc_url($b).'" target="_blank">'.$hid('action','ndvn_yt_voice').$nf('ndvn_yt_voice').'<select name="voice">'.$vs.'</select> <button>▶ Nghe thử</button></form><p class="ndfb-sub">Hôm nay đã dùng '.number_format_i18n(self::tts_used()).'/'.number_format_i18n(self::TTS_DAY).' ký tự.</p>':'')
+    .'<ol class="ndfb-sub"><li>Google Cloud (cùng dự án NHADATVN Youtube) → Thư viện API → bật <b>Cloud Text-to-Speech API</b> (Google yêu cầu gắn tài khoản thanh toán; 3 video/ngày nằm trong mức miễn phí hằng tháng – nên đặt cảnh báo ngân sách).</li><li>APIs &amp; Services → Credentials → <b>Create credentials → API key</b>.</li><li>Bấm vào khóa → API restrictions → <b>Restrict key</b> → chỉ chọn Cloud Text-to-Speech API → Save.</li><li>Dán khóa vào ô trên → Lưu → Nghe thử.</li></ol></details>';
   }elseif($o['client_id']&&$o['secret'])echo '<form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_connect').$nf('ndvn_yt_connect').'<button class="ndvn-app-primary ndyt-connect">Kết nối YouTube</button></form><p class="ndfb-sub">Google sẽ hỏi chọn tài khoản/kênh: chọn kênh <b>NHADATVN</b> (không chọn kênh cá nhân), rồi bấm Cho phép.</p>';
   echo '<details class="ndfb-help"'.($o['client_id']&&$o['secret']?'':' open').'><summary>Cài đặt Google (Client ID / Secret)</summary><form class="ndfb-form" method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_save').$nf('ndvn_yt_save').'<label>Client ID<input name="client_id" value="'.esc_attr($o['client_id']).'" placeholder="…apps.googleusercontent.com"></label><label>Client Secret<input name="secret" type="password" autocomplete="off" placeholder="'.($o['secret']?'•••••••• (đã lưu – để trống nếu không đổi)':'Dán Client Secret').'"></label><button>Lưu</button></form>'
    .'<small>Địa chỉ chuyển hướng – chép dán vào Google Cloud (OAuth client → Authorized redirect URIs):</small><input readonly value="'.esc_attr(self::cb()).'" onclick="this.select()">'

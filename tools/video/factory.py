@@ -79,7 +79,7 @@ def map_crop(lat, lng, z, W, H, tiles, dest):
 
 # ---------- chữ ----------
 def short(s, n):
-    s = re.sub(r'\s+', ' ', str(s or '')).strip()
+    s = re.sub(r'[ \t\r\n]+', ' ', str(s or '')).strip(' ')
     if len(s) <= n:
         return s
     s = s[:n].rsplit(' ', 1)[0].rstrip(' ,.;:-–')
@@ -202,14 +202,17 @@ def build(d, wd):
     lead = re.split(r'\s+tại\s+|,\s*giá\s+', d.get('lead') or '')[0].strip(' .')
     head = lead if 8 <= len(lead) <= 60 else re.sub(r'\s*[–-]\s*(giá\s*)?[\d,.]+\s*(tỷ|triệu).*$', '', d['title'], flags=re.I)
     ward = re.sub(r'^Phường\s+', 'P. ', d.get('ward') or d.get('province') or '')
-    D = {'id': d['id'], 'images': imgs, 'tag': ('✅ ' + short(d['legal'], 24)).upper() if d.get('legal') else ((d.get('transaction') or 'Bán') + ' ' + (d.get('type') or '')).upper(),
-         'headline': short(head, 58), 'place': place_short(d)}
+    tx = (d.get('transaction') or 'Bán').strip()
+    head = re.sub(r'^(Cần bán|Bán|Cho thuê|Cần thuê|Sang nhượng)\s+', '', head, flags=re.I)
+    head = (head[:1].upper() + head[1:]).replace(' m²', '\u00a0m²')
+    tag = ('🔑 ' if 'thuê' in tx.lower() else '🏷️ ') + tx + (' · ' + short(d['legal'], 22) if d.get('legal') else '')
+    D = {'id': d['id'], 'images': imgs, 'tag': tag.upper(), 'headline': short(head, 58), 'place': place_short(d)}
     pm = re.match(r'^([\d.,]+)\s*(.+)$', d.get('price') or '')
     D['price_big'] = [pm.group(1), pm.group(2)] if pm else None
     D['sub_hook'] = short(d.get('lead') or d['title'], 110)
     cards = []
     if d.get('area'):
-        cards.append(['📐', num(d['area']) + ' m²', (f"Ngang {num(d['width'])} m × dài {num(d['length'])} m" if d.get('width') and d.get('length') else 'Diện tích')])
+        cards.append(['📐', num(d['area']) + ' m²', (f"Ngang {num(d['width'])} m × dài {num(d['length'])} m" if d.get('width') and d.get('length') and abs(d['width'] * d['length'] - d['area']) <= 0.35 * d['area'] else 'Diện tích')])
     if d.get('frontage') or d.get('road_width'):
         cards.append(['🛣️', (f"Mặt tiền {num(d['frontage'])} m" if d.get('frontage') else f"Đường {num(d['road_width'])} m"), (f"Đường trước nhà rộng {num(d['road_width'])} m" if d.get('road_width') and d.get('frontage') else ('Chiều ngang mặt tiền' if d.get('frontage') else 'Đường trước nhà'))])
     if d.get('floors') or d.get('bedrooms'):
@@ -252,6 +255,8 @@ def build(d, wd):
         D['sub_mkt'] = short(mk['verdict'] or ('Giá khu vực: ' + mk['bars'][1][1]), 110)
     D['sub_cta'] = 'Quét mã hoặc vào nhadatvn.vn – mã tin ' + str(d['id'])
     qrcode.make(d['url'], border=1).save(os.path.join(wd, 'qr.png'))
+    for c in D['cards']:
+        c[1] = c[1].replace(' m²', '\u00a0m²').replace(' tỷ', '\u00a0tỷ')
     open(os.path.join(wd, 'data.js'), 'w').write('window.D=' + json.dumps(D, ensure_ascii=False) + ';')
     shutil.copy(os.path.join(HERE, 'template.html'), os.path.join(wd, 'v.html'))
     return D

@@ -95,7 +95,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] thuế phí khi mua bán nhà đất Hải Phòng (gồm Hải Dương cũ) — thuế TNCN 2%, lệ phí trước bạ, ai trả
 - [ ] mua đất Lâm Đồng/Đà Lạt làm nhà vườn — chuyển mục đích, tách thửa
 - [x] mua đất Khánh Hòa cần kiểm tra gì — 13/12 https://nhadatvn.vn/2026/12/13/mua-dat-khanh-hoa-sau-sap-nhap-can-kiem-tra-gi-truoc-khi-dat-coc/
-- [ ] Biên Hòa sau sáp nhập: phường mới và cách ghi địa chỉ nhà đất — có 1 tin nhà phố Long Hưng; link /nd_location/dong-nai/ + mời đăng tin; không lặp bài Facebook shophouse 13/12 (ưu tiên tuần 14/12)
+- [x] 18/12 https://nhadatvn.vn/2026/12/18/bien-hoa-sau-sap-nhap-phuong-moi-va-cach-ghi-dia-chi-nha-dat-dong-nai/ Biên Hòa sau sáp nhập: phường mới và cách ghi địa chỉ nhà đất — có 1 tin nhà phố Long Hưng; link /nd_location/dong-nai/ + mời đăng tin; không lặp bài Facebook shophouse 13/12 (ưu tiên tuần 14/12)
 - [ ] biệt thự Nha Trang ven biển: đất ở lâu dài hay có thời hạn — cách đọc sổ, loại đất thương mại dịch vụ; link tin biệt thự Nha Trang; không lặp bài Khánh Hòa 13/12 (ưu tiên tuần 14/12)
 
 ## Cụm 1 – Bà Rịa – Vũng Tàu cũ (TP.HCM) – mua bán đất theo khu vực (trang đích: /nha-dat/ + lọc khu vực)

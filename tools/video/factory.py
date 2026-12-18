@@ -397,7 +397,7 @@ def render(wd, out, workers=4, vo=None):
     return T
 
 
-def upload(d, mp4, thumb):
+def upload(d, mp4, thumb, fmt='ngang'):
     size = os.path.getsize(mp4)
     s = api('POST', '/yt-start', {'id': d['id'], 'bytes': size})
     if 'upload_url' not in s:
@@ -406,7 +406,7 @@ def upload(d, mp4, thumb):
     vid = json.loads(r).get('id')
     if not vid:
         raise RuntimeError('YouTube không trả mã video: ' + r[:300].decode(errors='replace'))
-    return api('POST', '/yt-done', {'id': d['id'], 'video_id': vid}, {'thumb': thumb})
+    return api('POST', '/yt-done', {'id': d['id'], 'video_id': vid, 'fmt': fmt}, {'thumb': thumb})
 
 
 def main():
@@ -448,7 +448,7 @@ def main():
         print(f'  ✓ {mp4} ({T:.0f}s, {os.path.getsize(mp4) / 1e6:.1f} MB)')
         r = {'id': d['id'], 'file': mp4, 'secs': round(T)}
         if a.upload:
-            u = upload(d, mp4, os.path.join(wd, 'thumb.jpg'))
+            u = upload(d, mp4, os.path.join(wd, 'thumb.jpg'), 'doc' if a.doc else 'ngang')
             print('  ✓ Đã đăng:', json.dumps(u, ensure_ascii=False))
             r['youtube'] = u
             shutil.rmtree(wd, ignore_errors=True)

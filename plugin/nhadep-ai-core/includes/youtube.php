@@ -111,7 +111,7 @@ final class NDVN_YouTube {
   $lines=array_values(array_filter($lines,function($l){return !preg_match('/(?:\d[\s.]?){9,}|@|zalo|liên hệ/iu',$l)&&mb_strpos($l,'Xem ảnh thực tế')!==0;}));
   $ward='';$prov='';foreach(self::terms($id,'nd_location') as $t){if($t->parent){$ward=$t->name;$p=get_term($t->parent,'nd_location');if($p&&!is_wp_error($p))$prov=$p->name;}elseif(!$prov)$prov=$t->name;}
   $tx=self::terms($id,'nd_transaction');$ty=self::terms($id,'nd_type');$g=function($k)use($id){return get_post_meta($id,'_nd_'.$k,true);};
-  return ['id'=>$id,'url'=>get_permalink($id),'title'=>get_the_title($id),'lead'=>$lines[0]??'','details'=>array_slice($lines,1,8),
+  return ['id'=>$id,'url'=>get_permalink($id),'title'=>html_entity_decode(get_the_title($id),ENT_QUOTES|ENT_HTML5,'UTF-8'),'lead'=>html_entity_decode($lines[0]??'',ENT_QUOTES|ENT_HTML5,'UTF-8'),'details'=>array_slice($lines,1,8),
    'price'=>function_exists('nd_price')?nd_price($id):'','price_value'=>(float)$g('price'),'area'=>(float)$g('area'),'width'=>(float)$g('width'),'length'=>(float)$g('length'),
    'frontage'=>(float)$g('frontage'),'road_width'=>(float)$g('road_width'),'floors'=>(float)$g('floors'),'bedrooms'=>(float)$g('bedrooms'),'legal'=>(string)$g('legal'),
    'transaction'=>$tx?$tx[0]->name:'','type'=>$ty?$ty[0]->name:'','ward'=>$ward,'province'=>$prov,'address'=>(string)$g('address'),
@@ -147,12 +147,12 @@ final class NDVN_YouTube {
   if(!$loc){$j=json_decode((string)wp_remote_retrieve_body($r),true);return new WP_Error('yt',(string)($j['error']['message']??'Không mở được phiên tải lên.'));}
   set_transient('ndvn_yt_up_'.$id,1,6*HOUR_IN_SECONDS);return ['upload_url'=>$loc,'meta'=>self::meta_for($id)];}
  /** Ghi nhận video đã tải xong (kiểm tra đúng là video trên kênh của web). */
- static function done($id,$vid,$thumb=null){
+ static function done($id,$vid,$thumb=null,$fmt='doc'){
   $vid=preg_replace('/[^A-Za-z0-9_\-]/','',(string)$vid);if(!$vid||!get_transient('ndvn_yt_up_'.$id))return new WP_Error('yt','Không có phiên tải lên cho tin này.');
   $v=self::api('GET','videos',['part'=>'snippet,status','id'=>$vid]);if(is_wp_error($v))return $v;
   $it=$v['items'][0]??null;if(!$it||($it['snippet']['channelId']??'')!==(self::o()['channel']['id']??'-'))return new WP_Error('yt','Video không thuộc kênh đã kết nối.');
   delete_transient('ndvn_yt_up_'.$id);
-  update_post_meta($id,self::META,['id'=>$vid,'at'=>time(),'privacy'=>(string)($it['status']['privacyStatus']??'private'),'upload'=>(string)($it['status']['uploadStatus']??''),'title'=>(string)$it['snippet']['title']]);
+  update_post_meta($id,self::META,['id'=>$vid,'at'=>time(),'privacy'=>(string)($it['status']['privacyStatus']??'private'),'upload'=>(string)($it['status']['uploadStatus']??''),'title'=>(string)$it['snippet']['title'],'fmt'=>$fmt==='ngang'?'ngang':'doc']);
   $th='';if($thumb&&is_readable($thumb)&&filesize($thumb)<2*1024*1024){$tok=self::access();if(!is_wp_error($tok)){$r=wp_remote_post('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId='.$vid.'&uploadType=media',['timeout'=>30,'headers'=>['Authorization'=>'Bearer '.$tok,'Content-Type'=>'image/jpeg'],'body'=>file_get_contents($thumb)]);$th=(!is_wp_error($r)&&wp_remote_retrieve_response_code($r)<300)?'ok':'bỏ qua (kênh cần xác minh SĐT)';}}
   self::log(true,$id,$vid);return ['video_id'=>$vid,'privacy'=>$it['status']['privacyStatus']??'','thumbnail'=>$th,'watch'=>'https://youtu.be/'.$vid];}
  /** Cập nhật chế độ hiển thị (Riêng tư → Công khai) của các video đã đăng. */
@@ -168,10 +168,10 @@ final class NDVN_YouTube {
  static function public_video($id){$m=get_post_meta($id,self::META,true);return (is_array($m)&&!empty($m['id'])&&in_array($m['privacy']??'',['public','unlisted'],true))?$m:null;}
  static function embed($c){
   if(!is_singular('nd_property')||!in_the_loop()||!is_main_query())return $c;$m=self::public_video(get_the_ID());if(!$m)return $c;
-  return $c.'<div class="ndyt-video" style="margin:18px 0"><h3 style="margin:0 0 8px">🎬 Video giới thiệu</h3><div style="position:relative;max-width:420px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/'.esc_attr($m['id']).'?rel=0" title="'.esc_attr(get_the_title()).'" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div></div>';}
+  return $c.'<div class="ndyt-video" style="margin:18px 0"><h3 style="margin:0 0 8px">🎬 Video giới thiệu</h3><div style="position:relative;'.(($m['fmt']??'')==='ngang'?'max-width:860px;aspect-ratio:16/9;':'max-width:420px;aspect-ratio:9/16;').'border-radius:14px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/'.esc_attr($m['id']).'?rel=0" title="'.esc_attr(get_the_title()).'" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div></div>';}
  static function schema(){
   if(!is_singular('nd_property'))return;$id=get_queried_object_id();$m=self::public_video($id);if(!$m||($m['privacy']??'')!=='public')return;
-  $d=['@context'=>'https://schema.org','@type'=>'VideoObject','name'=>get_the_title($id),'description'=>wp_trim_words(wp_strip_all_tags((string)get_post_field('post_content',$id)),40),'thumbnailUrl'=>'https://i.ytimg.com/vi/'.$m['id'].'/hqdefault.jpg','uploadDate'=>wp_date('c',(int)$m['at']),'embedUrl'=>'https://www.youtube.com/embed/'.$m['id'],'contentUrl'=>'https://www.youtube.com/watch?v='.$m['id']];
+  $d=['@context'=>'https://schema.org','@type'=>'VideoObject','name'=>html_entity_decode(get_the_title($id),ENT_QUOTES|ENT_HTML5,'UTF-8'),'description'=>wp_trim_words(wp_strip_all_tags((string)get_post_field('post_content',$id)),40),'thumbnailUrl'=>'https://i.ytimg.com/vi/'.$m['id'].'/hqdefault.jpg','uploadDate'=>wp_date('c',(int)$m['at']),'embedUrl'=>'https://www.youtube.com/embed/'.$m['id'],'contentUrl'=>'https://www.youtube.com/watch?v='.$m['id']];
   echo '<script type="application/ld+json">'.wp_json_encode($d,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES).'</script>'."\n";}
 
  /* ---------- Cổng cho Xưởng video (trợ lý AI) ---------- */
@@ -201,7 +201,7 @@ final class NDVN_YouTube {
   register_rest_route($ns,'/yt-start',$p+['methods'=>'POST','callback'=>function(WP_REST_Request $r){$x=self::start(absint($r->get_param('id')),absint($r->get_param('bytes')));NDVN_Agent_API::log('yt-start','#'.absint($r->get_param('id')).(is_wp_error($x)?' ✗ '.$x->get_error_message():''));return $x;}]);
   register_rest_route($ns,'/yt-data',$p+['methods'=>'GET','callback'=>function(WP_REST_Request $r){$id=absint($r->get_param('id'));if(get_post_type($id)!=='nd_property'||get_post_status($id)!=='publish'||!self::consent($id))return new WP_Error('yt','Tin không dùng được cho video.',['status'=>404]);return self::data($id);}]);
   register_rest_route($ns,'/yt-tts',$p+['methods'=>'POST','callback'=>function(WP_REST_Request $r){$x=self::tts((string)$r->get_param('text'),(string)$r->get_param('voice'));if(is_wp_error($x))NDVN_Agent_API::log('yt-tts','✗ '.$x->get_error_message());return $x;}]);
-  register_rest_route($ns,'/yt-done',$p+['methods'=>'POST','callback'=>function(WP_REST_Request $r){$f=$r->get_file_params();$th=!empty($f['thumb']['tmp_name'])?$f['thumb']['tmp_name']:null;$x=self::done(absint($r->get_param('id')),(string)$r->get_param('video_id'),$th);NDVN_Agent_API::log('yt-done','#'.absint($r->get_param('id')).' '.(is_wp_error($x)?'✗ '.$x->get_error_message():$x['video_id']));return $x;}]);
+  register_rest_route($ns,'/yt-done',$p+['methods'=>'POST','callback'=>function(WP_REST_Request $r){$f=$r->get_file_params();$th=!empty($f['thumb']['tmp_name'])?$f['thumb']['tmp_name']:null;$x=self::done(absint($r->get_param('id')),(string)$r->get_param('video_id'),$th,(string)$r->get_param('fmt'));NDVN_Agent_API::log('yt-done','#'.absint($r->get_param('id')).' '.(is_wp_error($x)?'✗ '.$x->get_error_message():$x['video_id']));return $x;}]);
  }
  static function status(){$o=self::o();$vids=[];global $wpdb;foreach($wpdb->get_results($wpdb->prepare("SELECT post_id,meta_value FROM {$wpdb->postmeta} WHERE meta_key=%s ORDER BY meta_id DESC LIMIT 10",self::META)) as $r){$m=maybe_unserialize($r->meta_value);$vids[]=['post'=>(int)$r->post_id,'video'=>$m['id']??'','privacy'=>$m['privacy']??'','at'=>wp_date('c',(int)($m['at']??0))];}
   return ['connected'=>self::connected(),'channel'=>$o['channel']['title']??'','privacy'=>$o['privacy'],'per_day'=>(int)$o['per_day'],'today'=>self::today(),'voice'=>$o['tts_key']!==''?$o['voice']:'','tts_today'=>self::tts_used(),'recent'=>$vids];}

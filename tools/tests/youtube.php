@@ -32,7 +32,10 @@ $r=NDVN_YouTube::done($a,'vid1');t('ghi nhận video',!is_wp_error($r)&&$r['vide
 t('tin đã có video → hết đủ điều kiện',!NDVN_YouTube::eligible($a));
 t('video riêng tư → chưa hiện trên trang tin',NDVN_YouTube::public_video($a)===null);
 $priv='public';t('đồng bộ trạng thái',NDVN_YouTube::sync()>=1&&NDVN_YouTube::public_video($a)!==null);
-NDVN_YouTube::start($b,10);NDVN_YouTube::done($b,'vid2');
+NDVN_YouTube::start($b,10);NDVN_YouTube::done($b,'vid2',null,'ngang');
+t('video ngang lưu khổ, video cũ mặc định dọc',(get_post_meta($b,'_ndvn_yt',true)['fmt']??'')==='ngang'&&(get_post_meta($a,'_ndvn_yt',true)['fmt']??'')==='doc');
+wp_update_post(['ID'=>$b,'post_title'=>'Lô 7x19 - gần biển']);$tt=NDVN_YouTube::data($b)['title'];
+t('tiêu đề không còn ký tự mã hóa (&#215;, &#8211;)',strpos($tt,'&#')===false&&strpos(NDVN_YouTube::meta_for($b)['snippet']['title'],'&#')===false);
 t('đủ số video/ngày → dừng',is_wp_error(NDVN_YouTube::start($mk($admin,3),10)));
 $m=get_post_meta($a,'_ndvn_yt',true);$m['id']='gone';update_post_meta($a,'_ndvn_yt',$m);NDVN_YouTube::sync();t('video bị xóa trên YouTube → ẩn khỏi trang',NDVN_YouTube::public_video($a)===null);
 // giọng đọc

@@ -58,7 +58,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] mua nhà cuối năm hay sau Tết 2027 — so sánh thời điểm, lưu ý pháp lý, gợi ý xem tin trên /nha-dat/ (ưu tiên tuần 07/12)
 - [ ] ký gửi nhà đất — quy trình, phí 2%
 - [x] 17/12 https://nhadatvn.vn/2026/12/17/dang-tin-cho-thue-nha-mien-phi-5-buoc-de-tin-duoc-duyet-ngay/ đăng tin cho thuê nhà miễn phí — 3 bước đăng, ảnh/giá rao rõ ràng, tin không hết hạn; trang đích /dang-tin/ (ưu tiên tuần 14/12)
-- [ ] thuế thu nhập cá nhân khi bán nhà đất 2026 — 2% giá chuyển nhượng, trường hợp được miễn, ai nộp; dẫn văn bản gốc (ưu tiên tuần 14/12)
+- [x] 18/12 https://nhadatvn.vn/2026/12/18/thue-tncn-khi-ban-nha-dat-2026-muc-2-truong-hop-mien-va-vi-du-tinh/ — thuế thu nhập cá nhân khi bán nhà đất 2026 — 2% giá chuyển nhượng, trường hợp được miễn, ai nộp; dẫn văn bản gốc (ưu tiên tuần 14/12)
 - [ ] kinh nghiệm mua nhà lần đầu
 - [x] vay mua nhà lãi suất 2026 — cách tính khoản trả hằng tháng — 17/12 https://nhadatvn.vn/2026/12/17/vay-mua-nha-2026-o-tp-hcm-ha-noi-cach-tinh-tien-tra-gop-hang-thang/
 

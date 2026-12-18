@@ -3,7 +3,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <!-- Mẫu video dọc 1080x1920 của Xưởng video NHADATVN. Dữ liệu: data.js (window.D) do factory.py tạo. render(t) vẽ khung hình tại giây t. -->
 <style>
-:root{--teal:#008e83;--navy:#0c243d;--gold:#ffb703;--blue:#1a73e8}
+:root{--teal:#008e83;--navy:#0c243d;--gold:#ffb703;--tint:#0f5c63;--blue:#1a73e8}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:'Be Vietnam Pro','DejaVu Sans',sans-serif;color:#fff}
 .sc{position:absolute;inset:0;overflow:hidden;opacity:0;display:none}
@@ -17,7 +17,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family
 .tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border-radius:12px;padding:8px 20px;font-size:34px}
 .h1{font-weight:900;font-size:84px;line-height:1.05;text-shadow:0 6px 30px rgba(0,0,0,.45)}
 .h2{font-weight:700;font-size:46px;line-height:1.25}
-.price{display:inline-flex;align-items:baseline;gap:12px;background:var(--teal);border-radius:24px;padding:14px 32px;font-weight:900;font-size:96px;box-shadow:0 18px 50px rgba(0,142,131,.45)}
+.price{display:inline-flex;align-items:baseline;gap:12px;background:var(--teal);border-radius:24px;padding:14px 32px;font-weight:900;font-size:96px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .price small{font-size:40px;font-weight:700;opacity:.92}
 .cap{position:absolute;left:60px;right:60px}
 .card{background:rgba(255,255,255,.96);color:var(--navy);border-radius:26px;padding:22px 30px;display:flex;align-items:center;gap:22px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
@@ -34,7 +34,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family
 .mapimg{position:absolute;left:0;top:0;transform-origin:0 0;filter:saturate(.8) brightness(1.03)}
 .pin{position:absolute;width:0;height:0;z-index:5}
 .pin .p{position:absolute;left:-46px;top:-118px;width:92px;height:118px}
-.pin .pulse{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;background:rgba(0,142,131,.28)}
+.pin .pulse{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;background:color-mix(in srgb,var(--teal) 30%,transparent)}
 .chip{position:absolute;background:#fff;color:var(--navy);border-radius:999px;padding:12px 26px;font-weight:700;font-size:32px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;max-width:960px;overflow:hidden;text-overflow:ellipsis}
 .topbar{position:absolute;top:0;left:0;right:0;height:320px;background:linear-gradient(180deg,rgba(4,18,32,.85),rgba(4,18,32,0))}
 svg.routes{position:absolute;inset:0;width:1080px;height:1920px;z-index:4}
@@ -48,7 +48,7 @@ svg.routes{position:absolute;inset:0;width:1080px;height:1920px;z-index:4}
 .row .nm{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .ds{font-weight:800;color:var(--teal)}
 .row .tm{font-size:25px;color:#6b7b8b;width:150px;text-align:right}
-.bg-navy{position:absolute;inset:0;background:radial-gradient(1200px 900px at 80% 0%,#0f5c63 0%,#0c243d 55%,#071526 100%)}
+.bg-navy{position:absolute;inset:0;background:radial-gradient(1200px 900px at 80% 0%,var(--tint) 0%,var(--navy) 55%,#050d18 100%)}
 .bar{margin:24px 0}
 .bar .lab{display:flex;justify-content:space-between;font-size:33px;font-weight:600;margin-bottom:10px}
 .bar .tr{height:58px;border-radius:14px;background:rgba(255,255,255,.12);overflow:hidden}
@@ -75,7 +75,10 @@ const out=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
 const back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const seg=(t,a,b)=>cl((t-a)/(b-a));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const PIN='<svg class="p" viewBox="0 0 92 118"><path d="M46 4C23 4 6 21 6 43c0 30 40 70 40 70s40-40 40-70C86 21 69 4 46 4z" fill="#008e83" stroke="#fff" stroke-width="6"/><circle cx="46" cy="43" r="15" fill="#fff"/></svg>';
+const PIN='<svg class="p" viewBox="0 0 92 118"><path d="M46 4C23 4 6 21 6 43c0 30 40 70 40 70s40-40 40-70C86 21 69 4 46 4z" style="fill:var(--teal)" stroke="#fff" stroke-width="6"/><circle cx="46" cy="43" r="15" fill="#fff"/></svg>';
+const V=D.var||{theme:null,trans:['fade'],hook:'left',photo:'contain',kb:['in']};
+if(V.theme){const r=document.documentElement.style;['--teal','--navy','--gold','--tint'].forEach((k,i)=>r.setProperty(k,V.theme[i]));}
+const KB=(k,x,i)=>{const m=V.kb[i%V.kb.length];return m==='in'?`scale(${1+.08*x})`:m==='out'?`scale(${1.1-.08*x})`:m==='left'?`scale(1.08) translateX(${40-80*x}px)`:m==='right'?`scale(1.08) translateX(${-40+80*x}px)`:`scale(1.08) translateY(${30-60*x}px)`;};
 const SC=[];let T=0;
 const VO=window.VO||{},VT=D.vt||{},AT={};
 // Phụ đề theo lời đọc: chia câu thành đoạn ngắn, hiện lần lượt theo thời lượng giọng.
@@ -91,7 +94,7 @@ add('hook',5.6,`<img class="full" id="hk" src="${D.images[0]}"><div class="shade
  <div class="h1" style="margin-top:24px" id="hkh">${esc(D.headline)}</div>
  <div class="h2" style="margin-top:20px;color:#d7ecf0" id="hks">📍 ${esc(D.place)}</div>
  ${D.price_big?`<div style="margin-top:30px" id="hkp"><span class="price">${esc(D.price_big[0])} <small>${esc(D.price_big[1])}</small></span></div>`:'<div id="hkp"></div>'}</div>`,
- (t,a,b)=>{$('hk').style.transform=`scale(${1.16-0.1*seg(t,a,b)})`;$('hkt').style.transform=`translateX(${-800*(1-out(seg(t,a+.2,a+.9)))}px)`;
+ (t,a,b)=>{$('hk').style.transform=KB(0,seg(t,a,b),0);$('hkt').style.transform=`translateX(${-800*(1-out(seg(t,a+.2,a+.9)))}px)`;
   $('hkh').style.opacity=out(seg(t,a+.5,a+1.3));$('hkh').style.transform=`translateY(${60*(1-out(seg(t,a+.5,a+1.3)))}px)`;$('hks').style.opacity=out(seg(t,a+1.2,a+1.9));
   $('hkp').style.transformOrigin='left center';$('hkp').style.transform=`scale(${back(seg(t,a+1.8,a+2.5))})`;},D.sub_hook);
 // 2) Bay từ trên cao xuống vị trí
@@ -114,7 +117,7 @@ if(D.cards.length){add('spec',6.8,`<img class="full" id="spi" src="${D.images[1]
 // 4) Ảnh thực tế (mỗi ảnh 1 ý mô tả)
 (D.photos||[]).forEach((p,i)=>{add('ph'+i,3.6,`<img class="blur" src="${p.src}"><img class="fit" id="phi${i}" src="${p.src}"><div class="shade" style="background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 60%,rgba(4,18,32,.85) 100%)"></div>
  ${i===0?'<div class="cap" style="top:190px"><div class="tag" style="background:#fff">📷 HÌNH ẢNH THỰC TẾ</div></div>':''}`,
- (t,a,b)=>{$('phi'+i).style.transform=`scale(${1+.08*seg(t,a,b)}) translateX(${(i%2?-1:1)*(20-40*seg(t,a,b))}px)`;},p.cap);});
+ (t,a,b)=>{$('phi'+i).style.transform=KB(0,seg(t,a,b),i+1);},p.cap);});
 // 5) Tiện ích quanh nhà
 if(D.nb&&D.nb.pois.length>=3){const N=D.nb;let svg='',pois='',rows='';
  N.pois.forEach((p,i)=>{const x=N.cx+p.dx,y=N.cy+p.dy,mx=(N.cx+x)/2,my=(N.cy+y)/2-40;
@@ -143,10 +146,15 @@ add('cta',5.2,`<div class="bg-navy"></div><div class="cap" style="top:230px;text
  <div class="qr"><img src="qr.png"></div><div class="h2" style="margin-top:44px;font-size:60px;font-weight:900">nhadatvn.vn</div>
  <div class="h2" style="margin-top:6px;color:#9fd8d2;font-size:38px">Mã tin ${esc(D.id)} · Đăng tin miễn phí</div></div>`,
  (t,a,b)=>{$('ctc').style.transform=`scale(${.92+.08*out(seg(t,a,a+1))})`;},D.sub_cta);
+function TR(i){return SC[i].id==='cta'?'fade':V.trans[i%V.trans.length];}
 window.T=T;window.PLAN={T,at:AT};
 function render(t){
- for(const s of SC){const e=$(s.id);const on=t>=s.a-.05&&t<=s.b+.05;e.style.display=on?'block':'none';if(!on)continue;
-  e.style.opacity=s.a===0?1-seg(t,s.b-.4,s.b):Math.min(seg(t,s.a,s.a+.4),1-seg(t,s.b-.4,s.b));if(s.id==='cta')e.style.opacity=seg(t,s.a,s.a+.4);s.anim(t,s.a,s.b);}
+ SC.forEach((s,i)=>{const e=$(s.id);const on=t>=s.a-.05&&t<=s.b+.05;e.style.display=on?'block':'none';if(!on)return;
+  const tin=i?TR(i):'fade',tout=SC[i+1]?TR(i+1):'fade';const ki=i?ease(seg(t,s.a,s.a+.45)):1;
+  e.style.opacity=Math.min(tin==='fade'||tin==='zoom'?ki:1,tout==='fade'||tout==='zoom'?1-seg(t,s.b-.4,s.b):1);
+  e.style.clipPath=ki>=1?'none':tin==='circle'?`circle(${ki*120}% at 50% 50%)`:tin==='wipe'?`inset(0 ${(1-ki)*100}% 0 0)`:tin==='up'?`inset(${(1-ki)*100}% 0 0 0)`:tin==='diag'?`polygon(0 0,${ki*160}% 0,${ki*160-60}% 100%,0 100%)`:'none';
+  e.style.transform=tin==='zoom'&&ki<1&&s.id!=='fly'?`scale(${1.12-.12*ki})`:'';
+  s.anim(t,s.a,s.b);});
  $('prog').style.width=(t/T*100)+'%';
  let sub='';for(const s of SC){if(s.cs){if(t>=s.a&&t<s.b)for(const c of s.cs)if(t>=c[0]-.05&&t<c[1]+.05)sub=c[2];}else if(s.sub&&t>=s.a+.3&&t<s.b-.3)sub=s.sub;}$('subt').textContent=sub;$('sub').style.opacity=sub?1:0;
  $('brand').style.opacity=1-seg(t,T-5.2,T-4.8);}

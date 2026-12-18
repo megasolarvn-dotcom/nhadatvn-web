@@ -136,47 +136,124 @@ def market(page):
             'verdict': v, 'note': (txt(cmp.group(3)) + ' · ' if cmp.group(3) else '') + 'Tham khảo từ giá rao trên NHADATVN.VN, không phải giá giao dịch.'}
 
 
-# ---------- nhạc nền (tự tổng hợp, không bản quyền) ----------
-def music(path, secs, sr=44100):
+# ---------- nhạc nền (tự tổng hợp, không bản quyền) – mỗi tin một bản riêng ----------
+STYLES = [  # tên, nhịp (bpm), tiếng hợp âm, tiếng rải, kiểu trống
+    ('Nhẹ nhàng', (78, 90), 'pad', 'bell', 'soft'),
+    ('Tươi sáng', (100, 116), 'pad', 'pluck', 'pop'),
+    ('Sang trọng', (72, 84), 'pad', 'piano', 'none'),
+    ('Năng động', (108, 124), 'saw', 'pluck', 'pop'),
+    ('Ấm áp', (84, 96), 'organ', 'piano', 'soft'),
+    ('Hiện đại', (92, 104), 'saw', 'bell', 'hat'),
+    ('Thư thái', (70, 80), 'organ', 'bell', 'none'),
+    ('Lạc quan', (96, 110), 'pad', 'piano', 'hat'),
+]
+PROGS = [[0, 7, 9, 5], [0, 5, 7, 5], [9, 5, 0, 7], [0, 9, 5, 7], [0, 4, 5, 7], [5, 7, 0, 0], [0, 7, 5, 7], [0, 5, 9, 7]]
+ARPS = [[0, 1, 2, 1, 0, 1, 2, 3], [0, 2, 1, 2, 0, 2, 1, 3], [2, 1, 0, 1, 2, 1, 0, 3], [0, 1, 2, 3, 2, 1, 2, 1], [0, 2, 3, 2, 1, 2, 3, 2]]
+
+
+def music_style(seed):
+    import random
+    import hashlib
+    r = random.Random(hashlib.md5(f'nhac-{seed}'.encode()).hexdigest())
+    st = STYLES[r.randrange(len(STYLES))]
+    return {'name': st[0], 'bpm': r.randint(*st[1]), 'chord': st[2], 'lead': st[3], 'drum': st[4],
+            'key': r.randrange(12) - 5, 'prog': PROGS[r.randrange(len(PROGS))], 'arp': ARPS[r.randrange(len(ARPS))],
+            'oct': r.choice([0, 0, 12]), 'half': r.random() < .5}
+
+
+def music(path, secs, sr=44100, seed=0):
     import numpy as np
+    S = music_style(seed)
     n = int(secs * sr)
     t = np.arange(n) / sr
     out = np.zeros(n)
-    bpm = 96
-    beat = 60 / bpm
-    prog = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]  # C G Am F
-    f = lambda m: 440 * 2 ** ((m - 69) / 12)
+    beat = 60 / S['bpm']
     bar = beat * 4
+    f = lambda m: 440 * 2 ** ((m - 69) / 12)
+    root = 60 + S['key']
+
+    def triad(deg):  # hợp âm trưởng/thứ theo bậc trong giọng trưởng
+        minor = deg in (2, 4, 9, 11)
+        return [root + deg, root + deg + (3 if minor else 4), root + deg + 7]
+
+    def tone(kind, hz, tt):
+        ph = 2 * np.pi * hz * tt
+        if kind == 'pad':
+            return np.sin(ph) + .5 * np.sin(ph * 1.003) + .25 * np.sin(2 * ph)
+        if kind == 'saw':
+            return sum(np.sin(k * ph) / k for k in range(1, 7)) * .6
+        if kind == 'organ':
+            return np.sin(ph) + .5 * np.sin(2 * ph) + .3 * np.sin(3 * ph) + .2 * np.sin(4 * ph)
+        if kind == 'bell':
+            return np.sin(ph + 1.6 * np.sin(3.5 * ph) * np.exp(-tt * 4))
+        if kind == 'piano':
+            return (np.sin(ph) + .45 * np.sin(2 * ph) + .2 * np.sin(3 * ph)) * (1 + .3 * np.exp(-tt * 20))
+        return sum(np.sin(k * ph) * np.exp(-tt * 3 * k) / k for k in range(1, 6))  # pluck
+
+    def hit(st, ln, sig, g):
+        st = int(st); ln = min(int(ln), n - st)
+        if ln > 0:
+            out[st:st + ln] += g * sig(np.arange(ln) / sr)
+
+    rng = np.random.default_rng(int(seed))
+    noise = rng.standard_normal(int(.2 * sr))
     for i in range(int(secs / bar) + 1):
-        ch = prog[i % 4]
+        ch = triad(S['prog'][i % 4])
         s, e = int(i * bar * sr), min(n, int((i + 1) * bar * sr))
         if s >= n:
             break
         tt = t[s:e] - i * bar
-        env = np.minimum(1, tt / 0.4) * np.minimum(1, (bar - tt) / 0.3)
+        env = np.minimum(1, tt / .5) * np.minimum(1, (bar - tt) / .3)
         for m in ch:
-            out[s:e] += 0.05 * env * (np.sin(2 * np.pi * f(m - 12) * tt) + 0.3 * np.sin(2 * np.pi * f(m) * tt))
+            out[s:e] += .045 * env * tone(S['chord'], f(m - 12), tt)
+        out[s:e] += .09 * np.minimum(1, tt / .05) * np.exp(-tt * 1.2) * np.sin(2 * np.pi * f(ch[0] - 24) * tt)  # bè trầm
+        if S['half']:
+            hit(s + 2 * beat * sr, 2 * beat * sr, lambda x: np.minimum(1, x / .05) * np.exp(-x * 1.2) * np.sin(2 * np.pi * f(ch[2] - 24) * x), .07)
+        notes = ch + [ch[0] + 12]
         for k in range(8):  # rải hợp âm
-            st = s + int(k * beat / 2 * sr)
-            ln = min(int(0.45 * sr), n - st)
-            if ln <= 0:
-                continue
-            tk = np.arange(ln) / sr
-            m = ch[k % 3] + (12 if k % 4 == 3 else 0)
-            out[st:st + ln] += 0.07 * np.exp(-tk * 6) * np.sin(2 * np.pi * f(m + 12) * tk)
-        for k in range(4):  # nhịp nhẹ
-            st = s + int(k * beat * sr)
-            ln = min(int(0.18 * sr), n - st)
-            if ln <= 0:
-                continue
-            tk = np.arange(ln) / sr
-            out[st:st + ln] += 0.16 * np.exp(-tk * 22) * np.sin(2 * np.pi * (55 + 60 * np.exp(-tk * 30)) * tk)
+            m = notes[S['arp'][k]] + 12 + S['oct']
+            hit(s + k * beat / 2 * sr, .5 * sr, lambda x, m=m: np.exp(-x * 5) * tone(S['lead'], f(m), x), .055)
+        dr = S['drum']
+        for k in range(4):
+            b0 = s + k * beat * sr
+            if dr in ('soft', 'pop') or (dr == 'hat' and k % 2 == 0):
+                hit(b0, .18 * sr, lambda x: np.exp(-x * 22) * np.sin(2 * np.pi * (52 + 70 * np.exp(-x * 30)) * x), .16 if dr == 'pop' else .11)
+            if dr == 'pop' and k % 2 == 1:
+                hit(b0, .15 * sr, lambda x: np.exp(-x * 25) * noise[:len(x)], .05)
+            if dr in ('pop', 'hat'):
+                hit(b0 + beat / 2 * sr, .05 * sr, lambda x: np.exp(-x * 90) * noise[:len(x)], .035)
     fade = np.minimum(1, np.minimum(t / 1.0, (secs - t) / 2.0))
     out *= fade
     out = out / (np.max(np.abs(out)) + 1e-9) * 0.5
     d = (out * 32767).astype(np.int16)
     with wave.open(path, 'w') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(d.tobytes())
+    return S['name']
+
+
+# ---------- giao diện: mỗi tin một bộ màu, kiểu chuyển cảnh, bố cục riêng ----------
+THEMES = [  # tên, màu nhấn, màu nền tối, màu nhấn phụ, sắc nền
+    ('Xanh ngọc', '#008e83', '#0c243d', '#ffb703', '#0f5c63'),
+    ('Xanh biển', '#1769d1', '#0b1f3f', '#ffc94a', '#14528f'),
+    ('Hoàng hôn', '#e2652b', '#2a1622', '#ffd166', '#7a2e2a'),
+    ('Rừng xanh', '#2f8f46', '#0f2418', '#f4c542', '#1f5c35'),
+    ('Hoàng gia', '#6a43c7', '#1a1236', '#ffcf5a', '#3d2a7a'),
+    ('Đỏ rượu', '#b3263e', '#24101a', '#ffd38a', '#6b1d33'),
+    ('Đồng ánh kim', '#b7792b', '#1d1a17', '#ffe08a', '#5a4024'),
+]
+TRANS = ['fade', 'circle', 'wipe', 'diag', 'up', 'zoom']
+KB = ['in', 'out', 'left', 'right', 'up']
+
+
+def look(seed):
+    import random
+    import hashlib
+    r = random.Random(hashlib.md5(f'giaodien-{seed}'.encode()).hexdigest())
+    th = THEMES[r.randrange(len(THEMES))]
+    tr = r.sample(TRANS, 3)
+    return {'name': th[0] + ' · ' + '/'.join(tr), 'theme': list(th[1:]), 'trans': tr,
+            'hook': r.choice(['left', 'center', 'panel']), 'photo': r.choice(['contain', 'frame', 'split']),
+            'kb': [r.choice(KB) for _ in range(12)]}
 
 
 # ---------- giọng đọc ----------
@@ -354,6 +431,9 @@ def build(d, wd, fmt='ngang'):
         D['mkt'] = mk
         D['sub_mkt'] = short(mk['verdict'] or ('Giá khu vực: ' + mk['bars'][1][1]), 110)
     D['fmt'] = fmt
+    D['var'] = look(d['id'])
+    open(os.path.join(wd, 'seed.txt'), 'w').write(str(int(d['id'])))
+    open(os.path.join(wd, 'look.txt'), 'w').write(D['var']['name'])
     D['sub_cta'] = 'Quét mã hoặc vào nhadatvn.vn – mã tin ' + str(d['id'])
     qrcode.make(d['url'], border=1).save(os.path.join(wd, 'qr.png'))
     for c in D['cards']:
@@ -379,7 +459,8 @@ def render(wd, out, workers=4, vo=None):
     for p in ps:
         if p.wait():
             raise RuntimeError('Dựng khung hình lỗi')
-    music(os.path.join(wd, 'music.wav'), n / FPS)
+    seed = int(open(os.path.join(wd, 'seed.txt')).read()) if os.path.exists(os.path.join(wd, 'seed.txt')) else 0
+    print('  ♪ Nhạc nền:', music(os.path.join(wd, 'music.wav'), n / FPS, seed=seed), '· Giao diện:', open(os.path.join(wd, 'look.txt')).read() if os.path.exists(os.path.join(wd, 'look.txt')) else '-')
     ins = ['-framerate', str(FPS), '-i', os.path.join(fr, '%05d.jpg'), '-i', os.path.join(wd, 'music.wav')]
     vk = [k for k in (vo or {}) if k in plan['at']]
     if vk:

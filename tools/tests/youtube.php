@@ -47,6 +47,10 @@ $o=get_option('ndvn_yt');$o['tts_use']=[wp_date('Ymd')=>NDVN_YouTube::TTS_DAY-5]
 t('vượt hạn mức ký tự/ngày → dừng',is_wp_error(NDVN_YouTube::tts('Một câu dài hơn năm ký tự')));
 t('trạng thái báo giọng đang bật',NDVN_YouTube::status()['voice']==='vi-VN-Chirp3-HD-Aoede');
 $rq=new WP_REST_Request('GET','/ndvn-agent/v1/yt-data');$rq->set_param('id',$b);$rs=rest_do_request($rq);t('xem lại dữ liệu tin đã có video (để dựng lại, không đăng lại)',!$rs->is_error()||$rs->get_status()===401);
+// danh sách tin chờ đồng ý
+$e=$mk($user,3);t('tin khách đủ ảnh chưa đồng ý → nằm trong danh sách chờ đánh dấu',in_array($e,NDVN_YouTube::candidates(200),true)&&!NDVN_YouTube::eligible($e));
+update_post_meta($e,'_nd_video_ok','1');t('đã đánh dấu đồng ý → ra khỏi danh sách, vào hàng chờ',!in_array($e,NDVN_YouTube::candidates(200),true)&&NDVN_YouTube::eligible($e));
+foreach((array)get_post_meta($e,'_nd_gallery',true) as $x)wp_delete_attachment($x,true);wp_delete_post($e,true);
 // không kết nối
 $o=get_option('ndvn_yt');$o['refresh']='';update_option('ndvn_yt',$o,false);t('chưa kết nối → không mở phiên',is_wp_error(NDVN_YouTube::start($b,10)));
 foreach([$a,$b,$c] as $id){foreach((array)get_post_meta($id,'_nd_gallery',true) as $x)wp_delete_attachment($x,true);wp_delete_post($id,true);}require_once ABSPATH.'wp-admin/includes/user.php';wp_delete_user($user);

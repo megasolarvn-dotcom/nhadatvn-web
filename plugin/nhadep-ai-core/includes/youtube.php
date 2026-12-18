@@ -20,7 +20,7 @@ final class NDVN_YouTube {
   add_filter('ndvn_ops_allowed',function($a){$a['youtube']=current_user_can('manage_options');return $a;});
   add_filter('ndvn_ops_symbols',function($s){$s['youtube']='video-alt3';return $s;});
   add_action('ndvn_ops_tab_youtube',[__CLASS__,'tab']);
-  foreach(['save','connect','callback','forget','sync','voice'] as $a)add_action('admin_post_ndvn_yt_'.$a,[__CLASS__,'act_'.$a]);
+  foreach(['save','connect','callback','forget','sync','voice','consent'] as $a)add_action('admin_post_ndvn_yt_'.$a,[__CLASS__,'act_'.$a]);
   add_action('rest_api_init',[__CLASS__,'routes']);
   add_action('init',function(){if(!wp_next_scheduled(self::HOOK))wp_schedule_event(time()+900,'twicedaily',self::HOOK);});
   add_action(self::HOOK,[__CLASS__,'sync']);
@@ -96,6 +96,13 @@ final class NDVN_YouTube {
   $out=[];$q=new WP_Query(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>60,'fields'=>'ids','orderby'=>'date','order'=>'DESC','no_found_rows'=>true,
    'meta_query'=>[['key'=>self::META,'compare'=>'NOT EXISTS']]]);
   foreach($q->posts as $id){if(count($out)>=$n)break;if(self::eligible($id))$out[]=self::data($id);}return $out;}
+ /** Tin đủ ảnh nhưng chủ tin chưa đồng ý làm video – để quản trị đánh dấu sau khi đã hỏi được chủ tin. */
+ static function candidates($n=40){
+  $out=[];$q=new WP_Query(['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>200,'fields'=>'ids','orderby'=>'date','order'=>'DESC','no_found_rows'=>true,'meta_query'=>[['key'=>self::META,'compare'=>'NOT EXISTS']]]);
+  foreach($q->posts as $id){if(count($out)>=$n)break;if(get_post_meta($id,'_nd_paused',true)||self::consent($id))continue;$c=count(self::images($id,'thumbnail',3));if($c>=3)$out[]=$id;}return $out;}
+ static function act_consent(){self::guard('ndvn_yt_consent');$n=0;
+  foreach(array_map('absint',(array)($_POST['ids']??[])) as $id){if(get_post_type($id)!=='nd_property')continue;update_post_meta($id,'_nd_video_ok','1');update_post_meta($id,'_nd_video_ok_by',['user'=>get_current_user_id(),'at'=>time(),'via'=>'youtube-tab']);$n++;}
+  self::back($n?'consent':'noconsent');}
  static function terms($id,$tax){$t=get_the_terms($id,$tax);return ($t&&!is_wp_error($t))?$t:[];}
  /** Dữ liệu dựng video (không có SĐT, tên chủ, ghi chú nội bộ). */
  static function data($id){
@@ -202,7 +209,7 @@ final class NDVN_YouTube {
  /* ---------- Tab Điều hành ---------- */
  static function tab(){
   if(!current_user_can('manage_options'))return;$o=self::o();$b=admin_url('admin-post.php');$f=(string)($_GET['ndyt']??'');
-  $m=['saved'=>'Đã lưu.','noapp'=>'Dán Client ID và Client Secret trước (mục Cài đặt Google bên dưới).','state'=>'Phiên kết nối hết hạn, bấm Kết nối lại.','denied'=>'Bạn chưa đồng ý cấp quyền trên Google.','ok'=>'✓ Đã kết nối kênh YouTube.','forgot'=>'Đã ngắt kết nối YouTube.','nochannel'=>'Tài khoản Google đã chọn chưa có kênh YouTube. Bấm Kết nối lại và chọn đúng kênh NHADATVN.','norefresh'=>'Google không cấp quyền lâu dài. Bấm Kết nối lại (web sẽ hỏi lại quyền).','synced'=>'✓ Đã cập nhật trạng thái video.'];
+  $m=['saved'=>'Đã lưu.','noapp'=>'Dán Client ID và Client Secret trước (mục Cài đặt Google bên dưới).','state'=>'Phiên kết nối hết hạn, bấm Kết nối lại.','denied'=>'Bạn chưa đồng ý cấp quyền trên Google.','ok'=>'✓ Đã kết nối kênh YouTube.','forgot'=>'Đã ngắt kết nối YouTube.','nochannel'=>'Tài khoản Google đã chọn chưa có kênh YouTube. Bấm Kết nối lại và chọn đúng kênh NHADATVN.','norefresh'=>'Google không cấp quyền lâu dài. Bấm Kết nối lại (web sẽ hỏi lại quyền).','synced'=>'✓ Đã cập nhật trạng thái video.','consent'=>'✓ Đã ghi nhận chủ tin đồng ý – các tin này vào hàng chờ làm video.','noconsent'=>'Chưa chọn tin nào.'];
   $msg=strpos($f,'err:')===0?'Google báo lỗi: '.sanitize_text_field(substr($f,4)):($m[sanitize_key($f)]??'');
   $nf=function($n){return wp_nonce_field($n,'_ndyt',true,false);};$hid=function($k,$v){return '<input type="hidden" name="'.$k.'" value="'.esc_attr($v).'">';};
   echo '<div class="nd-ops-panel ndfb"><h3>▶️ Kênh YouTube</h3>'.($msg?'<p class="ndfb-flash">'.esc_html($msg).'</p>':'');
@@ -215,6 +222,10 @@ final class NDVN_YouTube {
    echo '</select></label><button class="ndvn-app-primary">Lưu</button></form>';
    echo '<div class="ndfb-row"><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_sync').$nf('ndvn_yt_sync').'<button>Cập nhật trạng thái video</button></form><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_forget').$nf('ndvn_yt_forget').'<button onclick="return confirm(\'Ngắt kết nối kênh YouTube?\')">Ngắt kết nối</button></form></div>';
    $q=self::queue(5);echo '<h4>Tin chờ làm video ('.count($q).($q?'':' – chưa có tin nào đủ điều kiện').')</h4>';if($q){echo '<ul class="ndfb-log">';foreach($q as $x)echo '<li><a href="'.esc_url($x['url']).'" target="_blank">'.esc_html(mb_substr($x['title'],0,80)).'</a> · '.count($x['images']).' ảnh</li>';echo '</ul>';}
+   $cd=self::candidates(40);
+   if($cd){echo '<details class="ndfb-help"><summary>🎬 Thêm tin vào hàng chờ video ('.count($cd).' tin đủ ảnh, chưa có đồng ý)</summary><p class="ndfb-sub">Chỉ tích những tin mà <b>chủ tin hoặc môi giới đã đồng ý</b> cho dùng ảnh làm video (đã hỏi qua điện thoại/Zalo), hoặc tin do chính bạn/nhân viên bạn chụp ảnh. Web ghi lại người đánh dấu và thời điểm.</p><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_consent').$nf('ndvn_yt_consent').'<label class="ndfb-chk"><input type="checkbox" onclick="this.form.querySelectorAll(\'input[name=&quot;ids[]&quot;]\').forEach(function(c){c.checked=this.checked}.bind(this))"> <b>Chọn tất cả</b></label><ul class="ndfb-log">';
+    foreach($cd as $id){$au=get_userdata((int)get_post_field('post_author',$id));echo '<li><label class="ndfb-chk"><input type="checkbox" name="ids[]" value="'.(int)$id.'"> <span><a href="'.esc_url(get_permalink($id)).'" target="_blank">'.esc_html(mb_substr(get_the_title($id),0,80)).'</a> <small style="color:#667">· '.count(self::images($id,'thumbnail',20)).' ảnh · '.esc_html($au?$au->display_name:'').'</small></span></label></li>';}
+    echo '</ul><button class="ndvn-app-primary" style="margin-top:8px">Chủ tin đã đồng ý – đưa vào hàng chờ</button></form></details>';}
    $vs='';foreach(self::voices() as $k=>$v)$vs.='<option value="'.esc_attr($k).'"'.selected($o['voice'],$k,false).'>'.esc_html($v).'</option>';
    echo '<details class="ndfb-help"'.($o['tts_key']?'':' open').'><summary>🎙️ Giọng đọc cho video '.($o['tts_key']?'<b style="color:#0f766e">· đang bật</b>':'<b style="color:#b45309">· chưa bật</b>').'</summary>'
     .'<form class="ndfb-form" method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_yt_save').$nf('ndvn_yt_save')

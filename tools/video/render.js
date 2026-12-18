@@ -1,7 +1,8 @@
 // Dựng khung hình cho Xưởng video. node render.js <thư mục> len | thumb | <từ khung> <đến khung>
 const {chromium}=require('playwright');const path=require('path');
 const [wd,a,b]=process.argv.slice(2);const FPS=30;
-(async()=>{const br=await chromium.launch();const p=await br.newPage({viewport:{width:1080,height:1920}});
+const fs=require('fs');const [VW,VH]=(fs.existsSync(path.resolve(wd,'size.txt'))?fs.readFileSync(path.resolve(wd,'size.txt'),'utf8'):'1080x1920').trim().split('x').map(Number);
+(async()=>{const br=await chromium.launch();const p=await br.newPage({viewport:{width:VW,height:VH}});
 p.on('pageerror',e=>{console.error('Lỗi trang:',e.message);process.exitCode=2;});
 await p.goto('file://'+path.resolve(wd,'v.html'),{waitUntil:'load'});
 await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;})));});

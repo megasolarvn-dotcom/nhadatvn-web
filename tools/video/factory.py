@@ -247,7 +247,7 @@ def voice_script(d, D, rent):
         m = D['mkt']
         v['mk'] = f"So với khu vực, {m['bars'][1][0].lower()} khoảng {m['bars'][1][1]}." + (f" {m['verdict']}." if m.get('verdict') else '')
     v['cta'] = f"Xem thêm hình ảnh, bản đồ và liên hệ chính chủ tại nhadatvn.vn, mã tin {d['id']}. Đăng tin miễn phí."
-    return {k: speak(x) for k, x in v.items() if x}
+    return {k: re.sub(r'\s+', ' ', x).strip() for k, x in v.items() if x}  # chữ hiển thị; speak() chuẩn hóa lúc đọc
 
 
 def mp3_secs(f):
@@ -264,7 +264,7 @@ def voices(D, wd):
         return {}
     out = {}
     for k, text in D.get('vt', {}).items():
-        r = api('POST', '/yt-tts', {'text': text})
+        r = api('POST', '/yt-tts', {'text': speak(text)})
         if not r.get('audio'):
             print('  bỏ giọng đọc:', r.get('message') or r)
             return {}
@@ -275,7 +275,8 @@ def voices(D, wd):
 
 
 # ---------- dựng ----------
-def build(d, wd):
+def build(d, wd, fmt='ngang'):
+    H = fmt == 'ngang'  # ngang 1920x1080 (video thường) | doc 1080x1920 (Shorts)
     from PIL import Image
     import qrcode
     os.makedirs(wd, exist_ok=True)
@@ -326,38 +327,41 @@ def build(d, wd):
     D['photos'] = [{'src': imgs[i], 'cap': caps[(i - 2) % len(caps)] if caps else ''} for i in range(2, min(len(imgs), 6))]
     if d.get('lat') is not None and d.get('lng') is not None:
         lat, lng = d['lat'], d['lng']
-        D['maps'] = [map_crop(lat, lng, z, W, H, tiles, os.path.join(wd, f'map{z}.png')) for z, W, H in [(12, 1400, 2200), (14, 1600, 2400), (16, 2200, 3000), (17, 2400, 3200)]]
+        D['maps'] = [map_crop(lat, lng, z, W, H, tiles, os.path.join(wd, f'map{z}.png')) for z, W, H in ([(12, 2200, 1400), (14, 2400, 1600), (16, 3000, 2200), (17, 3200, 2400)] if H else [(12, 1400, 2200), (14, 1600, 2400), (16, 2200, 3000), (17, 2400, 3200)])]
         D['chips'] = [x for x in [place_short(d).replace(' · ', ', '), short(d.get('address'), 44)] if x]
         D['sub_map'] = 'Vị trí: ' + place_short(d).replace(' · ', ', ')
         pois = d.get('nearby') or []
         if len(pois) >= 3:
-            cx, cy = 540, 720
-            for z in (17, 16, 15, 14, 13):
+            # vùng vẽ tiện ích quanh ghim: (cx, cy) và giới hạn dx, dy trên/dưới
+            cx, cy, mxx, up, dn = (620, 560, 520, 360, 330) if H else (540, 720, 440, 330, 560)
+            fits = lambda p: abs(p['dx']) <= mxx and -up <= p['dy'] <= dn and (not H or cx + p['dx'] < 1180)
+            for z in (17, 16, 15, 14, 13):  # zoom gần nhất mà vẫn thấy ít nhất 3 tiện ích (bỏ tiện ích quá xa)
                 P = px(lat, lng, z)
-                ok = True
                 for p in pois:
                     q = px(p['lat'], p['lng'], z)
                     p['dx'], p['dy'] = round(q[0] - P[0], 1), round(q[1] - P[1], 1)
-                    if abs(p['dx']) > 440 or p['dy'] < -330 or p['dy'] > 560:
-                        ok = False
-                if ok:
+                if sum(1 for p in pois if fits(p)) >= min(3, len(pois)):
                     break
-            pois = [p for p in pois if abs(p['dx']) <= 470 and -360 <= p['dy'] <= 600]
+            pois = [p for p in pois if fits(p)]
             if len(pois) >= 3:
-                m = map_crop(lat, lng, z, 2200, 2400, tiles, os.path.join(wd, 'mapnb.png'))
-                D['nb'] = {'src': m['src'], 'w': 2200, 'h': 2400, 'cx': cx, 'cy': cy, 'ox': 0, 'oy': 0, 'pois': pois}
+                MW, MH = (3200, 2200) if H else (2200, 2400)
+                m = map_crop(lat, lng, z, MW, MH, tiles, os.path.join(wd, 'mapnb.png'))
+                # ghim ở (cx, cy) màn hình; ảnh bản đồ đặt tâm tại (cx+ox, cy+oy) nên ox=oy=0
+                D['nb'] = {'src': m['src'], 'w': MW, 'h': MH, 'cx': cx, 'cy': cy, 'ox': 0, 'oy': 0, 'pois': pois}
                 D['sub_nb'] = short('Gần ' + ', '.join(f"{p['cat'].split(' &')[0].lower()} {p['dist']}" for p in pois[:3]), 110)
     mk = None if rent else market(page)
     if mk:
         D['mkt'] = mk
         D['sub_mkt'] = short(mk['verdict'] or ('Giá khu vực: ' + mk['bars'][1][1]), 110)
+    D['fmt'] = fmt
     D['sub_cta'] = 'Quét mã hoặc vào nhadatvn.vn – mã tin ' + str(d['id'])
     qrcode.make(d['url'], border=1).save(os.path.join(wd, 'qr.png'))
     for c in D['cards']:
         c[1] = c[1].replace(' m²', '\u00a0m²').replace(' tỷ', '\u00a0tỷ')
     D['vt'] = voice_script(d, D, rent)
     open(os.path.join(wd, 'data.js'), 'w').write('window.D=' + json.dumps(D, ensure_ascii=False) + ';')
-    shutil.copy(os.path.join(HERE, 'template.html'), os.path.join(wd, 'v.html'))
+    shutil.copy(os.path.join(HERE, 'template_h.html' if H else 'template.html'), os.path.join(wd, 'v.html'))
+    open(os.path.join(wd, 'size.txt'), 'w').write('1920x1080' if H else '1080x1920')
     return D
 
 
@@ -411,6 +415,7 @@ def main():
     ap.add_argument('--id', type=int)
     ap.add_argument('--auto', action='store_true', help='làm các tin còn lượt hôm nay')
     ap.add_argument('--upload', action='store_true')
+    ap.add_argument('--doc', action='store_true', help='video dọc 9:16 (Shorts); mặc định video ngang 16:9')
     ap.add_argument('--out', default=os.path.join(os.getcwd(), 'video-out'))
     a = ap.parse_args()
     q = api('GET', '/yt-queue?n=6')
@@ -436,7 +441,7 @@ def main():
     for d in items:
         wd = os.path.join(a.out, str(d['id']))
         print('▶ Tin', d['id'], d['title'][:60])
-        D = build(d, wd)
+        D = build(d, wd, 'doc' if a.doc else 'ngang')
         vo = voices(D, wd)
         mp4 = os.path.join(a.out, f"video-{d['id']}.mp4")
         T = render(wd, mp4, vo=vo)

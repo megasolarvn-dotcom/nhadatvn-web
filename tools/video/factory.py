@@ -361,6 +361,7 @@ def build(d, wd, fmt='ngang'):
     D['vt'] = voice_script(d, D, rent)
     open(os.path.join(wd, 'data.js'), 'w').write('window.D=' + json.dumps(D, ensure_ascii=False) + ';')
     shutil.copy(os.path.join(HERE, 'template_h.html' if H else 'template.html'), os.path.join(wd, 'v.html'))
+    shutil.copy(os.path.join(HERE, '..', '..', 'theme', 'nhadep-ai-theme', 'nhadatvn-logo.png'), os.path.join(wd, 'logo.png'))  # logo thật của web
     open(os.path.join(wd, 'size.txt'), 'w').write('1920x1080' if H else '1080x1920')
     return D
 

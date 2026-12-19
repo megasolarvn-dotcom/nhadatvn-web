@@ -78,6 +78,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] nhà đất Thủ Dầu Một – Dĩ An – Thuận An chính chủ — tổng quan khu vực, link /nha-dat/ lọc khu vực
 - [x] nhà đất TP.HCM dưới 2 tỷ ở đâu sau sáp nhập — giải thích TP.HCM mới gồm BR-VT cũ, dẫn tới tin thật ở Tam Long/Bà Rịa; trang đích /nha-dat/ (ưu tiên tuần 14/12) — 14/12 https://nhadatvn.vn/2026/12/14/nha-dat-tp-hcm-duoi-2-ty-o-dau-sau-sap-nhap-9-tin-dang-rao-ban/
 - [x] căn hộ Thủ Đức chính chủ — chỉ viết bài ngách khi ≥3 tin; chưa đủ thì bài kiến thức sổ hồng căn hộ, phí bảo trì + mời đăng tin (ưu tiên tuần 14/12) — 15/12 https://nhadatvn.vn/2026/12/15/mua-can-ho-chinh-chu-thu-duc-6-diem-phap-ly-can-kiem-tra-truoc-khi-dat-coc/
+- [x] kiểm tra quy hoạch thửa đất TP.HCM (Thủ Đức – An Khánh) — tra cứu trực tuyến, xin thông tin tại phường, lộ giới, đất dính quy hoạch (đơn TP.HCM 18/12, ưu tiên tuần 14/12) — 19/12 https://nhadatvn.vn/2026/12/19/kiem-tra-quy-hoach-nha-dat-thu-duc-an-khanh-truoc-khi-dat-coc/
 
 ## Cụm – Hà Nội (trang đích: /thi-truong-bat-dong-san/, /tin-tuc/, /dang-tin/)
 - [ ] thủ tục mua nhà ở Hà Nội cho người ngoại tỉnh — hồ sơ, sang tên, thuế phí; mời chủ nhà đăng tin miễn phí (ưu tiên tuần 07/12)

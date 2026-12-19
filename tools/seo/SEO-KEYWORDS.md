@@ -88,7 +88,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 ## Cụm – Đà Nẵng (gồm Quảng Nam cũ) (trang đích: /thi-truong-bat-dong-san/, /tin-tuc/)
 - [x] giá đất Đà Nẵng 2026 theo bảng giá nhà nước sau sáp nhập Quảng Nam — giải thích + lời mời đăng tin (ưu tiên tuần 07/12) — 16/12 https://nhadatvn.vn/2026/12/16/gia-dat-da-nang-2026-sau-sap-nhap-bang-gia-moi-va-diem-sua-doi-can-biet/
 - [ ] mua đất Đà Nẵng ven biển: kiểm tra quy hoạch thế nào
-- [ ] hợp đồng thuê căn hộ Đà Nẵng cần lưu ý gì — đặt cọc, phí quản lý, thời hạn, địa chỉ phường mới (An Hải); link tin cho thuê An Hải đang có + mời đăng tin (ưu tiên tuần 14/12)
+- [x] hợp đồng thuê căn hộ Đà Nẵng cần lưu ý gì — đặt cọc, phí quản lý, thời hạn, địa chỉ phường mới (An Hải); link tin cho thuê An Hải đang có + mời đăng tin (ưu tiên tuần 14/12) — 20/12 https://nhadatvn.vn/2026/12/20/hop-dong-thue-can-ho-da-nang-6-dieu-can-ghi-ro-truoc-khi-dat-coc/
 
 ## Cụm – Cần Thơ, Đồng Nai, Hải Phòng & tỉnh khác (trang đích: /nha-dat/ nếu có tin, còn lại /tin-tuc/)
 - [ ] đất nền Long Thành – Nhơn Trạch (Đồng Nai) cần kiểm tra pháp lý gì — quy hoạch 1/500, sổ riêng, địa giới mới (ưu tiên tuần 07/12)

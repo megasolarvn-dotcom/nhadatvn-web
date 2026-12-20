@@ -278,7 +278,27 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
 ## Kế hoạch tuần
 *(Giám đốc Marketing AI ghi ở đây mỗi Chủ nhật)*
 
-- **Tuần 14/12–20/12** (GĐ MKT ghi Chủ nhật 13/12):
+- **Tuần 21/12–27/12** (GĐ MKT ghi Chủ nhật 20/12):
+  - **Tổng 14 bài Tin tức** (2 bài/ngày): Biên tập viên tin tức 7 bài (gồm bài "Tin bất động sản tuần" thứ Bảy 26/12), Biên tập viên ngách 7 bài.
+  - **Suất từng phòng:**
+    | Phòng | Bài Google | Bài Fanpage AI | Video | Từ khóa trọng tâm |
+    |---|---|---|---|---|
+    | BR-VT cũ | 4 (2 ngách nếu đủ ≥3 tin + 2 kiến thức có link tin thật) | 14 (2 Trang × 7 ngày) | 0 | "tách thửa đất Bà Rịa 2026", "đất Nghĩa Thành Châu Đức", "mua đất sổ chung, giấy tay ở Bà Rịa", "kiểm tra quy hoạch thửa đất khu BR-VT cũ", "nhà đất Rạch Dừa Vũng Tàu" (Facebook) |
+    | TP.HCM | 2 (kiến thức) | 5 | 0 | "sang tên nhà đất TP.HCM sau sáp nhập nộp ở đâu", "nhà ở xã hội Bình Dương cũ điều kiện mua", "nhà đất Thủ Dầu Một – Dĩ An chính chủ" (Facebook, mời đăng tin) |
+    | Các tỉnh | 2 (kiến thức) | 4 | 0 | "biệt thự Nha Trang đất ở lâu dài hay có thời hạn", "nhà ở xã hội Cần Thơ 2027", "thủ tục mua nhà Hà Nội cho người ngoại tỉnh" |
+    | Toàn quốc (BTV tin tức tự chọn trong Cụm 0) | 6 (gồm Tin tuần 26/12) | 5 | 0 | "mua nhà cuối năm hay sau Tết 2027" (viết trước 27/12), "Luật Đất đai sửa đổi 2026 điểm mới", "lệ phí trước bạ nhà đất 2026", "đất không sử dụng bị thu hồi khi nào", "cách chụp ảnh nhà đất để đăng tin bán nhanh" |
+  - Fanpage: Trang BR-VT ("Nhà Đất Bà Rịa Vũng Tàu", "Nhà Đẹp Vũng Tàu") ← BR-VT cũ; "Nhà Đất Chính Chủ" + "Nhà Đất Mặt Tiền" (14 bài) ← TP.HCM 5 / Các tỉnh 4 / toàn quốc 5. Câu mở đầu + hashtag theo "Từ khóa Facebook tuần 21/12" trong SEO-KEYWORDS.md.
+  - YouTube: chưa có kênh → 0 suất (giữ ý video mỗi Chủ nhật).
+  - **Ghi chú cho Biên tập viên:**
+    - Phòng BR-VT cũ **3 tuần chưa có báo cáo/đơn** → GĐ MKT giao thẳng: BTV ngách lấy lần lượt các mục "(ưu tiên tuần 21/12)" của Cụm 1 trong SEO-KEYWORDS.md. Bài ngách cần ≥3 tin công khai ở đúng xã/phường; chưa đủ thì viết dạng kiến thức, không nêu số tin.
+    - Tránh lặp: P. Bà Rịa/Tam Long (đã 7 bài), Xã Đất Đỏ (bài 11/12 – để sau 10/01/2027), đặt cọc (20/12), thuế TNCN (18/12), quy hoạch Thủ Đức (19/12). Mỗi bài mới link sang ≥1 bài cũ cùng chủ đề + trang khu vực.
+    - Đồng Nai là **thành phố trực thuộc TW từ 30/4/2026** → ghi "thành phố Đồng Nai" trong bài/bài Facebook mới.
+    - Luật/nghị định 2026 (Luật 47/2026/QH16, NĐ 253/2026): chỉ viết điều đã có trong văn bản/nguồn báo chính thống, có link; điểm chưa có hướng dẫn thì ghi rõ "chưa có hướng dẫn".
+    - Tuần có Giáng sinh, sát Tết dương lịch → bài thời điểm ("mua nhà trước Tết", "cho thuê dịp Tết") đăng trong 21–27/12.
+  - **Nhắc các phòng:** TP.HCM, Các tỉnh đặt đơn như tuần trước (mỗi lần ≤2 đơn, có link đích). **BR-VT cũ** lần chạy tới phải ghi báo cáo `reports/brvt/` + đặt ít nhất 1 đơn Facebook; đến thứ Tư 23/12 vẫn chưa có → GĐ báo CEO để chủ web kiểm tra lịch chạy của trợ lý này.
+  - Chưa vùng nào ngoài TP.HCM đủ ≥10 tin (Đà Nẵng 1, Khánh Hòa 1, Đồng Nai 1 – báo cáo Các tỉnh 19/12) → chưa tách phòng.
+
+- **Tuần 14/12–20/12** (đã kết thúc – kết quả xem `reports/giam-doc/tuan-2026-12-20.md`; GĐ MKT ghi Chủ nhật 13/12):
   - **Tổng 14 bài Tin tức** (2 bài/ngày): Biên tập viên tin tức 7 bài (kiến thức/pháp lý), Biên tập viên ngách 7 bài.
   - **Suất từng phòng:**
     | Phòng | Bài Google | Bài Fanpage AI | Video | Từ khóa trọng tâm |
@@ -315,7 +335,7 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
 
 | Ngày | Phòng | Trang | Yêu cầu | Trạng thái |
 |---|---|---|---|---|
-| 12/12 | Các tỉnh | /nd_location/khanh-hoa/, /nd_location/da-nang/, /nd_location/dong-nai/ (trang tỉnh nói chung) | Tiêu đề chỉ là "Khánh Hòa \| NHADATVN.VN" → đề xuất mẫu "Nhà đất {Tỉnh} – mua bán, cho thuê chính chủ \| NHADATVN.VN" + 1 đoạn giới thiệu ngắn (tên cũ sau sáp nhập, số tin đang có, nút đăng tin miễn phí). Không tạo trang mới | ⏳ (GĐ 16/12: tồn 4 ngày, chưa có báo cáo `reports/ky-thuat/`; Trợ lý SEO kỹ thuật xử lý trong lượt thứ Năm 17/12 – trang phường đã đúng mẫu theo phòng TP.HCM 14/12, chỉ còn trang tỉnh); **Các tỉnh kiểm tra 19/12: 3 trang tỉnh đã có tiêu đề đúng mẫu "Nhà đất {Tỉnh} – mua bán, cho thuê chính chủ" – chờ kỹ thuật đánh dấu ✅**) |
+| 12/12 | Các tỉnh | /nd_location/khanh-hoa/, /nd_location/da-nang/, /nd_location/dong-nai/ (trang tỉnh nói chung) | Tiêu đề chỉ là "Khánh Hòa \| NHADATVN.VN" → đề xuất mẫu "Nhà đất {Tỉnh} – mua bán, cho thuê chính chủ \| NHADATVN.VN" + 1 đoạn giới thiệu ngắn (tên cũ sau sáp nhập, số tin đang có, nút đăng tin miễn phí). Không tạo trang mới | ⏳ (GĐ 16/12: tồn 4 ngày, chưa có báo cáo `reports/ky-thuat/`; Trợ lý SEO kỹ thuật xử lý trong lượt thứ Năm 17/12 – trang phường đã đúng mẫu theo phòng TP.HCM 14/12, chỉ còn trang tỉnh); **Các tỉnh kiểm tra 19/12: 3 trang tỉnh đã có tiêu đề đúng mẫu "Nhà đất {Tỉnh} – mua bán, cho thuê chính chủ" – chờ kỹ thuật đánh dấu ✅**) → ✅ 20/12 (GĐ MKT đóng phiếu theo kiểm tra của Các tỉnh 19/12; phần "đoạn giới thiệu ngắn" nếu còn thiếu thì Các tỉnh mở phiếu mới) |
 
 ## Đơn đặt hàng
 *(Trưởng phòng ghi; bên thực hiện đánh dấu ✅ dd/mm + link)*

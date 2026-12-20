@@ -106,7 +106,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] bán đất Châu Pha
 - [ ] đất nền Phú Mỹ
 - [ ] nhà đất Rạch Dừa Vũng Tàu — khách đang tìm (nhu cầu 90 ngày) nhưng ít tin → bài "khách tìm gì" + mời chủ nhà đăng tin miễn phí; dùng cho Facebook trước (ưu tiên tuần 14/12)
-- [ ] đất Phước Hải Đất Đỏ gần biển — hiện 2 tin; viết bài ngách khi đủ ≥3 tin, trước đó dùng cho Facebook (ưu tiên tuần 14/12)
+- [ ] đất Phước Hải Đất Đỏ gần biển — 20/12: xã Đất Đỏ đã có 4 tin (2 tin ghi gần biển Phước Hải) nhưng trùng 4 tin của bài "Xã Đất Đỏ" 11/12 → viết sau 10/01/2027 hoặc khi có tin mới; trước đây 2 tin; viết bài ngách khi đủ ≥3 tin, trước đó dùng cho Facebook (ưu tiên tuần 14/12)
 - [x] đất vườn Bà Rịa Vũng Tàu — 12/12 https://nhadatvn.vn/2026/12/12/dat-vuon-ba-ria-vung-tau-8-lo-dang-rao-gia-179-15-ty-va-phap-ly/ (8 tin: Tam Long, Nghĩa Thành, Châu Pha, Đất Đỏ – Phước Hải)
 
 ## Cụm 2 – Nhà ở (trang đích: /nha-dat/)
@@ -122,7 +122,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 ## Cụm 4 – Pháp lý & thủ tục (trang đích: /tin-tuc/)
 - [ ] thủ tục sang tên sổ đỏ 2026
 - [x] chuyển đất vườn lên thổ cư — góc "đất vườn có xây nhà được không", link bài đất vườn 12/12 (ưu tiên tuần 14/12) — 14/12 https://nhadatvn.vn/2026/12/14/chuyen-dat-vuon-len-tho-cu-ba-ria-11-lo-mot-phan-tho-cu-dang-rao/ (bài ngách "chuyển đất vườn lên thổ cư Bà Rịa": 11 lô một phần thổ cư ở Tam Long, Long Hương, Nghĩa Thành, Châu Pha, Đất Đỏ)
-- [ ] đặt cọc mua đất an toàn — thêm ý hợp đồng ghi cả địa chỉ cũ và mới sau sáp nhập (ưu tiên tuần 14/12)
+- [x] đặt cọc mua đất an toàn — thêm ý hợp đồng ghi cả địa chỉ cũ và mới sau sáp nhập (ưu tiên tuần 14/12) — 20/12 https://nhadatvn.vn/2026/12/20/dat-coc-mua-dat-an-toan-hop-dong-coc-can-ghi-gi-coc-bao-nhieu/ (BTV ngách, bài kiến thức suất Toàn quốc theo Kế hoạch tuần; link 3 tin Đất Đỏ, Long Hương, Long Điền)
 - [x] lộ giới và chỉ giới xây dựng khi mua nhà mặt tiền — giải thích dễ hiểu, link bài nhà mặt tiền Bà Rịa 13/12 (ưu tiên tuần 14/12) — 16/12 https://nhadatvn.vn/2026/12/16/lo-gioi-chi-gioi-xay-dung-nha-mat-tien-cach-kiem-tra-o-ba-ria/ (BTV ngách, góc địa phương: 5 tin mặt tiền Bà Rịa, Tam Long, Đất Đỏ, Nghĩa Thành)
 - [ ] cách kiểm tra quy hoạch thửa đất TP.HCM (khu Bà Rịa – Vũng Tàu cũ) — tra ở đâu, hỏi cơ quan nào; dẫn nguồn chính thức (ưu tiên tuần 14/12)
 

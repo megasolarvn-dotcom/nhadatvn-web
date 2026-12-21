@@ -206,3 +206,17 @@ function ndvn_seo_loc_old_names($t){
  return isset($map[$k])?'gồm '.$map[$k].' cũ':'';
 }
 
+
+/* 3.3.14 – Phiếu 12/12 (Các tỉnh): đoạn giới thiệu ngắn trên trang tỉnh /nha-dat/?nd_location=… (chỉ khi lọc đúng 1 tỉnh, trang 1, có tin):
+   tên tỉnh cũ sau sáp nhập, số tin đang rao, link đăng tin miễn phí. Không tạo trang mới. */
+function ndvn_seo_province_intro(){
+ if(!is_post_type_archive('nd_property')||ndvn_seo_has_noindex_params()||max(1,(int)get_query_var('paged'))>1)return '';
+ $f=ndvn_seo_archive_filters();
+ if(array_keys($f)!==['nd_location'])return '';
+ $t=get_term_by('slug',$f['nd_location'],'nd_location');
+ if(!$t||is_wp_error($t)||(int)$t->parent!==0)return '';
+ $n=(int)($GLOBALS['wp_query']->found_posts??0);if(!$n)return '';
+ $old=ndvn_seo_loc_old_names($t);
+ $txt='Nhà đất '.$t->name.($old?' ('.$old.' sau sáp nhập 01/07/2025)':'').': hiện có '.$n.' tin mua bán, cho thuê đang rao trên NHADATVN.VN, giá và diện tích rõ ràng, ảnh thực tế. Chủ nhà, môi giới ở '.$t->name.' có thể ';
+ return '<p class="nd-loc-intro">'.esc_html($txt).'<a href="'.esc_url(home_url('/dang-tin/')).'">đăng tin miễn phí</a>, tin không hết hạn.</p>';
+}

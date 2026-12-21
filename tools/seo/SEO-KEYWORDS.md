@@ -110,7 +110,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 ## Cụm 1 – Bà Rịa – Vũng Tàu cũ (TP.HCM) – mua bán đất theo khu vực (trang đích: /nha-dat/ + lọc khu vực)
 - [x] bán đất Tam Long — giá rao, loại đất, lưu ý pháp lý (ưu tiên tuần 07/12) — 09/12 https://nhadatvn.vn/2026/12/09/ban-dat-tam-long-gia-rao-tho-cu-dat-vuon-va-luu-y-phap-ly-2026/
 - [ ] bán đất Long Điền giá rẻ — chỉ viết khi Long Điền ≥3 tin công khai (tuần 13/12: 0–1 tin)
-- [ ] tách thửa đất Bà Rịa 2026 diện tích tối thiểu — theo quy định tách thửa hiện hành của TP.HCM (sau sáp nhập), dẫn văn bản gốc; link tin đất vườn Tam Long/Nghĩa Thành đang có, không nêu số tin nếu chưa đếm lại (ưu tiên tuần 21/12)
+- [x] 21/12 https://nhadatvn.vn/2026/12/21/tach-thua-dat-ba-ria-2026-dien-tich-toi-thieu-va-9-lo-dang-rao/ — tách thửa đất Bà Rịa 2026 diện tích tối thiểu — theo quy định tách thửa hiện hành của TP.HCM (sau sáp nhập), dẫn văn bản gốc; link tin đất vườn Tam Long/Nghĩa Thành đang có, không nêu số tin nếu chưa đếm lại (ưu tiên tuần 21/12)
 - [ ] đất Nghĩa Thành (Châu Đức cũ) — bài ngách nếu ≥3 tin, chưa đủ thì Facebook Trang BR-VT; link bài đất vườn 12/12 (ưu tiên tuần 21/12)
 - [ ] mua đất sổ chung, giấy tay ở Bà Rịa: rủi ro và cách kiểm tra — kiến thức, link tin có sổ riêng; không lặp bài đặt cọc 20/12 (ưu tiên tuần 21/12)
 - [x] đất thổ cư Bà Rịa dưới 2 tỷ — 10/12 https://nhadatvn.vn/2026/12/10/dat-tho-cu-ba-ria-duoi-2-ty-6-lo-dang-rao-va-cach-chon-dung/

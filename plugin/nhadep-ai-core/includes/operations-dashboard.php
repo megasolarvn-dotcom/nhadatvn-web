@@ -142,13 +142,13 @@ final class NhaDep_AI_Operations {
  }
  /* fix-qa: positional fields kept (label,type,status meta,price meta,action,nonce field,nonce prefix); the named keys describe
     each module's own decide() form (id/decision field names and values), transfer-code meta/prefix and listing meta. */
- static function order_groups(){return [
+  static function order_groups(){return apply_filters('ndvn_order_groups',[
   ['Tin VIP','nd_vip_order','_nd_order_status','_nd_order_price','nd_vip_decide','nd_vip_decision_nonce','nd_vip_decide_','id'=>'nd_order','field'=>'nd_decision','values'=>['approve','reject'],'code'=>'_nd_order_code','prefix'=>'NDVIP-','property'=>'_nd_order_property','owner'=>'_nd_order_owner'],
   ['Gói môi giới','nd_membership_order','_nd_member_status','_nd_member_price','nd_member_decide','nd_member_nonce','nd_member_decide_','id'=>'nd_order','field'=>'nd_decision','values'=>['approve','reject'],'code'=>'_nd_member_code','prefix'=>'NDAG-','property'=>'','owner'=>''],
   ['Đẩy/Làm mới','nd_promo_order','_nd_promo_status','_nd_promo_price','nd_decide_promo','nd_promo_decision_nonce','nd_decide_promo_','id'=>'nd_order','field'=>'nd_decision','values'=>['approve','reject'],'code'=>'_nd_promo_code','prefix'=>'NDPROMO-','property'=>'_nd_promo_property','owner'=>'_nd_promo_owner'],
   ['Combo đẩy tin','nd_boost_combo_order','_nd_bc_status','_nd_bc_price','nd_bc_decide','nd_bc_nonce','nd_bc_decide_','id'=>'order_id','field'=>'decision','values'=>['approve','reject'],'code'=>'_nd_bc_code','prefix'=>'NDBC-','property'=>'','owner'=>''],
   ['Gói thương mại','nd_commercial_order','_nd_cp_status','_nd_cp_price','nd_cp_decide','nd_cp_nonce','nd_cp_decide_','id'=>'order_id','field'=>'decision','values'=>['approved','rejected'],'code'=>'_nd_cp_code','prefix'=>'NDCP-','property'=>'_nd_cp_property','owner'=>''],
- ];}
+ ]);}
  /* fix-qa: specific message after a payment decision (codes are not in notice(), so it prints nothing for them) */
  static function payment_notice(){
   if(empty($_GET['nd_result'])||!is_scalar($_GET['nd_result']))return '';$r=sanitize_key(wp_unslash($_GET['nd_result']));
@@ -183,6 +183,7 @@ final class NhaDep_AI_Operations {
     elseif($type==='nd_promo_order'&&class_exists('NhaDep_AI_Promotion_Orders')){$k=(string)get_post_meta($id,'_nd_promo_package',true);$what=NhaDep_AI_Promotion_Orders::plans()[$k]['label']??$k;}
     elseif($type==='nd_boost_combo_order'){$what='Combo '.(int)get_post_meta($id,'_nd_bc_credits',true).' lượt đẩy';}
     elseif($type==='nd_commercial_order'){$snap=get_post_meta($id,'_nd_cp_snapshot',true);$plan=(int)get_post_meta($id,'_nd_cp_plan_id',true);$what=(get_the_title($plan)?:'Gói thương mại').(is_array($snap)&&!empty($snap['days'])?' · '.(int)$snap['days'].' ngày':'');}
+    $what=apply_filters('ndvn_order_what',$what,$type,$id);
     echo '<div class="nd-ops-order"><div><strong>'.esc_html($code).'</strong> · <strong>'.esc_html(number_format((int)get_post_meta($id,$price,true),0,',','.')).'đ</strong>'.($what!==''?' · '.esc_html($what):'').'<br><small>Người đặt: '.esc_html($who).'</small>';
     if($prop)echo '<br><small>Tin: '.(get_post($prop)?'<a href="'.esc_url(get_permalink($prop)).'" target="_blank" rel="noopener">'.esc_html(get_the_title($prop)).'</a> (#'.(int)$prop.', '.esc_html(get_post_status($prop)).')':'#'.(int)$prop.' (không còn)').'</small>';
     echo '<br><small>Tạo lúc '.esc_html(get_the_date('d/m/Y H:i',$id)).'</small></div><div class="nd-ops-actions">';

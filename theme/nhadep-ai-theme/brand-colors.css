@@ -369,3 +369,14 @@ body.post-type-archive-nd_property .nd-section>h1{font-size:clamp(24px,2.6vw,34p
  body .nd-nav.nd-nav-open a[href*="/thi-truong-bat-dong-san/"]{--ic:'📈';--ib:#e7f9fb}
  body .nd-nav.nd-nav-open a[href*="/tin-tuc/"]{--ic:'📰';--ib:#f1f3f6}
 }
+
+/* 3.3.15 – Menu laptop: mục thừa gom vào "Thêm ▾" thay vì đè nút Đăng tin */
+.nd-nav-more{position:relative;flex-shrink:0}
+.nd-nav-more[hidden]{display:none!important}
+.nd-nav-more-btn{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:8px 8px;white-space:nowrap;font-weight:inherit}
+.nd-nav-more-btn:hover{color:var(--b-teal2,#07b3a2)}
+.nd-nav-more-drop{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:#fff;border:1px solid #e3edf0;border-radius:16px;box-shadow:0 18px 40px rgba(12,36,61,.16);padding:6px;display:flex;flex-direction:column;z-index:60}
+.nd-nav-more-drop[hidden]{display:none!important}
+.nd-nav-more-drop a{display:block!important;padding:10px 14px!important;border-radius:10px;white-space:nowrap;box-shadow:none!important}
+.nd-nav-more-drop a:hover{background:#f4f9fa}
+@media(max-width:900px){.nd-nav-more{display:none!important}}

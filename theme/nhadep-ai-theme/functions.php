@@ -290,7 +290,7 @@ add_filter('show_admin_bar', function($show){
     return false;
 }, 100);
 add_action('wp_enqueue_scripts', function(){
-    wp_enqueue_script('nd-app-nav', get_template_directory_uri().'/app-nav.js', [], '1.9.0', true);
+    wp_enqueue_script('nd-app-nav', get_template_directory_uri().'/app-nav.js', [], '1.10.0', true);
 }, 20);
 
 // Interactive property gallery: loaded only on public property detail pages.

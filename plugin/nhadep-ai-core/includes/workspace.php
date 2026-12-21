@@ -18,7 +18,7 @@ final class NDVN_Workspace {
   add_filter('document_title_parts',function($t){if(is_user_logged_in()&&is_page('quan-ly-moi-gioi')&&self::profile()!=='agent')$t['title']=self::page_title(self::profile());return $t;},100);
  }
  /* redesign-moi-gioi */
- const SUB=['tin-cua-toi'=>'nd_my_listings','thong-ke-tin'=>'nd_listing_stats','khach-mua-cua-toi'=>'nd_agent_buyers','thong-bao'=>'nd_notifications','ho-so-moi-gioi'=>'nd_agent_brand_editor','nhu-cau-cua-toi'=>'ndvn_my_requests','khach-dang-tim'=>'ndvn_buyer_board'];
+ const SUB=['tin-cua-toi'=>'nd_my_listings','thong-ke-tin'=>'nd_listing_stats','khach-mua-cua-toi'=>'nd_agent_buyers','thong-bao'=>'nd_notifications','ho-so-moi-gioi'=>'nd_agent_brand_editor','nhu-cau-cua-toi'=>'ndvn_my_requests','khach-dang-tim'=>'ndvn_buyer_board','nhom-moi-gioi'=>'nd_team'];
  static function pages(){return array_merge(['tai-khoan','quan-ly-moi-gioi'],array_keys(self::SUB));}
  static function page_title($p){return ['agent'=>'Tổng quan môi giới','admin'=>'Tổng quan tài khoản','developer'=>'Tổng quan chủ dự án'][$p]??'Tổng quan tài khoản';}
  static function home(){return home_url(in_array(self::profile(),['agent','admin'],true)?'/quan-ly-moi-gioi/':'/tai-khoan/');}
@@ -32,7 +32,7 @@ final class NDVN_Workspace {
  /** redesign-moi-gioi: một danh sách điều hướng dùng cho menu trái và dải tab. */
  static function nav_items(){
   $home=self::home();$out=[['dashboard','Tổng quan',$home,'__home']];
-  $want=['tin-cua-toi','khach-mua-cua-toi','quan-ly-moi-gioi#ndvn-crm','quan-ly-moi-gioi','khach-dang-tim','nhu-cau-cua-toi','tin-yeu-thich','thong-bao','ho-so-moi-gioi','quyen-loi-cua-toi'];
+  $want=['tin-cua-toi','khach-mua-cua-toi','quan-ly-moi-gioi#ndvn-crm','quan-ly-moi-gioi','nhom-moi-gioi','khach-dang-tim','nhu-cau-cua-toi','tin-yeu-thich','thong-bao','ho-so-moi-gioi','quyen-loi-cua-toi'];
   $by=[];foreach(self::routes() as $x)$by[$x[2]]=$x;
   foreach($want as $slug){if(!isset($by[$slug]))continue;$x=$by[$slug];$out[]=[$x[0],$x[1],$x['url'],strtok($slug,'#')];}
   $out[]=['admin-generic','Cài đặt',$home.'#ndvn-profile-settings','__settings'];
@@ -109,7 +109,7 @@ final class NDVN_Workspace {
   $out=[];
   foreach($r as $x){
    $who=$x[4];
-   if($who==='*'){}elseif(in_array('__ops',(array)$who,true)){if(!$ops)continue;}elseif(!in_array($p,(array)$who,true))continue;
+   if($who==='*'){}elseif(in_array('__ops',(array)$who,true)){if(!$ops)continue;}elseif(!in_array($p,(array)$who,true)&&!($x[2]==='nhom-moi-gioi'&&get_user_meta(get_current_user_id(),'nd_team_id',true)))continue;
    if($x[2]==='ban-do-nha-dat'&&!$map)continue;
    if($x[2]==='__partner'){$x[2]=$partner?'doi-tac-dich-vu-cua-toi':'hop-tac-dich-vu';$x[1]=$partner?'Đối tác dịch vụ':'Hợp tác dịch vụ';}
    $x['url']=$x[2][0]==='#'?$x[2]:home_url('/'.$x[2].(strpos($x[2],'#')===false?'/':''));

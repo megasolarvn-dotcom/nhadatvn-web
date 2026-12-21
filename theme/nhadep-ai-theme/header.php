@@ -58,6 +58,7 @@ $nd_listing_url = home_url('/dang-tin/');
        <a href="<?php echo esc_url($nd_account_url); ?>"><?php echo $nd_is_agent ? 'Tổng quan môi giới' : 'Tài khoản của tôi'; ?></a>
        <?php if($nd_is_agent || current_user_can('manage_options')): ?>
         <a href="<?php echo esc_url(home_url('/tin-cua-toi/')); ?>">Quản lý tin đăng</a>
+        <a href="<?php echo esc_url(home_url('/nhom-moi-gioi/')); ?>">Nhóm môi giới</a>
         <a href="<?php echo esc_url(home_url('/khach-dang-tim/')); ?>">Nhu cầu khách đang tìm kiếm</a>
         <a href="<?php echo esc_url(home_url('/khach-dang-tim/#ndvn-lead-wallet')); ?>">Ví kết nối</a>
         <a href="<?php echo esc_url(home_url('/quyen-loi-cua-toi/')); ?>">Quyền lợi đăng tin</a>
@@ -70,6 +71,9 @@ $nd_listing_url = home_url('/dang-tin/');
        <?php else: ?>
         <a href="<?php echo esc_url(home_url('/nhu-cau-cua-toi/')); ?>">Nhu cầu tìm nhà đất của tôi</a>
         <a href="<?php echo esc_url(home_url('/tin-yeu-thich/')); ?>">Tin đã lưu</a>
+       <?php endif; ?>
+       <?php if(!($nd_is_agent || current_user_can('manage_options')) && get_user_meta(get_current_user_id(),'nd_team_id',true)): ?>
+        <a href="<?php echo esc_url(home_url('/nhom-moi-gioi/')); ?>">Nhóm môi giới</a>
        <?php endif; ?>
        <a href="<?php echo esc_url(home_url('/quan-ly-nha-tro/')); ?>">Quản lý nhà trọ</a>
        <a href="<?php echo esc_url($nd_notifications_url); ?>">Thông báo</a>

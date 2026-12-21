@@ -81,6 +81,7 @@ final class NDVN_Workspace {
    ['building','Nhà trọ','quan-ly-nha-tro','Tin đăng',['agent','owner','buyer','admin']],
    ['groups','Khách liên hệ','quan-ly-moi-gioi','Khách hàng',['owner','developer']],
    ['groups','Khách liên hệ','quan-ly-moi-gioi#ndvn-crm','Khách hàng',['agent','admin']],
+   ['groups','Nhóm môi giới','nhom-moi-gioi','Khách hàng',['agent','admin']],
    ['clipboard','Sổ khách mua/thuê','khach-mua-cua-toi','Khách hàng',['agent','admin']],
    ['search','Chợ nhu cầu','khach-dang-tim','Khách hàng',['agent','owner','admin']],
    ['heart','Tin đã lưu','tin-yeu-thich','Khách hàng',['buyer','service_partner','owner','agent','admin']],

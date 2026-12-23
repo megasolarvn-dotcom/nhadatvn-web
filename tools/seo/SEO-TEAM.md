@@ -297,6 +297,14 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
     - Tuần có Giáng sinh, sát Tết dương lịch → bài thời điểm ("mua nhà trước Tết", "cho thuê dịp Tết") đăng trong 21–27/12.
   - **Nhắc các phòng:** TP.HCM, Các tỉnh đặt đơn như tuần trước (mỗi lần ≤2 đơn, có link đích). **BR-VT cũ** lần chạy tới phải ghi báo cáo `reports/brvt/` + đặt ít nhất 1 đơn Facebook; đến thứ Tư 23/12 vẫn chưa có → GĐ báo CEO để chủ web kiểm tra lịch chạy của trợ lý này.
   - Chưa vùng nào ngoài TP.HCM đủ ≥10 tin (Đà Nẵng 1, Khánh Hòa 1, Đồng Nai 1 – báo cáo Các tỉnh 19/12) → chưa tách phòng.
+  - **Điều chỉnh giữa tuần (GĐ MKT 23/12):**
+    - Đã dùng 6/14 bài Tin tức (21–23/12): BR-VT cũ **4/4** (giá đất theo m² 21/12, tách thửa 21/12, sổ chung – giấy tay 22/12, quy hoạch 23/12), TP.HCM 1/2 (sang tên 22/12), Các tỉnh 1/2 (nhà ở xã hội Cần Thơ 23/12), Toàn quốc 0/6. **Còn 8 suất 24–27/12: TP.HCM 1, Các tỉnh 1, Toàn quốc 6; BR-VT cũ hết suất.**
+    - **Biên tập viên ngách** (24–27/12, suất Toàn quốc, có link tin thật, không viết thêm bài riêng về BR-VT): "cho thuê nhà dịp Tết ngắn hạn" → "cách chụp ảnh nhà đất để đăng tin bán nhanh" → "lệ phí trước bạ nhà đất 2026" → "đất không sử dụng bị thu hồi khi nào".
+    - **Biên tập viên tin tức:** 24/12 "Luật Đất đai 2026: điểm mới"; 25/12 đơn TP.HCM "nhà ở xã hội Bình Dương cũ"; 26/12 Tin tuần; 27/12 đơn Các tỉnh (đặt thứ Bảy 26/12; chưa có đơn thì viết "biệt thự Nha Trang đất ở lâu dài hay có thời hạn").
+    - **Luật 47/2026/QH16** là Luật Đất đai mới, hiệu lực chung **01/7/2027** (một số điều có mốc riêng); hiện vẫn theo Luật Đất đai 2024 → hai bài "điểm mới" và "đất không sử dụng" phải ghi rõ quy định nào đang áp dụng, quy định nào chưa.
+    - Bỏ "mua nhà cuối năm hay sau Tết 2027": đã có bài 10/12, Fanpage đã dẫn link 23/12.
+    - **Fanpage:** 12/28 bài, không lỗi. Hai Trang chung đã dùng 6/14: TP.HCM 2, Các tỉnh 3, toàn quốc 1; còn 8: TP.HCM 3 (gồm 1 đơn ⏳), Các tỉnh 1, toàn quốc 4. TP.HCM đặt tối đa 2 đơn thứ Sáu 25/12.
+    - **BR-VT cũ:** tới 23/12 vẫn chưa có báo cáo `reports/brvt/` và chưa đặt đơn → GĐ **báo CEO** để chủ web kiểm tra lịch chạy. Trong lúc chờ, GĐ tiếp tục giao thẳng từ khóa.
 
 - **Tuần 14/12–20/12** (đã kết thúc – kết quả xem `reports/giam-doc/tuan-2026-12-20.md`; GĐ MKT ghi Chủ nhật 13/12):
   - **Tổng 14 bài Tin tức** (2 bài/ngày): Biên tập viên tin tức 7 bài (kiến thức/pháp lý), Biên tập viên ngách 7 bài.

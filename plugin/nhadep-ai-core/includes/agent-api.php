@@ -50,9 +50,15 @@ final class NDVN_Agent_API {
  static function versions(){if(!function_exists('get_plugin_data'))require_once ABSPATH.'wp-admin/includes/plugin.php';$pd=get_plugin_data(dirname(__DIR__).'/nhadep-ai-core.php',false,false);return ['core'=>$pd['Version']??'','theme'=>wp_get_theme('nhadep-ai-theme')->get('Version'),'wp'=>get_bloginfo('version'),'php'=>PHP_VERSION];}
 
  /* ---------- read ---------- */
- static function report(){
+ static function report($r=null){
   $d=class_exists('NDVN_Daily_Ops')?NDVN_Daily_Ops::data():[];
-  return ['site'=>home_url('/'),'now'=>wp_date('c'),'versions'=>self::versions(),'digest'=>class_exists('NDVN_Daily_Ops')?NDVN_Daily_Ops::digest_text($d):'','data'=>$d,
+  $h=($r instanceof WP_REST_Request)?max(1,min(24*90,(int)($r->get_param('hours')?:24))):24;$after=gmdate('Y-m-d H:i:s',time()-$h*HOUR_IN_SECONDS);
+  $cnt=function($a){$q=new WP_Query($a+['posts_per_page'=>1,'fields'=>'ids']);return (int)$q->found_posts;};
+  $period=['hours'=>$h,'new_listings'=>$cnt(['post_type'=>'nd_property','post_status'=>'publish','date_query'=>[['after'=>$after,'column'=>'post_date_gmt']]]),
+   'live_listings'=>$cnt(['post_type'=>'nd_property','post_status'=>'publish']),
+   'leads'=>$cnt(['post_type'=>'nd_lead','post_status'=>'any','date_query'=>[['after'=>$after,'column'=>'post_date_gmt']]]),
+   'new_users'=>count(get_users(['fields'=>'ID','date_query'=>[['after'=>$after]],'number'=>1000]))];
+  return ['site'=>home_url('/'),'now'=>wp_date('c'),'versions'=>self::versions(),'digest'=>class_exists('NDVN_Daily_Ops')?NDVN_Daily_Ops::digest_text($d):'','data'=>$d,'period'=>$period,
    'indexnow'=>get_option('ndvn_indexnow_last'),'agent_log'=>array_slice((array)get_option('ndvn_agent_log',[]),-10)];
  }
  /** Recent listings for review. No phone numbers, emails or owner data. */

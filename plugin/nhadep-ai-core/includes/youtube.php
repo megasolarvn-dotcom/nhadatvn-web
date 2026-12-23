@@ -52,6 +52,7 @@ final class NDVN_YouTube {
   $j=json_decode((string)wp_remote_retrieve_body($r),true);if(!is_array($j))return new WP_Error('yt','Google trả về dữ liệu lạ.');
   if(!empty($j['error']))return new WP_Error('yt',(string)($j['error_description']??$j['error']));return $j;}
  static function act_callback(){
+  if(strpos((string)($_GET['state']??''),'gsc.')===0&&class_exists('NDVN_Search_Console'))NDVN_Search_Console::callback();
   if(!current_user_can('manage_options'))wp_die('Không có quyền.',403);
   $st=get_transient('ndvn_yt_state_'.get_current_user_id());delete_transient('ndvn_yt_state_'.get_current_user_id());
   if(!$st||!hash_equals($st,(string)($_GET['state']??'')))self::back('state');if(empty($_GET['code']))self::back('denied');

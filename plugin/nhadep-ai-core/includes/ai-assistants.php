@@ -103,7 +103,7 @@ final class NDVN_AI_Assistants{
   echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ndvn_asst_save">'.wp_nonce_field('ndvn_asst_save','_wpnonce',true,false);
   echo '<label><input type="checkbox" name="team" value="1"'.checked($c['team'],1,false).'> <b>Chăm sóc Nhóm môi giới</b> – mỗi ngày nhắc thành viên còn khách chưa gọi (quá 2 giờ); Thứ Hai gửi bảng xếp hạng tuần cho trưởng nhóm và từng thành viên.</label>';
   echo '<label><input type="checkbox" name="quality" value="1"'.checked($c['quality'],1,false).'> <b>Kiểm tra chất lượng tin</b> – Thứ Tư nhắc người đăng bổ sung tin thiếu ảnh, giá, khu vực hoặc điểm chất lượng dưới 40 (mỗi người tối đa 1 lần/2 tuần).</label>';
-  echo '<label class="mut">📈 <b>Báo cáo lượt truy cập</b> – trợ lý AI đọc số liệu PostHog mỗi sáng Thứ Hai và gửi thông báo tóm tắt cho quản trị (chạy ngoài web, không cần bật ở đây).</label>';
+  echo '<label class="mut">📈 <b>Báo cáo lượt truy cập</b> – trợ lý AI đọc số liệu PostHog và Google Search Console mỗi sáng Thứ Hai, gửi báo cáo vào thông báo, Messenger, email và Google Drive (chạy ngoài web, không cần bật ở đây).</label>';
   echo '<p><button class="button button-primary" type="submit">Lưu</button></p></form></div>';
   // Xem trước (không gửi gì)
   $q=self::quality_run(true);
@@ -113,7 +113,7 @@ final class NDVN_AI_Assistants{
    if($w){echo '<table><tr><th>Nhóm</th><th>Tin mới 7 ngày</th><th>Khách</th><th>Đã gọi</th><th>Top 3</th></tr>';foreach($w as $x)echo '<tr><td>'.esc_html($x['name']).'</td><td>'.(int)$x['new'].'</td><td>'.(int)$x['leads'].'</td><td>'.(int)$x['called'].'</td><td>'.esc_html(implode(' · ',$x['top'])).'</td></tr>';echo '</table>';}}
   echo '<p style="margin-top:12px"><b>Chất lượng tin:</b> '.count($q).' người sẽ được nhắc (Thứ Tư).</p>';
   if($q){echo '<table><tr><th>Người đăng</th><th>Số tin cần bổ sung</th><th>Ví dụ</th><th>Nên làm</th></tr>';foreach(array_slice($q,0,30,true) as $u=>$x)echo '<tr><td>'.esc_html(get_the_author_meta('display_name',$u)).'</td><td>'.(int)$x['n'].'</td><td>'.esc_html(wp_trim_words($x['title'],10,'…')).'</td><td>'.esc_html(implode(', ',$x['tips'])).'</td></tr>';echo '</table>';if(count($q)>30)echo '<small>… và '.(count($q)-30).' người khác.</small>';}
-  echo '</div><div class="card"><h3>📝 Nhật ký</h3>';
+  echo '</div>';do_action('ndvn_asst_tab_extra');echo '<div class="card"><h3>📝 Nhật ký</h3>';
   if($c['log']){echo '<table>';foreach($c['log'] as $l)echo '<tr><td style="white-space:nowrap">'.esc_html(wp_date('d/m H:i',(int)$l['at'])).'</td><td>'.esc_html($l['who']==='team'?'Nhóm môi giới':($l['who']==='quality'?'Chất lượng tin':$l['who'])).'</td><td>'.esc_html($l['msg']).'</td></tr>';echo '</table>';}
   else echo '<p class="mut">Chưa chạy lần nào.</p>';
   $nx=wp_next_scheduled(self::HOOK);echo ($nx?'<small>Lần chạy tới: '.esc_html(wp_date('d/m/Y H:i',$nx)).'</small>':'').'</div></div>';

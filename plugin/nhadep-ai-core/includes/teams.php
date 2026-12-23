@@ -145,7 +145,7 @@ final class NDVN_Teams{
     $d=strtotime(get_post_field('post_date_gmt',$p).' UTC');if($d>$since)$rows[$u]['new30']++;if($d>$week)$rows[$u]['week']+=1;}}
   foreach(self::team_leads($t,30) as $l){$a=(int)get_post_meta($l->ID,'_nd_assigned',true);$c=(int)get_post_meta($l->ID,'_nd_team_called',true);$by=(int)get_post_meta($l->ID,'_nd_team_called_by',true)?:$a;
    if(isset($rows[$a]))$rows[$a]['leads']++;
-   if($c&&isset($rows[$by])){$rows[$by]['called']++;$log=get_post_meta($l->ID,'_nd_assign_log',true);$at=0;foreach((array)$log as $x)if((int)$x['u']===$by)$at=(int)$x['at'];if($at&&$c>=$at)$rows[$by]['secs'][]=$c-$at;
+   if($c&&isset($rows[$by])){$rows[$by]['called']++;$log=get_post_meta($l->ID,'_nd_assign_log',true);$at=0;foreach(is_array($log)?$log:[] as $x)if(is_array($x)&&(int)($x['u']??0)===$by)$at=(int)($x['at']??0);if($at&&$c>=$at)$rows[$by]['secs'][]=$c-$at;
     if($c>$week)$rows[$by]['week']+=3;}}
   return $rows;
  }

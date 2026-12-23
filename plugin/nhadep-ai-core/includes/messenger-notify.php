@@ -106,7 +106,7 @@ final class NDVN_Messenger {
  static function deliver($uid,$title,$body,$url){
   $m=self::linked($uid);if(!$m)return false;$o=self::o();if((string)$m['page']!==(string)$o['page'])return false;
   $k='ndvn_msgr_n_'.$uid.'_'.wp_date('Ymd');$n=(int)get_transient($k);if($n>=self::DAY_MAX)return false;set_transient($k,$n+1,DAY_IN_SECONDS);
-  $text='🔔 '.$title.($body!==''?"\n".mb_substr($body,0,300):'')."\n👉 ".$url;
+  $text='🔔 '.$title.($body!==''?"\n".mb_substr($body,0,strpos($title,'🤖')===0?1500:300):'')."\n👉 ".$url;
   $r=self::send_raw($m['psid'],$text,(time()-(int)($m['last']??0))<23*HOUR_IN_SECONDS);
   if(is_wp_error($r)){
    $msg=$r->get_error_message();self::log('Gửi cho tài khoản #'.$uid.' lỗi: '.$msg);

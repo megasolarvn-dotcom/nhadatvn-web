@@ -60,7 +60,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] đất không sử dụng bị thu hồi khi nào — căn cứ Luật Đất đai 2024 (thời hạn đưa đất vào sử dụng), ví dụ tin Sơn Trà – Đà Nẵng (bài tin tuần 19/12) chỉ nêu theo nguồn báo, không bịa con số (ưu tiên tuần 21/12)
 - [ ] lệ phí trước bạ nhà đất 2026 cách tính — 0,5% theo bảng giá đất, ai nộp, khi nào được miễn; ví dụ tính, dẫn văn bản; link bài thuế TNCN 18/12, không lặp (ưu tiên tuần 21/12)
 - [ ] cách chụp ảnh nhà đất để đăng tin bán nhanh — 6 góc ảnh, ánh sáng, che biển số nhà; trang đích /dang-tin/; không lặp bài đăng tin cho thuê 17/12 (ưu tiên tuần 21/12)
-- [ ] cho thuê nhà dịp Tết ngắn hạn cần lưu ý gì — hợp đồng ngắn hạn, đăng ký lưu trú, cọc; link bài hợp đồng thuê căn hộ Đà Nẵng 20/12 (ưu tiên tuần 21/12)
+- [x] 24/12 cho thuê nhà dịp Tết ngắn hạn cần lưu ý gì — hợp đồng ngắn hạn, đăng ký lưu trú, cọc; link bài hợp đồng thuê căn hộ Đà Nẵng 20/12 (ưu tiên tuần 21/12) → https://nhadatvn.vn/2026/12/24/cho-thue-nha-dip-tet-2027-ngan-han-hop-dong-coc-khai-bao-luu-tru/
 - [ ] ký gửi nhà đất — quy trình, phí 2%
 - [x] 17/12 https://nhadatvn.vn/2026/12/17/dang-tin-cho-thue-nha-mien-phi-5-buoc-de-tin-duoc-duyet-ngay/ đăng tin cho thuê nhà miễn phí — 3 bước đăng, ảnh/giá rao rõ ràng, tin không hết hạn; trang đích /dang-tin/ (ưu tiên tuần 14/12)
 - [x] 18/12 https://nhadatvn.vn/2026/12/18/thue-tncn-khi-ban-nha-dat-2026-muc-2-truong-hop-mien-va-vi-du-tinh/ — thuế thu nhập cá nhân khi bán nhà đất 2026 — 2% giá chuyển nhượng, trường hợp được miễn, ai nộp; dẫn văn bản gốc (ưu tiên tuần 14/12)

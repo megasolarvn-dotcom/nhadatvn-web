@@ -88,7 +88,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [x] kiểm tra quy hoạch thửa đất TP.HCM (Thủ Đức – An Khánh) — tra cứu trực tuyến, xin thông tin tại phường, lộ giới, đất dính quy hoạch (đơn TP.HCM 18/12, ưu tiên tuần 14/12) — 19/12 https://nhadatvn.vn/2026/12/19/kiem-tra-quy-hoach-nha-dat-thu-duc-an-khanh-truoc-khi-dat-coc/
 
 ## Cụm – Hà Nội (trang đích: /thi-truong-bat-dong-san/, /tin-tuc/, /dang-tin/)
-- [ ] thủ tục mua nhà ở Hà Nội cho người ngoại tỉnh — hồ sơ, sang tên, thuế phí; mời chủ nhà đăng tin miễn phí (ưu tiên tuần 07/12)
+- [x] thủ tục mua nhà ở Hà Nội cho người ngoại tỉnh — hồ sơ, sang tên, thuế phí; mời chủ nhà đăng tin miễn phí (ưu tiên tuần 07/12) → 27/12 https://nhadatvn.vn/2026/12/27/thu-tuc-mua-nha-ha-noi-cho-nguoi-ngoai-tinh-5-buoc-va-giay-to-can-co/
 - [ ] bảng giá đất Hà Nội 2026 tra cứu theo phường mới — cách tra, ý nghĩa với người mua (ưu tiên tuần 07/12)
 - [ ] mua chung cư Hà Nội dưới 3 tỷ cần lưu ý gì — pháp lý sổ hồng, phí bảo trì, vay ngân hàng (đã gộp mục trùng ở Cụm 0b 13/12)
 

@@ -36,8 +36,8 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 
 | Từ khóa theo dõi | Nhóm | Mốc | Trạng thái |
 |---|---|---|---|
-| nhadatvn.vn | thương hiệu | M1 | Chưa thấy (20/12, 3 tuần liền) ⚠️ |
-| bán đất Tam Long | 1 | M2 | Chưa thấy (20/12) |
+| nhadatvn.vn | thương hiệu | M1 | Chưa thấy (27/12, 4 tuần liền – ước lượng) ⚠️ |
+| bán đất Tam Long | 1 | M2 | Chưa thấy (27/12 – ước lượng) |
 | đất thổ cư Châu Pha | 1 | M2 | – |
 | cho thuê nhà Long Điền | 1 | M2 | – |
 | bán đất Long Điền giá rẻ | 1 | M2 | – |
@@ -53,15 +53,17 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 **Việc chủ web (ảnh hưởng lớn nhất tới tốc độ):** đăng ký Google Search Console + gửi sitemap https://nhadatvn.vn/wp-sitemap.xml · tạo Google Business Profile · mời môi giới các tỉnh đăng tin thật · được báo/hội nhóm nhắc tên tự nhiên (không mua link).
 
 ## Cụm 0 – Từ khóa toàn quốc (trang đích: trang chủ, /nha-dat/, /dang-tin/)
+- [ ] mua bán nhà đất từ 01/01/2027 có phải công chứng không — Luật Công chứng sửa đổi: điều gì đổi, điều gì giữ; các nguồn đang ghi ngày hiệu lực và phạm vi khác nhau nên phải dẫn Bộ Tư pháp/văn bản gốc, chỗ chưa rõ ghi "chưa có hướng dẫn"; link bài đặt cọc 20/12, Luật Đất đai 24/12 (ưu tiên tuần 28/12)
+- [ ] cho thuê nhà thông báo doanh thu trước 31/01/2027 — ai phải làm, ngưỡng 1 tỷ đồng/năm, mẫu nào, nộp ở đâu; các báo dẫn số thông tư khác nhau nên phải đối chiếu; trang đích /dang-tin/ (chủ nhà cho thuê) (ưu tiên tuần 28/12)
 - [ ] đăng tin bất động sản miễn phí không giới hạn — lợi ích đăng tin không giới hạn, không hết hạn, tự duyệt nhanh (ưu tiên tuần 07/12)
-- [ ] cách nhận biết tin nhà đất chính chủ, tránh cò — 5 dấu hiệu + kiểm tra sổ trước khi đặt cọc (ưu tiên tuần 07/12)
+- [ ] cách nhận biết tin nhà đất chính chủ, tránh cò — 5 dấu hiệu + kiểm tra sổ trước khi đặt cọc; link bài đặt cọc 20/12, không chê môi giới (web có môi giới đăng tin) (ưu tiên tuần 28/12)
 - [x] (đã có bài 10/12, GĐ MKT gộp 23/12 – không viết lại) mua nhà cuối năm hay sau Tết 2027 — so sánh thời điểm, lưu ý pháp lý, gợi ý xem tin trên /nha-dat/ (ưu tiên tuần 21/12 – sát Tết, viết trước 27/12)
 - [x] 24/12 https://nhadatvn.vn/2026/12/24/luat-dat-dai-2026-6-diem-moi-nguoi-mua-nha-dat-can-biet-tu-1-7-2027/ — Luật Đất đai 2026: điểm mới người mua nhà cần biết — (GĐ 23/12: luật mới, hiệu lực chung 01/7/2027, một số điều có mốc riêng; phải ghi rõ hiện vẫn áp dụng Luật 2024) tóm tắt các điểm đổi (Luật 47/2026/QH16), dẫn văn bản gốc, không suy đoán điều chưa có hướng dẫn; link bài thuế TNCN 18/12, đặt cọc 20/12 (ưu tiên tuần 21/12)
 - [x] đất không sử dụng bị thu hồi khi nào — căn cứ Luật Đất đai 2024 (thời hạn đưa đất vào sử dụng), ví dụ tin Sơn Trà – Đà Nẵng (bài tin tuần 19/12) chỉ nêu theo nguồn báo, không bịa con số (ưu tiên tuần 21/12) → 27/12 https://nhadatvn.vn/2026/12/27/dat-khong-su-dung-bi-thu-hoi-khi-nao-moc-12-18-24-thang-can-biet/
 - [x] 26/12 lệ phí trước bạ nhà đất 2026 cách tính — 0,5% theo bảng giá đất, ai nộp, khi nào được miễn; ví dụ tính, dẫn văn bản; link bài thuế TNCN 18/12, không lặp (ưu tiên tuần 21/12) → https://nhadatvn.vn/2026/12/26/le-phi-truoc-ba-nha-dat-2026-cach-tinh-05-ai-duoc-giam-mien/
 - [x] 25/12 cách chụp ảnh nhà đất để đăng tin bán nhanh — 6 góc ảnh, ánh sáng, che biển số nhà; trang đích /dang-tin/; không lặp bài đăng tin cho thuê 17/12 (ưu tiên tuần 21/12) → https://nhadatvn.vn/2026/12/25/cach-chup-anh-nha-dat-de-dang-tin-ban-nhanh-6-goc-can-co/
 - [x] 24/12 cho thuê nhà dịp Tết ngắn hạn cần lưu ý gì — hợp đồng ngắn hạn, đăng ký lưu trú, cọc; link bài hợp đồng thuê căn hộ Đà Nẵng 20/12 (ưu tiên tuần 21/12) → https://nhadatvn.vn/2026/12/24/cho-thue-nha-dip-tet-2027-ngan-han-hop-dong-coc-khai-bao-luu-tru/
-- [ ] ký gửi nhà đất — quy trình, phí 2%
+- [ ] ký gửi nhà đất phí bao nhiêu, cần chuẩn bị gì — quy trình, phí theo chính sách web (chủ nhà trực tiếp 2%; qua môi giới tổng 2%, mỗi bên 1%); trang đích /huong-dan/#ky-gui (/ky-gui/ đang 404) (ưu tiên tuần 28/12)
 - [x] 17/12 https://nhadatvn.vn/2026/12/17/dang-tin-cho-thue-nha-mien-phi-5-buoc-de-tin-duoc-duyet-ngay/ đăng tin cho thuê nhà miễn phí — 3 bước đăng, ảnh/giá rao rõ ràng, tin không hết hạn; trang đích /dang-tin/ (ưu tiên tuần 14/12)
 - [x] 18/12 https://nhadatvn.vn/2026/12/18/thue-tncn-khi-ban-nha-dat-2026-muc-2-truong-hop-mien-va-vi-du-tinh/ — thuế thu nhập cá nhân khi bán nhà đất 2026 — 2% giá chuyển nhượng, trường hợp được miễn, ai nộp; dẫn văn bản gốc (ưu tiên tuần 14/12)
 - [ ] kinh nghiệm mua nhà lần đầu
@@ -77,9 +79,10 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] giá đất Đồng Nai sau sáp nhập
 
 ## Cụm – TP.HCM (TP.HCM cũ + Bình Dương cũ) (trang đích: /nha-dat/ lọc TP.HCM, /thi-truong-bat-dong-san/)
-- [ ] bảng giá đất TP.HCM 2027 điều chỉnh hằng năm — giải thích bảng giá đất theo Luật Đất đai 2024, khi nào công bố, ảnh hưởng thuế phí; chỉ dẫn văn bản gốc (ưu tiên tuần 07/12)
-- [ ] mua nhà Bình Dương cũ: địa chỉ mới sau sáp nhập ghi thế nào trên sổ — ví dụ phường mới, cách tra (ưu tiên tuần 07/12)
-- [ ] cho thuê nhà nguyên căn TP.HCM sau Tết — mùa cao điểm thuê nhà, checklist hợp đồng thuê (ưu tiên tuần 07/12)
+- [ ] bảng giá đất TP.HCM 2027 và hệ số điều chỉnh giá đất (hệ số K) — tới 27/12 mới thấy tin TP.HCM đang xây dựng hệ số K 2027 và lập hội đồng thẩm định, chưa thấy văn bản ban hành → kiểm tra lại ngay trước khi viết, chưa có thì ghi rõ; ảnh hưởng thuế phí; áp dụng cả khu BR-VT cũ, Bình Dương cũ (ưu tiên tuần 28/12)
+- [ ] mua nhà Bình Dương cũ: địa chỉ mới sau sáp nhập ghi thế nào trên sổ — ví dụ phường mới (đối chiếu NQ 1685), cách tra; link bài sang tên 22/12 (ưu tiên tuần 28/12)
+- [ ] cho thuê nhà nguyên căn TP.HCM sau Tết — mùa cao điểm thuê nhà, checklist hợp đồng thuê; link bài thuê dịp Tết 24/12, không lặp (ưu tiên tuần 28/12)
+- [ ] thuê nhà ở TP.HCM để mở quán, mở lớp học cần hỏi gì — bản Google của bài Fanpage 27/12, link P. An Khánh; để dành khi hết đơn (từ khóa mới 27/12)
 - [ ] nhà đất Thủ Dầu Một – Dĩ An – Thuận An chính chủ — tổng quan khu vực, link /nha-dat/ lọc khu vực (Bình Dương cũ vẫn 0 tin → chỉ bài kiến thức + mời đăng tin)
 - [x] 25/12 https://nhadatvn.vn/2026/12/25/nha-o-xa-hoi-binh-duong-cu-2027-dieu-kien-mua-va-ho-so-can-chuan-bi/ — nhà ở xã hội Bình Dương cũ (Dĩ An, Phú Lợi) điều kiện mua 2027 — đối tượng, thu nhập, hồ sơ theo Luật Nhà ở 2023; dự án chỉ nêu theo nguồn báo có link (bài tin tuần 19/12); mời chủ nhà Bình Dương cũ đăng tin (ưu tiên tuần 21/12)
 - [x] sang tên nhà đất TP.HCM sau sáp nhập nộp hồ sơ ở đâu — Văn phòng/chi nhánh đăng ký đất đai, nộp trực tuyến, ghi phường mới; link bài quy hoạch Thủ Đức 19/12 (ưu tiên tuần 21/12) — 22/12 https://nhadatvn.vn/2026/12/22/sang-ten-nha-dat-tp-hcm-sau-sap-nhap-nop-ho-so-o-dau-can-giay-to-gi/
@@ -89,7 +92,8 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 
 ## Cụm – Hà Nội (trang đích: /thi-truong-bat-dong-san/, /tin-tuc/, /dang-tin/)
 - [x] thủ tục mua nhà ở Hà Nội cho người ngoại tỉnh — hồ sơ, sang tên, thuế phí; mời chủ nhà đăng tin miễn phí (ưu tiên tuần 07/12) → 27/12 https://nhadatvn.vn/2026/12/27/thu-tuc-mua-nha-ha-noi-cho-nguoi-ngoai-tinh-5-buoc-va-giay-to-can-co/
-- [ ] bảng giá đất Hà Nội 2026 tra cứu theo phường mới — cách tra, ý nghĩa với người mua (ưu tiên tuần 07/12)
+- [ ] mua nhà trong ngõ Hà Nội cần kiểm tra gì — ngõ rộng bao nhiêu, ngõ chung hay riêng trên sổ, phòng cháy, địa chỉ phường mới (ví dụ P. Hà Đông); bài kiến thức, không trích số liệu tin Mỗ Lao; link bài thủ tục 27/12 (ưu tiên tuần 28/12)
+- [ ] bảng giá đất Hà Nội 2026 tra cứu theo phường mới — cách tra, ý nghĩa với người mua
 - [ ] mua chung cư Hà Nội dưới 3 tỷ cần lưu ý gì — pháp lý sổ hồng, phí bảo trì, vay ngân hàng (đã gộp mục trùng ở Cụm 0b 13/12)
 
 ## Cụm – Đà Nẵng (gồm Quảng Nam cũ) (trang đích: /thi-truong-bat-dong-san/, /tin-tuc/)
@@ -98,17 +102,21 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [x] hợp đồng thuê căn hộ Đà Nẵng cần lưu ý gì — đặt cọc, phí quản lý, thời hạn, địa chỉ phường mới (An Hải); link tin cho thuê An Hải đang có + mời đăng tin (ưu tiên tuần 14/12) — 20/12 https://nhadatvn.vn/2026/12/20/hop-dong-thue-can-ho-da-nang-6-dieu-can-ghi-ro-truoc-khi-dat-coc/
 
 ## Cụm – Cần Thơ, Đồng Nai, Hải Phòng & tỉnh khác (trang đích: /nha-dat/ nếu có tin, còn lại /tin-tuc/)
+- [ ] mua đất nền khu dân cư Cần Thơ cần kiểm tra gì — sổ từng nền, hạ tầng đã bàn giao chưa, ngập nước, phường mới; KHÔNG dùng tin Cần Thơ 25/12 làm ví dụ khi chưa rõ nguồn; link /nd_location/can-tho/ (ưu tiên tuần 28/12)
 - [ ] đất nền Long Thành – Nhơn Trạch (Đồng Nai) cần kiểm tra pháp lý gì — quy hoạch 1/500, sổ riêng, địa giới mới (ưu tiên tuần 07/12)
 - [ ] nhà đất Cần Thơ (gồm Sóc Trăng, Hậu Giang cũ) — thị trường sau sáp nhập, kinh nghiệm mua nhà Ninh Kiều/Cái Răng (ưu tiên tuần 07/12)
-- [ ] thuế phí khi mua bán nhà đất Hải Phòng (gồm Hải Dương cũ) — thuế TNCN 2%, lệ phí trước bạ, ai trả
+- [x] (GĐ MKT gộp 27/12 – không viết riêng: trùng ý bài thuế TNCN 18/12 và lệ phí trước bạ 26/12) thuế phí khi mua bán nhà đất Hải Phòng (gồm Hải Dương cũ)
 - [ ] mua đất Lâm Đồng/Đà Lạt làm nhà vườn — chuyển mục đích, tách thửa
 - [x] 23/12 https://nhadatvn.vn/2026/12/23/nha-o-xa-hoi-can-tho-2027-them-1-234-can-dieu-kien-mua-the-nao/ — nhà ở xã hội Cần Thơ 2027 điều kiện đăng ký — kiến thức chung + dự án chỉ theo nguồn báo có link (Cần Thơ giao chủ đầu tư 18/12); web chưa có tin Cần Thơ → mời đăng tin miễn phí (ưu tiên tuần 21/12)
 - [x] mua đất Khánh Hòa cần kiểm tra gì — 13/12 https://nhadatvn.vn/2026/12/13/mua-dat-khanh-hoa-sau-sap-nhap-can-kiem-tra-gi-truoc-khi-dat-coc/
 - [x] 18/12 https://nhadatvn.vn/2026/12/18/bien-hoa-sau-sap-nhap-phuong-moi-va-cach-ghi-dia-chi-nha-dat-dong-nai/ Biên Hòa sau sáp nhập: phường mới và cách ghi địa chỉ nhà đất — có 1 tin nhà phố Long Hưng; link /nd_location/dong-nai/ + mời đăng tin; không lặp bài Facebook shophouse 13/12 (ưu tiên tuần 14/12)
-- [ ] biệt thự Nha Trang ven biển: đất ở lâu dài hay có thời hạn — cách đọc sổ, loại đất thương mại dịch vụ; link tin biệt thự Nha Trang; không lặp bài Khánh Hòa 13/12 (ưu tiên tuần 14/12 → chuyển tuần 21/12, Fanpage đã đăng 15/12 nên bài Google viết góc đọc sổ, không lặp)
+- [ ] biệt thự Nha Trang ven biển: đất ở lâu dài hay có thời hạn — cách đọc sổ, loại đất thương mại dịch vụ; link tin biệt thự Nha Trang; không lặp bài Khánh Hòa 13/12 (hoãn 2 tuần; Fanpage đã đăng 15/12 nên bài Google viết góc đọc sổ, không lặp) (ưu tiên tuần 28/12)
 
 ## Cụm 1 – Bà Rịa – Vũng Tàu cũ (TP.HCM) – mua bán đất theo khu vực (trang đích: /nha-dat/ + lọc khu vực)
 - [x] bán đất Tam Long — giá rao, loại đất, lưu ý pháp lý (ưu tiên tuần 07/12) — 09/12 https://nhadatvn.vn/2026/12/09/ban-dat-tam-long-gia-rao-tho-cu-dat-vuon-va-luu-y-phap-ly-2026/
+- [ ] mua đất Bà Rịa đi chung đường: lối đi trên sổ kiểm tra thế nào — đường công cộng hay lối đi chung, có thể hiện trên sổ không; link bài lộ giới 16/12, tách thửa 21/12 (ưu tiên tuần 28/12)
+- [ ] thuê mặt bằng Rạch Dừa Vũng Tàu cần ghi gì trong hợp đồng — có khách tìm, ít tin → bài kiến thức + mời chủ nhà đăng tin; link danh sách mặt bằng Rạch Dừa (ưu tiên tuần 28/12)
+- [ ] bán đất Long Hương Bà Rịa — bài ngách khi ≥3 tin (23/12: 2 tin đất); chưa đủ thì dùng cho Facebook (từ khóa mới 27/12)
 - [ ] bán đất Long Điền giá rẻ — chỉ viết khi Long Điền ≥3 tin công khai (tuần 13/12: 0–1 tin)
 - [x] 21/12 https://nhadatvn.vn/2026/12/21/tach-thua-dat-ba-ria-2026-dien-tich-toi-thieu-va-9-lo-dang-rao/ — tách thửa đất Bà Rịa 2026 diện tích tối thiểu — theo quy định tách thửa hiện hành của TP.HCM (sau sáp nhập), dẫn văn bản gốc; link tin đất vườn Tam Long/Nghĩa Thành đang có, không nêu số tin nếu chưa đếm lại (ưu tiên tuần 21/12)
 - [ ] đất Nghĩa Thành (Châu Đức cũ) — bài ngách nếu ≥3 tin, chưa đủ thì Facebook Trang BR-VT; link bài đất vườn 12/12 (ưu tiên tuần 21/12)
@@ -123,15 +131,18 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 ## Cụm 2 – Nhà ở (trang đích: /nha-dat/)
 - [x] bán nhà Bà Rịa chính chủ — 11/12 https://nhadatvn.vn/2026/12/11/ban-nha-ba-ria-8-can-dang-rao-gia-tu-179-den-145-ty/
 - [x] nhà mặt tiền Bà Rịa — 13/12 https://nhadatvn.vn/2026/12/13/nha-mat-tien-ba-ria-4-can-dang-rao-73-15-ty-va-phap-ly-can-xem/ (4 tin: P. Bà Rịa 3, Tam Long 1)
+- [ ] mua nhà cũ Vũng Tàu gần biển cần kiểm tra gì — hơi muối, thấm, kết cấu, hoàn công, sổ; bản Google của bài Fanpage 24/12, viết sâu hơn (ưu tiên tuần 28/12)
 - [ ] bán nhà Vũng Tàu dưới 3 tỷ
 
 ## Cụm 3 – Cho thuê (trang đích: /nha-dat/ lọc Cho thuê)
+- [ ] cọc thuê nhà bao nhiêu tháng, khi nào được trả lại — kiến thức chung, link bài hợp đồng thuê 20/12, không lặp (từ khóa mới 27/12, để dành)
 - [ ] cho thuê nhà nguyên căn Bà Rịa
 - [ ] cho thuê mặt bằng kinh doanh Bà Rịa
 - [ ] phòng trọ Bà Rịa giá rẻ
 
 ## Cụm 4 – Pháp lý & thủ tục (trang đích: /tin-tuc/)
-- [ ] thủ tục sang tên sổ đỏ 2026
+- [ ] nhà xây trên đất một phần thổ cư Bà Rịa có hoàn công được không — link bài đất vườn lên thổ cư 14/12; đối chiếu văn bản hiện hành (từ khóa mới 27/12, để dành)
+- [x] (GĐ MKT gộp 27/12 – trùng ý bài sang tên TP.HCM 22/12 và thủ tục Hà Nội 27/12) thủ tục sang tên sổ đỏ 2026
 - [x] chuyển đất vườn lên thổ cư — góc "đất vườn có xây nhà được không", link bài đất vườn 12/12 (ưu tiên tuần 14/12) — 14/12 https://nhadatvn.vn/2026/12/14/chuyen-dat-vuon-len-tho-cu-ba-ria-11-lo-mot-phan-tho-cu-dang-rao/ (bài ngách "chuyển đất vườn lên thổ cư Bà Rịa": 11 lô một phần thổ cư ở Tam Long, Long Hương, Nghĩa Thành, Châu Pha, Đất Đỏ)
 - [x] đặt cọc mua đất an toàn — thêm ý hợp đồng ghi cả địa chỉ cũ và mới sau sáp nhập (ưu tiên tuần 14/12) — 20/12 https://nhadatvn.vn/2026/12/20/dat-coc-mua-dat-an-toan-hop-dong-coc-can-ghi-gi-coc-bao-nhieu/ (BTV ngách, bài kiến thức suất Toàn quốc theo Kế hoạch tuần; link 3 tin Đất Đỏ, Long Hương, Long Điền)
 - [x] lộ giới và chỉ giới xây dựng khi mua nhà mặt tiền — giải thích dễ hiểu, link bài nhà mặt tiền Bà Rịa 13/12 (ưu tiên tuần 14/12) — 16/12 https://nhadatvn.vn/2026/12/16/lo-gioi-chi-gioi-xay-dung-nha-mat-tien-cach-kiem-tra-o-ba-ria/ (BTV ngách, góc địa phương: 5 tin mặt tiền Bà Rịa, Tam Long, Đất Đỏ, Nghĩa Thành)
@@ -139,8 +150,25 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 
 ## Cụm 5 – Giá & thị trường (trang đích: /thi-truong-bat-dong-san/)
 - [x] giá đất Bà Rịa 2026 — góc "giá rao trên web theo phường" (Tam Long, Bà Rịa, Long Hương) từ tin thật, ghi rõ "giá rao" — 15/12 https://nhadatvn.vn/2026/12/15/gia-dat-ba-ria-2026-gia-rao-19-tin-o-tam-long-ba-ria-long-huong/ (19 tin: Tam Long 13, Bà Rịa 4, Long Hương 2)
-- [ ] bảng giá đất TP.HCM mới (khu vực Bà Rịa – Vũng Tàu cũ)
+- [x] giá đất theo m² Bà Rịa (lô nhỏ thổ cư, đất vườn) — 21/12 https://nhadatvn.vn/2026/12/21/gia-dat-theo-m%c2%b2-khu-ba-ria-cu-tp-hcm-lo-nho-tho-cu-va-dat-vuon/ (15 tin)
+- [x] (GĐ MKT gộp 27/12 vào "bảng giá đất TP.HCM 2027" ở cụm TP.HCM) bảng giá đất TP.HCM mới (khu vực Bà Rịa – Vũng Tàu cũ)
 - [x] tên tỉnh thành mới sau sáp nhập và cách ghi địa chỉ trên sổ đỏ — 08/12 bài "Sổ đỏ sau sáp nhập tỉnh 2026" (chưa đối chiếu được link vì cổng trợ lý bị chặn 13/12)
+
+## Từ khóa Facebook tuần 28/12
+Đặt 1 cụm ở câu đầu bài Fanpage (tự nhiên, không nhồi). Vùng chưa có tin chỉ viết bài kiến thức/mời đăng tin, không nêu số tin, giá.
+- **Toàn quốc:** "công chứng mua bán nhà đất 2027" · "cho thuê nhà phải thông báo doanh thu" · "nhà đất chính chủ" · "ký gửi nhà đất"
+- **TP.HCM:** "bảng giá đất TP.HCM 2027" · "cho thuê nhà nguyên căn TP.HCM"
+- **BR-VT cũ:** "thuê mặt bằng Rạch Dừa Vũng Tàu" (có khách tìm) · "đất Long Hương Bà Rịa" · "mua nhà cũ Vũng Tàu gần biển"
+- **Hà Nội:** "nhà đất Hà Đông" · "mua nhà trong ngõ Hà Nội"
+- **Đà Nẵng:** "cho thuê căn hộ An Hải Đà Nẵng"
+- **Tỉnh khác:** "biệt thự Nha Trang sổ lâu dài" · "mua đất nền Cần Thơ" (không dẫn tin Cần Thơ 25/12 khi chưa rõ nguồn)
+
+Hashtag (3–5 mỗi bài): #nhadatchinhchu #dangtinmienphi #nhadatHCM #nhadatBaRia #nhadatVungTau #nhadatHaNoi #nhadatDaNang #nhadatKhanhHoa #nhadatCanTho #chothuenha
+
+Gợi ý tối ưu Fanpage (chủ web tự làm):
+1. Trang "Nhà Đẹp Vũng Tàu": ghim bài mời chủ mặt bằng Rạch Dừa đăng tin miễn phí (có khách tìm, web mới 1 tin).
+2. Trang "Nhà Đất Chính Chủ", "Nhà Đất Mặt Tiền": thêm "Hà Nội – Cần Thơ" vào phần Giới thiệu, bên cạnh các tỉnh đã gợi ý.
+3. Trả lời bình luận các bài 16:30 trong 24 giờ, nhất là dịp nghỉ Tết dương lịch.
 
 ## Từ khóa Facebook tuần 21/12
 Đặt 1 cụm ở câu đầu bài Fanpage (tự nhiên, không nhồi). Ưu tiên vùng có tin thật; vùng chưa có tin chỉ viết bài mời đăng tin/kiến thức, không nêu số tin, giá.
@@ -248,3 +276,22 @@ Nhận xét: sau 1 tuần (5 bài ngách + 2 bài kiến thức) chưa từ khó
 
 Nhận xét: 3 tuần liền, kể cả tên miền "nhadatvn.vn", web không xuất hiện → gần như chắc Google **chưa lập chỉ mục** (hoặc rất ít trang). Bài viết tốt cũng không lên được nếu chưa vào chỉ mục. **Mốc M1 (06/01/2027) có nguy cơ trễ cao ⚠️** – việc gấp nhất là chủ web xác minh Search Console + gửi sitemap + "Yêu cầu lập chỉ mục" cho trang chủ và 5–10 bài mới. Đối thủ đứng đầu bài kiến thức là trang luật (thuvienphapluat, luatvietnam) → bài của mình nên giữ góc địa phương + tin thật để khác biệt.
 
+## Theo dõi thứ hạng 27/12
+Đo bằng WebSearch (không phải Google, không phải Search Console) → **ước lượng**. Chưa có `tools/seo/rankings.md` nên GĐ MKT đo 12 từ khóa, ưu tiên bài tuần 21–27/12.
+
+| Từ khóa | Phòng | nhadatvn.vn | Trang xuất hiện trong kết quả |
+|---|---|---|---|
+| nhadatvn.vn (thương hiệu) | chung | **Không thấy** (ra nhadat.vn, web tên gần giống) | – |
+| bán đất Tam Long Bà Rịa | BR-VT | Không thấy | batdongsan, guland |
+| tách thửa đất Bà Rịa 2026 | BR-VT | Không thấy (bài 21/12) | hoatieu, tienphong, cafeland, luatminhkhue |
+| mua đất sổ chung giấy tay ở Bà Rịa | BR-VT | Không thấy (bài 22/12) | diendandoanhnghiep, luatminhkhue, luatvietnam – **không trang nào nói riêng Bà Rịa** |
+| kiểm tra quy hoạch đất Bà Rịa Vũng Tàu | BR-VT | Không thấy (bài 23/12) | cafeland, vietnamnet, guland – nhiều trang cũ, trước sáp nhập |
+| sang tên nhà đất TP.HCM sau sáp nhập nộp ở đâu | TP.HCM | Không thấy (bài 22/12) | thuvienphapluat, cafeland, thuviennhadat |
+| nhà ở xã hội Bình Dương cũ điều kiện mua 2027 | TP.HCM | Không thấy (bài 25/12) | cafeland, thuviennhadat – chủ yếu bài 2023–2025 |
+| bảng giá đất TP.HCM 2027 | TP.HCM | chưa có bài | tienphong, daibieunhandan, thuvienphapluat |
+| nhà ở xã hội Cần Thơ 2027 | Các tỉnh | Không thấy (bài 23/12) | nhadautu, nguoiquansat, thuviennhadat – ít bài mới |
+| thủ tục mua nhà Hà Nội cho người ngoại tỉnh | Các tỉnh | Không thấy (bài 27/12, quá mới) | luatduonggia, vnbusiness – nhiều bài cũ |
+| lệ phí trước bạ nhà đất 2026 | toàn quốc | Không thấy (bài 26/12) | thuvienphapluat, luatvietnam, thuviennhadat |
+| cho thuê nhà dịp Tết 2027 | toàn quốc | Không thấy (bài 24/12) | tienphong, laodong, cafef |
+
+Nhận xét: tuần thứ 4 web chưa xuất hiện trong công cụ này. Công cụ không phải Google nên **chưa kết luận được** Google đã lập chỉ mục hay chưa; chỉ Search Console trả lời được. Mốc M1 (06/01/2027) còn 10 ngày, **nguy cơ trễ cao ⚠️**. Góc địa phương (Bà Rịa, Bình Dương cũ, Cần Thơ) ít bài mới và sát địa phương → nên tiếp tục; từ khóa luật toàn quốc do trang luật chiếm.

@@ -278,7 +278,37 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
 ## Kế hoạch tuần
 *(Giám đốc Marketing AI ghi ở đây mỗi Chủ nhật)*
 
-- **Tuần 21/12–27/12** (GĐ MKT ghi Chủ nhật 20/12):
+- **Tuần 28/12–03/01/2027** (GĐ MKT ghi Chủ nhật 27/12):
+  - **Tổng 14 bài Tin tức** (2 bài/ngày): Biên tập viên tin tức 7, Biên tập viên ngách 7.
+  - **Suất từng phòng:**
+    | Phòng | Bài Google | Bài Fanpage AI | Video | Từ khóa trọng tâm |
+    |---|---|---|---|---|
+    | BR-VT cũ | 3 (giảm 1: khu này đã nhiều bài, phòng chưa đặt đơn) | 14 (2 Trang × 7 ngày) | 0 | "mua đất Bà Rịa đi chung đường", "thuê mặt bằng Rạch Dừa Vũng Tàu", "mua nhà cũ Vũng Tàu gần biển", "đất Long Hương Bà Rịa" (Facebook) |
+    | TP.HCM | 3 (thưởng 1: mọi đơn ✅ trong ≤2 ngày, tự sửa sai) | 5 | 0 | "bảng giá đất TP.HCM 2027, hệ số K", "địa chỉ mới nhà Bình Dương cũ trên sổ", "cho thuê nhà nguyên căn TP.HCM sau Tết" |
+    | Các tỉnh | 3 (thưởng 1: ngoài TP.HCM tăng từ 3 lên 5 tin) | 5 | 0 | "biệt thự Nha Trang đất ở lâu dài", "mua nhà trong ngõ Hà Nội", "mua đất nền Cần Thơ" |
+    | Toàn quốc | 5 (gồm Tin tuần 02/01) | 4 | 0 | "công chứng mua bán nhà đất từ 01/01/2027", "cho thuê nhà thông báo doanh thu trước 31/01/2027", "nhận biết tin chính chủ", "ký gửi nhà đất" |
+  - **Lịch viết** (góc viết xem mục "(ưu tiên tuần 28/12)" trong SEO-KEYWORDS.md; có đơn chi tiết của phòng thì theo đơn):
+    | Ngày | Biên tập viên tin tức | Biên tập viên ngách |
+    |---|---|---|
+    | 28/12 | Công chứng từ 01/01/2027 (Toàn quốc) | Đất Bà Rịa đi chung đường (BR-VT) |
+    | 29/12 | Thông báo doanh thu cho thuê nhà (Toàn quốc) | Nhận biết tin chính chủ (Toàn quốc) |
+    | 30/12 | Biệt thự Nha Trang (Các tỉnh) | Thuê mặt bằng Rạch Dừa (BR-VT) |
+    | 31/12 | Bảng giá đất, hệ số K TP.HCM 2027 (TP.HCM) | Ký gửi nhà đất (Toàn quốc) |
+    | 01/01 | Địa chỉ mới nhà Bình Dương cũ (TP.HCM) | Mua nhà cũ Vũng Tàu (BR-VT) |
+    | 02/01 | Tin tuần (Toàn quốc) | Thuê nhà nguyên căn TP.HCM sau Tết (TP.HCM) |
+    | 03/01 | Đất nền Cần Thơ (Các tỉnh, đơn thứ Bảy 02/01) | Nhà trong ngõ Hà Nội (Các tỉnh) |
+  - Fanpage: hai Trang BR-VT ← BR-VT cũ; "Nhà Đất Chính Chủ" + "Nhà Đất Mặt Tiền" (14 bài) ← TP.HCM 5 / Các tỉnh 5 / toàn quốc 4. Dùng "Từ khóa Facebook tuần 28/12".
+  - YouTube: chưa có kênh → 0 suất.
+  - **Ghi chú cho Biên tập viên:**
+    - **Tin Cần Thơ (KDC Thới Nhựt 2, 25/12) có dòng ghi nguồn từ web khác** → không dùng làm ví dụ, không dẫn link tới khi chủ web hỏi rõ người đăng. Bài lệ phí trước bạ 26/12 đã lỡ dùng tin này trong bảng tính thử.
+    - **Công chứng:** các nguồn ghi khác nhau về ngày hiệu lực (01/01 hay 01/7/2027) và phạm vi → chỉ khẳng định điều có trong văn bản hoặc trang Bộ Tư pháp. Không viết "mua bán nhà đất hết phải công chứng".
+    - **Hệ số K 2027:** chưa thấy văn bản ban hành tới 27/12 → kiểm tra lại ngày viết, chưa có thì nói rõ là chưa.
+    - Bài ngách vẫn cần ≥3 tin công khai đúng phường/xã; các bài BR-VT tuần này là dạng kiến thức. Khu Đất Đỏ để sau 10/01/2027.
+    - Mỗi bài mới link sang ≥1 bài cũ cùng chủ đề + trang khu vực. Giữ ≤1.300 chữ.
+  - **Nhắc các phòng:** TP.HCM đặt đơn chi tiết cho bài 31/12, 01/01 ngay thứ Hai 28/12 (≤2 đơn mỗi lần). Các tỉnh đặt đơn thứ Bảy 02/01. BR-VT cũ: vẫn chưa có báo cáo hay đơn → GĐ giao thẳng. Trợ lý SEO kỹ thuật: xử lý 2 phiếu ⏳ (25/12, 26/12) thứ Hai 28/12 và **ghi báo cáo vào `reports/ky-thuat/`**.
+  - Tách phòng: chưa vùng nào ngoài TP.HCM đủ ≥10 tin (Khánh Hòa, Đà Nẵng, Đồng Nai, Cần Thơ, Hà Nội mỗi nơi 1).
+
+- **Tuần 21/12–27/12** (đã kết thúc – kết quả xem `reports/giam-doc/tuan-2026-12-27.md`; GĐ MKT ghi Chủ nhật 20/12):
   - **Tổng 14 bài Tin tức** (2 bài/ngày): Biên tập viên tin tức 7 bài (gồm bài "Tin bất động sản tuần" thứ Bảy 26/12), Biên tập viên ngách 7 bài.
   - **Suất từng phòng:**
     | Phòng | Bài Google | Bài Fanpage AI | Video | Từ khóa trọng tâm |
@@ -346,6 +376,7 @@ Số liệu chính xác lấy từ **Google Search Console**: chủ web chụp m
 | 12/12 | Các tỉnh | /nd_location/khanh-hoa/, /nd_location/da-nang/, /nd_location/dong-nai/ (trang tỉnh nói chung) | Tiêu đề chỉ là "Khánh Hòa \| NHADATVN.VN" → đề xuất mẫu "Nhà đất {Tỉnh} – mua bán, cho thuê chính chủ \| NHADATVN.VN" + 1 đoạn giới thiệu ngắn (tên cũ sau sáp nhập, số tin đang có, nút đăng tin miễn phí). Không tạo trang mới | ⏳ (GĐ 16/12: tồn 4 ngày, chưa có báo cáo `reports/ky-thuat/`; Trợ lý SEO kỹ thuật xử lý trong lượt thứ Năm 17/12 – trang phường đã đúng mẫu theo phòng TP.HCM 14/12, chỉ còn trang tỉnh); **Các tỉnh kiểm tra 19/12: 3 trang tỉnh đã có tiêu đề đúng mẫu "Nhà đất {Tỉnh} – mua bán, cho thuê chính chủ" – chờ kỹ thuật đánh dấu ✅**) → ✅ 20/12 (GĐ MKT đóng phiếu theo kiểm tra của Các tỉnh 19/12; phần "đoạn giới thiệu ngắn" nếu còn thiếu thì Các tỉnh mở phiếu mới) |
 | 25/12 | TP.HCM | Cột bên trang chi tiết tin (khung "Tin nổi bật tại {phường}"), vd /nha-dat/ban-nha-moi-dep-mat-tien-duong-40-phuong-thu-duc-p/, /nha-dat/nha-pho-cho-thue/ (An Khánh) | Khung ghi "Tin nổi bật tại Phường Thủ Đức" nhưng cả 5 tin đều ở khu Bà Rịa – Vũng Tàu cũ; An Khánh cũng vậy (3 tin). Nguyên nhân: `plugin/nhadep-ai-core/includes/property-sidebar.php`, hàm `hot()` lấy bù tin toàn tỉnh khi phường thiếu tin, còn `render()` luôn in tên phường. Đề xuất: có tin lấy bù từ ngoài phường thì đổi tiêu đề thành "Tin nổi bật tại {tỉnh/thành}" (hoặc "Tin khác tại…") và thêm tên phường vào từng tin. Lưu ý danh sách được nhớ tạm 1 giờ | ⏳ |
 | 26/12 | Các tỉnh | Trang phường/xã, vd /nd_location/phuong-tan-an-31147/ (Cần Thơ), /nd_location/phuong-ha-dong-09556/ (Hà Nội) | Tiêu đề, H1 và mô tả chỉ ghi "Nhà đất Phường Tân An", không có tên tỉnh/thành → người tìm (và Google) khó biết phường ở đâu, dễ lẫn với phường trùng tên ở tỉnh khác. Đề xuất: "Nhà đất Phường Tân An, Cần Thơ – mua bán, cho thuê chính chủ". Chỗ sửa: `theme/nhadep-ai-theme/seo.php`, bộ lọc `document_title_parts` (nhánh `is_tax('nd_location')`), cùng H1 và mô tả của trang khu vực. Không đổi đường dẫn, không tạo trang mới | ⏳ |
+| 27/12 | GĐ MKT (chuyển từ Biên tập viên tin tức 25/12) | Bài /2026/12/23/nha-o-xa-hoi-can-tho-2027-them-1-234-can-dieu-kien-mua-the-nao/ | Bài viết nhà ở Sóc Trăng cũ "cũng là nhà tại Cần Thơ". Theo khoản 1 Điều 9 NQ 201/2025/QH15 (Biên tập viên đọc qua phần tóm tắt), điều kiện nhà ở xét theo tỉnh **trước** sắp xếp → câu này có khả năng sai. Cần đối chiếu văn bản gốc rồi sửa câu đó và phần "Nên chuẩn bị gì". Đây là sửa nội dung bài, không phải sửa code | ⏳ **chờ chủ web đồng ý** (CEO AI hỏi), chưa có thì không sửa |
 
 ## Đơn đặt hàng
 *(Trưởng phòng ghi; bên thực hiện đánh dấu ✅ dd/mm + link)*

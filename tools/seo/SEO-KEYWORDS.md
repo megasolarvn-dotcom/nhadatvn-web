@@ -114,7 +114,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 
 ## Cụm 1 – Bà Rịa – Vũng Tàu cũ (TP.HCM) – mua bán đất theo khu vực (trang đích: /nha-dat/ + lọc khu vực)
 - [x] bán đất Tam Long — giá rao, loại đất, lưu ý pháp lý (ưu tiên tuần 07/12) — 09/12 https://nhadatvn.vn/2026/12/09/ban-dat-tam-long-gia-rao-tho-cu-dat-vuon-va-luu-y-phap-ly-2026/
-- [ ] mua đất Bà Rịa đi chung đường: lối đi trên sổ kiểm tra thế nào — đường công cộng hay lối đi chung, có thể hiện trên sổ không; link bài lộ giới 16/12, tách thửa 21/12 (ưu tiên tuần 28/12)
+- [x] 28/12 https://nhadatvn.vn/2026/12/28/mua-dat-ba-ria-di-chung-duong-xem-loi-di-tren-so-the-nao/ — mua đất Bà Rịa đi chung đường: lối đi trên sổ kiểm tra thế nào — đường công cộng hay lối đi chung, có thể hiện trên sổ không; link bài lộ giới 16/12, tách thửa 21/12 (ưu tiên tuần 28/12)
 - [ ] thuê mặt bằng Rạch Dừa Vũng Tàu cần ghi gì trong hợp đồng — có khách tìm, ít tin → bài kiến thức + mời chủ nhà đăng tin; link danh sách mặt bằng Rạch Dừa (ưu tiên tuần 28/12)
 - [ ] bán đất Long Hương Bà Rịa — bài ngách khi ≥3 tin (23/12: 2 tin đất); chưa đủ thì dùng cho Facebook (từ khóa mới 27/12)
 - [ ] bán đất Long Điền giá rẻ — chỉ viết khi Long Điền ≥3 tin công khai (tuần 13/12: 0–1 tin)

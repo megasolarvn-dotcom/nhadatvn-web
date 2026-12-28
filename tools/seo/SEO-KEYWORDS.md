@@ -54,7 +54,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 
 ## Cụm 0 – Từ khóa toàn quốc (trang đích: trang chủ, /nha-dat/, /dang-tin/)
 - [x] 28/12 https://nhadatvn.vn/2026/12/28/tu-01-01-2027-mua-ban-nha-dat-co-phai-cong-chung-khong/ — mua bán nhà đất từ 01/01/2027 có phải công chứng không — Luật Công chứng sửa đổi: điều gì đổi, điều gì giữ; các nguồn đang ghi ngày hiệu lực và phạm vi khác nhau nên phải dẫn Bộ Tư pháp/văn bản gốc, chỗ chưa rõ ghi "chưa có hướng dẫn"; link bài đặt cọc 20/12, Luật Đất đai 24/12 (ưu tiên tuần 28/12)
-- [ ] cho thuê nhà thông báo doanh thu trước 31/01/2027 — ai phải làm, ngưỡng 1 tỷ đồng/năm, mẫu nào, nộp ở đâu; các báo dẫn số thông tư khác nhau nên phải đối chiếu; trang đích /dang-tin/ (chủ nhà cho thuê) (ưu tiên tuần 28/12)
+- [x] 29/12 https://nhadatvn.vn/2026/12/29/cho-thue-nha-thong-bao-doanh-thu-truoc-31-01-2027-ai-phai-lam/ — cho thuê nhà thông báo doanh thu trước 31/01/2027 — ai phải làm, ngưỡng 1 tỷ đồng/năm, mẫu nào, nộp ở đâu; các báo dẫn số thông tư khác nhau nên phải đối chiếu; trang đích /dang-tin/ (chủ nhà cho thuê) (ưu tiên tuần 28/12)
 - [ ] đăng tin bất động sản miễn phí không giới hạn — lợi ích đăng tin không giới hạn, không hết hạn, tự duyệt nhanh (ưu tiên tuần 07/12)
 - [ ] cách nhận biết tin nhà đất chính chủ, tránh cò — 5 dấu hiệu + kiểm tra sổ trước khi đặt cọc; link bài đặt cọc 20/12, không chê môi giới (web có môi giới đăng tin) (ưu tiên tuần 28/12)
 - [x] (đã có bài 10/12, GĐ MKT gộp 23/12 – không viết lại) mua nhà cuối năm hay sau Tết 2027 — so sánh thời điểm, lưu ý pháp lý, gợi ý xem tin trên /nha-dat/ (ưu tiên tuần 21/12 – sát Tết, viết trước 27/12)

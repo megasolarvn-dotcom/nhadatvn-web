@@ -79,7 +79,7 @@ Nhóm độ khó: (1) ngách địa phương 1–3 tháng · (2) khu vực vừa
 - [ ] giá đất Đồng Nai sau sáp nhập
 
 ## Cụm – TP.HCM (TP.HCM cũ + Bình Dương cũ) (trang đích: /nha-dat/ lọc TP.HCM, /thi-truong-bat-dong-san/)
-- [ ] bảng giá đất TP.HCM 2027 và hệ số điều chỉnh giá đất (hệ số K) — tới 27/12 mới thấy tin TP.HCM đang xây dựng hệ số K 2027 và lập hội đồng thẩm định, chưa thấy văn bản ban hành → kiểm tra lại ngay trước khi viết, chưa có thì ghi rõ; ảnh hưởng thuế phí; áp dụng cả khu BR-VT cũ, Bình Dương cũ (ưu tiên tuần 28/12)
+- [x] bảng giá đất TP.HCM 2027 và hệ số điều chỉnh giá đất (hệ số K) — tới 27/12 mới thấy tin TP.HCM đang xây dựng hệ số K 2027 và lập hội đồng thẩm định, chưa thấy văn bản ban hành → kiểm tra lại ngay trước khi viết, chưa có thì ghi rõ; ảnh hưởng thuế phí; áp dụng cả khu BR-VT cũ, Bình Dương cũ (ưu tiên tuần 28/12) → 31/12 https://nhadatvn.vn/2026/12/31/bang-gia-dat-tp-hcm-2027-chua-ban-hanh-thue-phi-tinh-theo-moc-nao/
 - [ ] mua nhà Bình Dương cũ: địa chỉ mới sau sáp nhập ghi thế nào trên sổ — ví dụ phường mới (đối chiếu NQ 1685), cách tra; link bài sang tên 22/12 (ưu tiên tuần 28/12)
 - [ ] cho thuê nhà nguyên căn TP.HCM sau Tết — mùa cao điểm thuê nhà, checklist hợp đồng thuê; link bài thuê dịp Tết 24/12, không lặp (ưu tiên tuần 28/12; đơn TP.HCM 30/12, viết 02/01)
 - [ ] thuê nhà ở TP.HCM để mở quán, mở lớp học cần hỏi gì — bản Google của bài Fanpage 27/12, link P. An Khánh; để dành khi hết đơn (từ khóa mới 27/12)

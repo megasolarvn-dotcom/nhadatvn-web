@@ -28,12 +28,19 @@ function ndvn_seo_term_name($tax,$slug){
  $t=$slug?get_term_by('slug',$slug,$tax):null;
  return ($t&&!is_wp_error($t))?$t->name:'';
 }
+/** 3.3.18 (phiếu 26/12 Các tỉnh): tên khu vực kèm tỉnh/thành, VD "Phường Tân An, Cần Thơ"; trang tỉnh giữ nguyên tên. */
+function ndvn_seo_loc_full_name($t){
+ if(!$t||is_wp_error($t)||empty($t->name))return '';
+ $p=(int)$t->parent?get_term((int)$t->parent,'nd_location'):null;
+ return $t->name.(($p&&!is_wp_error($p)&&!empty($p->name))?', '.$p->name:'');
+}
 /** VD: "Bán đất nền tại Phường Tam Long, Hồ Chí Minh". */
 function ndvn_seo_archive_heading(){
  $f=ndvn_seo_archive_filters();
  $tx=isset($f['nd_transaction'])?ndvn_seo_term_name('nd_transaction',$f['nd_transaction']):'';
  $ty=isset($f['nd_type'])?ndvn_seo_term_name('nd_type',$f['nd_type']):'';
- $where=array_filter([isset($f['nd_ward'])?ndvn_seo_term_name('nd_ward',$f['nd_ward']):'',isset($f['nd_location'])?ndvn_seo_term_name('nd_location',$f['nd_location']):'']);
+ $wt=isset($f['nd_ward'])?get_term_by('slug',$f['nd_ward'],'nd_location'):null;
+ $where=array_filter([$wt?ndvn_seo_loc_full_name($wt):(isset($f['nd_location'])?ndvn_seo_term_name('nd_location',$f['nd_location']):'')]);
  $what=trim(($tx?:'Mua bán, cho thuê').' '.($ty?mb_strtolower($ty,'UTF-8'):'nhà đất'));
  return $what.($where?' tại '.implode(', ',$where):' toàn quốc');
 }
@@ -45,7 +52,7 @@ add_filter('document_title_parts',function($parts){
   $parts['title']=ndvn_seo_archive_heading();
   $paged=max(1,(int)get_query_var('paged'));if($paged>1)$parts['page']='Trang '.$paged;
  }
- if(is_tax('nd_location')&&($lt=get_queried_object())&&!empty($lt->name))$parts['title']='Nhà đất '.$lt->name.' – mua bán, cho thuê chính chủ';
+ if(is_tax('nd_location')&&($lt=get_queried_object())&&!empty($lt->name))$parts['title']='Nhà đất '.ndvn_seo_loc_full_name($lt).' – mua bán, cho thuê chính chủ';
  if(is_singular('nd_property')&&function_exists('nd_price')){
   $id=get_queried_object_id();$price=nd_price($id);
   if($price&&$price!=='Liên hệ')$parts['title'].=' – '.$price;
@@ -60,7 +67,9 @@ function ndvn_seo_canonical(){
  if(is_post_type_archive('nd_property')){
   $base=get_post_type_archive_link('nd_property');$paged=max(1,(int)get_query_var('paged'));
   if($paged>1)$base=trailingslashit($base).'page/'.$paged.'/';
-  return add_query_arg(ndvn_seo_archive_filters(),$base);
+  $f=ndvn_seo_archive_filters();
+  if(!empty($f['nd_ward']))unset($f['nd_location']); // 3.3.18: phường đã xác định tỉnh → một địa chỉ chuẩn duy nhất, đúng URL trong sitemap khu vực.
+  return add_query_arg($f,$base);
  }
  if(is_post_type_archive())return get_post_type_archive_link(get_query_var('post_type'));
  if(is_tax('nd_location')&&max(1,(int)get_query_var('paged'))===1){$u=ndvn_seo_loc_archive_url(get_queried_object());if($u)return $u;}
@@ -75,7 +84,7 @@ function ndvn_seo_description(){
   return ndvn_seo_archive_heading().': '.($n?$n.' tin đăng ':'tin đăng ').'mới nhất, giá và diện tích rõ ràng, ảnh thực tế, liên hệ nhanh trên NHADATVN.VN.';
  }
  if(is_tax('nd_location')&&($lt=get_queried_object())){global $wp_query;$n=(int)($wp_query->found_posts??0);$old=ndvn_seo_loc_old_names($lt);
-  return 'Nhà đất '.$lt->name.($old?' ('.$old.')':'').': '.($n?$n.' tin mua bán, cho thuê đang rao':'chưa có tin đang rao').', giá và diện tích rõ ràng, ảnh thực tế. Đăng tin miễn phí trên NHADATVN.VN.';}
+  return 'Nhà đất '.ndvn_seo_loc_full_name($lt).($old?' ('.$old.')':'').': '.($n?$n.' tin mua bán, cho thuê đang rao':'chưa có tin đang rao').', giá và diện tích rõ ràng, ảnh thực tế. Đăng tin miễn phí trên NHADATVN.VN.';}
  if(is_tax()||is_category()||is_tag()){$t=get_queried_object();$d=$t?wp_strip_all_tags(term_description($t)):'';return $d?:($t?'Tin '.$t->name.' mới nhất trên NHADATVN.VN.':'');}
  // Trang chỉ có shortcode (không có chữ) → mô tả riêng thay vì lặp lại tiêu đề.
  if(is_page('thi-truong-bat-dong-san'))return 'Giá thị trường nhà đất tham khảo theo tỉnh, phường và loại bất động sản: giá chào bán, giá thuê tính từ tin đăng công khai trên NHADATVN.VN, xem giá quanh vị trí của bạn.';
@@ -88,7 +97,11 @@ function ndvn_seo_image(){
  // 3.3.12 Trang khu vực / loại nhà đất / danh sách: dùng ảnh tin mới nhất có ảnh (không dùng logo – Facebook cắt logo ngang thành "ADA").
  if(is_tax(['nd_location','nd_type','nd_transaction'])||is_post_type_archive('nd_property')){
   $q=['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>1,'fields'=>'ids','no_found_rows'=>true,'meta_key'=>'_thumbnail_id','orderby'=>'date','order'=>'DESC'];
-  if(is_tax()){$t=get_queried_object();if($t&&!empty($t->taxonomy))$q['tax_query']=[['taxonomy'=>$t->taxonomy,'field'=>'term_id','terms'=>(int)$t->term_id,'include_children'=>true]];}
+  if(is_post_type_archive('nd_property')){ // 3.3.18: trang lọc dùng ảnh tin đúng khu vực/loại đang lọc (trước đây lấy tin mới nhất toàn web).
+   $f=ndvn_seo_archive_filters();if(!empty($f['nd_ward']))unset($f['nd_location']);$tq=[];
+   foreach($f as $k=>$v)$tq[]=['taxonomy'=>$k==='nd_ward'?'nd_location':$k,'field'=>'slug','terms'=>$v,'include_children'=>true];
+   if($tq)$q['tax_query']=$tq;
+  }elseif(is_tax()){$t=get_queried_object();if($t&&!empty($t->taxonomy))$q['tax_query']=[['taxonomy'=>$t->taxonomy,'field'=>'term_id','terms'=>(int)$t->term_id,'include_children'=>true]];}
   $k='ndvn_ogimg_'.md5(wp_json_encode($q));$u=get_transient($k);
   if($u===false){$ids=get_posts($q);$u=$ids?(string)get_the_post_thumbnail_url($ids[0],'large'):'';set_transient($k,$u,6*HOUR_IN_SECONDS);}
   if($u)return $u;

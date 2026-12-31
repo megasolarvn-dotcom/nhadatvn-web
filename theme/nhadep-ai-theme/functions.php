@@ -313,7 +313,7 @@ function ndvn_archive_heading(){
  $tx=$g('nd_transaction','nd_transaction');$ty=$g('nd_type','nd_type');$lo=$g('nd_location','nd_location');$wa=$g('nd_ward','nd_location');
  if(!$tx&&!$ty&&!$lo&&!$wa)return 'Nhà đất đang giao dịch';
  $h=($tx?$tx->name.' ':'Mua bán & cho thuê ').($ty?mb_strtolower($ty->name):'nhà đất');
- $place=$wa?($wa->name.($lo?', '.$lo->name:'')):($lo?$lo->name:'');
+ $place=$wa?(function_exists('ndvn_seo_loc_full_name')?ndvn_seo_loc_full_name($wa):$wa->name.($lo?', '.$lo->name:'')):($lo?$lo->name:'');
  return trim($h.($place!==''?' tại '.$place:''));
 }
 

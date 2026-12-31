@@ -2,7 +2,7 @@
 /* 3.3.13 – Trang khu vực theo tỉnh/phường (/nd_location/…/): có h1, đoạn giới thiệu ngắn (tên cũ sau sáp nhập, số tin), danh sách tin và nút đăng tin miễn phí. */
 get_header();
 $t=get_queried_object();global $wp_query;$n=(int)($wp_query->found_posts??0);
-$name=($t&&!empty($t->name))?$t->name:'';
+$name=($t&&!empty($t->name))?(function_exists('ndvn_seo_loc_full_name')?ndvn_seo_loc_full_name($t):$t->name):'';
 $old=function_exists('ndvn_seo_loc_old_names')?ndvn_seo_loc_old_names($t):'';
 $list=function_exists('ndvn_seo_loc_archive_url')?ndvn_seo_loc_archive_url($t):'';
 $post_url=home_url('/dang-tin/');

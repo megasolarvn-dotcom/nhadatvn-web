@@ -7,7 +7,7 @@
  */
 if (!defined('ABSPATH')) exit;
 final class NDVN_Land_Price {
- const VER='1.0.0';
+ const VER='1.1.0';
  const OPT_SETS='ndvn_lp_sets';   // bộ dữ liệu: key => meta
  const OPT_OK='ndvn_lp_ok';       // dòng đã được quản trị đối chiếu: "ds|ward|stt" => 1 (hiện) | 0 (ẩn)
  const PAGE='bang-gia-dat';
@@ -66,6 +66,7 @@ final class NDVN_Land_Price {
   ward varchar(120) NOT NULL,
   ward_slug varchar(140) NOT NULL,
   stt int(11) NOT NULL DEFAULT 0,
+  sub smallint(5) unsigned NOT NULL DEFAULT 0,
   name varchar(255) NOT NULL,
   name_key varchar(255) NOT NULL,
   slug varchar(190) NOT NULL DEFAULT '',
@@ -92,25 +93,29 @@ final class NDVN_Land_Price {
   $key=sanitize_key($d['meta']['key']);$sets=get_option(self::OPT_SETS,[]);$hash=md5_file($file);
   if(!empty($sets[$key])&&($sets[$key]['hash']??'')===$hash)return 0;
   $rows=[];$ix=array_flip($d['cols']);
-  foreach($d['rows'] as $r){$rows[]=['ward'=>$r[$ix['ward']],'stt'=>(int)$r[$ix['stt']],'name'=>$r[$ix['name']],'from'=>$r[$ix['from']],'to'=>$r[$ix['to']],'o'=>(int)$r[$ix['o']],'tm'=>(int)$r[$ix['tm']],'sx'=>(int)$r[$ix['sx']],'grp'=>$r[$ix['grp']],'head'=>(int)$r[$ix['head']],'ok'=>(int)$r[$ix['ok']],'src'=>(string)$r[$ix['src']],'page'=>(int)$r[$ix['page']]];}
+  foreach($d['rows'] as $r){$rows[]=['ward'=>$r[$ix['ward']],'stt'=>(int)$r[$ix['stt']],'sub'=>isset($ix['sub'])?(int)$r[$ix['sub']]:0,'name'=>$r[$ix['name']],'from'=>$r[$ix['from']],'to'=>$r[$ix['to']],'o'=>(int)$r[$ix['o']],'tm'=>(int)$r[$ix['tm']],'sx'=>(int)$r[$ix['sx']],'grp'=>$r[$ix['grp']],'head'=>(int)$r[$ix['head']],'ok'=>(int)$r[$ix['ok']],'src'=>(string)$r[$ix['src']],'page'=>(int)$r[$ix['page']]];}
   $meta=$d['meta'];$meta['hash']=$hash;$meta['status']=$sets[$key]['status']??'public';$meta['bundled']=1;
   return self::store($key,$meta,$rows);
  }
  /** Ghi (thay thế) toàn bộ dòng của một bộ dữ liệu; giữ lại các quyết định hiện/ẩn đã đối chiếu. */
  static function store($key,$meta,$rows){
   global $wpdb;$t=self::table();$prov=sanitize_title($meta['prov']??'');if(!$prov)return 0;
-  $wpdb->delete($t,['ds'=>$key]);$okmap=get_option(self::OPT_OK,[]);$n=0;
+  $wpdb->delete($t,['ds'=>$key]);$okmap=get_option(self::OPT_OK,[]);$n=0;$buf=[];
+  $flush=function()use(&$buf,$wpdb,$t){if(!$buf)return;$wpdb->query("INSERT INTO $t (ds,prov,ward,ward_slug,stt,sub,name,name_key,slug,seg_from,seg_to,grp,p_o,p_tm,p_sx,head,ok,src,page) VALUES ".implode(',',$buf));$buf=[];};
+  $wsc=[];
   foreach($rows as $r){
-   $ws=self::ward_slug($r['ward']);$name=trim(preg_replace('/\s+/u',' ',(string)$r['name']));if($name===''||$ws==='')continue;
-   $ok=(int)!empty($r['ok']);$ck=$key.'|'.$ws.'|'.(int)$r['stt'];if(isset($okmap[$ck]))$ok=(int)$okmap[$ck];
+   $wn=(string)$r['ward'];$ws=$wsc[$wn]??($wsc[$wn]=self::ward_slug($wn));$name=trim(preg_replace('/\s+/u',' ',(string)$r['name']));if($name===''||$ws==='')continue;
+   $sub=(int)($r['sub']??0);$ok=(int)!empty($r['ok']);$ck=self::okkey($key,$ws,(int)$r['stt'],$sub);if(isset($okmap[$ck]))$ok=(int)$okmap[$ck];
    if(empty($r['o'])&&empty($r['tm'])&&empty($r['sx']))$ok=0;
-   $wpdb->insert($t,['ds'=>$key,'prov'=>$prov,'ward'=>mb_substr($r['ward'],0,120),'ward_slug'=>$ws,'stt'=>(int)$r['stt'],'name'=>mb_substr($name,0,255),'name_key'=>mb_substr(self::fold($name),0,255),'slug'=>self::street_slug($name),'seg_from'=>mb_substr((string)$r['from'],0,255),'seg_to'=>mb_substr((string)$r['to'],0,255),'grp'=>mb_substr((string)$r['grp'],0,255),'p_o'=>max(0,(int)$r['o']),'p_tm'=>max(0,(int)$r['tm']),'p_sx'=>max(0,(int)$r['sx']),'head'=>(int)!empty($r['head']),'ok'=>$ok,'src'=>mb_substr((string)($r['src']??''),0,40),'page'=>(int)($r['page']??0)]);
-   $n++;
+   $buf[]=$wpdb->prepare('(%s,%s,%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%s,%d)',$key,$prov,mb_substr($wn,0,120),$ws,(int)$r['stt'],$sub,mb_substr($name,0,255),mb_substr(self::fold($name),0,255),self::street_slug($name),mb_substr((string)$r['from'],0,255),mb_substr((string)$r['to'],0,255),mb_substr((string)$r['grp'],0,255),max(0,(int)$r['o']),max(0,(int)$r['tm']),max(0,(int)$r['sx']),(int)!empty($r['head']),$ok,mb_substr((string)($r['src']??''),0,40),(int)($r['page']??0));
+   $n++;if(count($buf)>=250)$flush();
   }
+  $flush();
   $sets=get_option(self::OPT_SETS,[]);$meta['rows']=$n;$meta['imported']=time();$meta['prov']=$prov;$sets[$key]=$meta;
   update_option(self::OPT_SETS,$sets,false);self::bump();
   return $n;
  }
+ static function okkey($ds,$ws,$stt,$sub=0){return $ds.'|'.$ws.'|'.(int)$stt.($sub?'.'.(int)$sub:'');}
  static function bump(){update_option('ndvn_lp_gen',(int)get_option('ndvn_lp_gen',0)+1,false);}
  private static function ck($k){return 'ndvn_lp_'.md5($k.'|'.(int)get_option('ndvn_lp_gen',0));}
 
@@ -140,14 +145,14 @@ final class NDVN_Land_Price {
  static function wards($prov){
   $c=self::ck('wards'.$prov);$v=get_transient($c);if(is_array($v))return $v;
   global $wpdb;$t=self::table();$in=self::ds_in($prov);
-  $v=$wpdb->get_results($wpdb->prepare("SELECT ward,ward_slug,COUNT(*) n,MAX(p_o) mx,MIN(NULLIF(p_o,0)) mn FROM $t WHERE prov=%s AND ds IN ($in) AND ok=1 AND head=0 GROUP BY ward,ward_slug ORDER BY ward",$prov),ARRAY_A)?:[];
+  $v=$wpdb->get_results($wpdb->prepare("SELECT ward,ward_slug,COUNT(*) n,MAX(p_o) mx,MIN(NULLIF(p_o,0)) mn,MIN(ds) ds FROM $t WHERE prov=%s AND ds IN ($in) AND ok=1 AND head=0 GROUP BY ward,ward_slug ORDER BY ward",$prov),ARRAY_A)?:[];
   set_transient($c,$v,DAY_IN_SECONDS);return $v;
  }
  static function rows($prov,$ward_slug,$street=''){
   global $wpdb;$t=self::table();$in=self::ds_in($prov);
   $sql="SELECT * FROM $t WHERE prov=%s AND ward_slug=%s AND ds IN ($in) AND (ok=1 OR head=1)";$a=[$prov,$ward_slug];
   if($street!==''){$sql.=" AND slug=%s AND head=0";$a[]=$street;}
-  return $wpdb->get_results($wpdb->prepare($sql." ORDER BY ds,stt",$a))?:[];
+  return $wpdb->get_results($wpdb->prepare($sql." ORDER BY ds,stt,sub",$a))?:[];
  }
  static function search($q,$prov='',$ward=''){
   global $wpdb;$t=self::table();$f=self::fold($q);if(mb_strlen($f)<2)return [];
@@ -238,6 +243,8 @@ final class NDVN_Land_Price {
   else $d='Tra cứu bảng giá đất nhà nước theo tỉnh, phường, xã và từng tuyến đường. Số liệu trích từ văn bản chính thức do HĐND/UBND tỉnh ban hành, kèm số văn bản và trang công báo.';
   return $d;
  }
+ private static function cap($t){$t=(string)$t;return mb_strtoupper(mb_substr($t,0,1)).mb_substr($t,1);}
+ private static function set_of($ds,$prov=''){$s=self::sets();return $s[$ds]??self::first_set($prov);}
  private static function first_set($prov){foreach(self::sets() as $m)if(!$prov||$m['prov']===$prov)return $m;return null;}
 
  /* ---------- Sitemap ---------- */
@@ -302,7 +309,7 @@ final class NDVN_Land_Price {
    $o.='<a class="ndlp-item" href="'.esc_url($link).'"><b>'.esc_html($x->name).'</b><small>'.esc_html($x->ward.self::seg($x,' · ')).'</small><span>'.($alley!==null?'Mặt tiền ':'').esc_html(self::money($x->p_o)).'/m²</span>'.$sub.'</a>';}
   return $o.'</div>';
  }
- private static function seg($x,$pre=''){$f=trim($x->seg_from);$t=trim($x->seg_to);if(!$f&&!$t)return '';if(!$t||preg_match('/^trọn|^đoạn còn lại/iu',$f))return $pre.$f;return $pre.$f.' → '.$t;}
+ private static function seg($x,$pre=''){$f=trim($x->seg_from);$t=trim($x->seg_to);$f=preg_replace('/^Trọn Đường/u','Trọn đường',$f);if(!$f&&!$t)return '';if(!$t||preg_match('/^trọn|^đoạn còn lại/iu',$f))return $pre.$f;return $pre.$f.' → '.$t;}
  private static function view_home(){
   $q=isset($_GET['q'])?sanitize_text_field(wp_unslash($_GET['q'])):'';
   $o='<header class="ndlp-hero"><h1>Tra cứu bảng giá đất nhà nước</h1><p>Giá đất do HĐND/UBND tỉnh ban hành, dùng để tính thuế, phí, tiền sử dụng đất, bồi thường. Số liệu trích nguyên văn từ văn bản chính thức, có ghi số văn bản và trang công báo.</p>'.self::search_form('',$q).'</header>';
@@ -319,9 +326,13 @@ final class NDVN_Land_Price {
   $q=isset($_GET['q'])?sanitize_text_field(wp_unslash($_GET['q'])):'';$set=self::first_set($r['prov']);
   $o='<header class="ndlp-hero"><h1>Bảng giá đất '.esc_html($r['prov_name'].' '.self::year($r)).'</h1><p>Chọn phường, xã hoặc gõ tên đường để xem giá đất ở, đất thương mại dịch vụ và đất sản xuất kinh doanh theo từng đoạn đường.</p>'.self::search_form($r['prov'],$q).'</header>';
   if($q!==''){$sm=self::smart($q,$r['prov']);$o.=self::results($sm['rows'],'Kết quả cho “'.$q.'”',$sm);}
-  $o.=self::doc_card($set).'<h2>Phường, xã, đặc khu có dữ liệu</h2><div class="ndlp-wards">';
-  foreach(self::wards($r['prov']) as $w)$o.='<a href="'.esc_url(self::url($r['prov'],$w['ward_slug'])).'"><b>'.esc_html($w['ward']).'</b><small>'.(int)$w['n'].' đoạn · cao nhất '.esc_html(self::money($w['mx'])).'/m²</small></a>';
-  return $o.'</div>';
+  $sets=array_filter(self::sets(),function($m)use($r){return $m['prov']===$r['prov'];});ksort($sets);$by=[];
+  foreach(self::wards($r['prov']) as $w)$by[$w['ds']][]=$w;
+  foreach($sets as $k=>$m){if(empty($by[$k]))continue;
+   $o.='<h2>'.esc_html(self::cap($m['area']??'Phường, xã')).' <small class="ndlp-h2n">'.count($by[$k]).' phường, xã</small></h2>'.self::doc_card($m).'<div class="ndlp-wards">';
+   foreach($by[$k] as $w)$o.='<a href="'.esc_url(self::url($r['prov'],$w['ward_slug'])).'"><b>'.esc_html($w['ward']).'</b><small>'.(int)$w['n'].' đoạn · cao nhất '.esc_html(self::money($w['mx'])).'/m²</small></a>';
+   $o.='</div>';}
+  return $o;
  }
  private static function price_cells($x){
   $cell=function($v){return '<td data-v="'.(int)$v.'" title="'.esc_attr(self::full($v)).'">'.esc_html(self::money($v)).'</td>';};
@@ -331,7 +342,7 @@ final class NDVN_Land_Price {
   return '<div class="ndlp-ctl" data-vt="'.esc_attr(wp_json_encode($set['rules']['vt']??[1,0.5,0.4,0.32])).'"><label>Vị trí thửa đất <select data-ndlp-vt><option value="0">Vị trí 1 – mặt tiền đường</option><option value="1">Vị trí 2 – hẻm rộng từ 5m</option><option value="2">Vị trí 3 – hẻm 3m đến dưới 5m</option><option value="3">Vị trí 4 – các vị trí còn lại</option></select></label><label class="ndlp-chk"><input type="checkbox" data-ndlp-deep> Sâu từ 100m trở lên (giảm 10%)</label></div>';
  }
  private static function view_ward($r){
-  $rows=self::rows($r['prov'],$r['ward']);$set=self::first_set($r['prov']);
+  $rows=self::rows($r['prov'],$r['ward']);$set=self::set_of($rows?$rows[0]->ds:'',$r['prov']);
   $o='<header class="ndlp-hero"><h1>Bảng giá đất '.esc_html($r['ward_name']).', '.esc_html($r['prov_name'].' '.self::year($r)).'</h1><p>'.(int)$r['ward_n'].' đoạn đường. Đơn vị: đồng/m² (di chuột hoặc chạm vào ô để xem số đầy đủ). Chọn vị trí thửa đất để web tự tính theo quy định.</p></header>';
   $o.=self::controls($set).'<input class="ndlp-filter" type="search" placeholder="Lọc nhanh theo tên đường trong '.esc_attr($r['ward_name']).'…" data-ndlp-filter>';
   $o.='<div class="ndlp-tablewrap"><table class="ndlp-table ndlp-wt"><thead><tr><th>Tên đường</th><th class="ndlp-segc">Đoạn từ – đến</th><th>Đất ở</th><th>Thương mại, dịch vụ</th><th>Sản xuất, kinh doanh</th></tr></thead><tbody>';
@@ -347,7 +358,7 @@ final class NDVN_Land_Price {
  }
  private static function hidden_count($prov,$ward){global $wpdb;$t=self::table();return (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE prov=%s AND ward_slug=%s AND ds IN (".self::ds_in($prov).") AND ok=0 AND head=0",$prov,$ward));}
  private static function view_street($r){
-  $rows=$r['rows'];$set=self::first_set($r['prov']);$lbl=self::street_label($r['street_name']);
+  $rows=$r['rows'];$set=self::set_of($rows[0]->ds,$r['prov']);$lbl=self::street_label($r['street_name']);
   $o='<header class="ndlp-hero"><h1>Bảng giá đất '.esc_html($lbl).', '.esc_html($r['ward_name']).' '.esc_html(self::year($r)).'</h1><p>'.esc_html($r['prov_name']).' · '.count($rows).' đoạn đường trong bảng giá. Giá vị trí 1 áp dụng cho thửa đất mặt tiền đường; chọn vị trí khác để web tự tính.</p></header>';
   $o.=self::controls($set).'<div class="ndlp-tablewrap"><table class="ndlp-table"><thead><tr><th>Đoạn từ – đến</th><th>Đất ở</th><th>Thương mại, dịch vụ</th><th>Sản xuất, kinh doanh</th></tr></thead><tbody>';
   foreach($rows as $x){$f=$set['files'][$x->src]??null;
@@ -395,7 +406,7 @@ final class NDVN_Land_Price {
  private static function disclaimer(){return '<p class="ndlp-disc">Lưu ý: bảng giá đất nhà nước dùng để tính thuế, phí, lệ phí, tiền sử dụng đất, bồi thường… không phải giá mua bán thực tế trên thị trường. NHADATVN.VN trích nguyên văn số liệu từ văn bản gốc để tra cứu nhanh; khi làm thủ tục, vui lòng đối chiếu văn bản gốc hoặc hỏi cơ quan thuế, văn phòng đăng ký đất đai. Thấy số liệu sai khác văn bản? <a href="'.esc_url(home_url('/gop-y-bao-loi/')).'">Báo cho chúng tôi</a>.</p>';}
  private static function css(){
   static $done=false;if($done)return '';$done=true;
-  return '<style>.nd-page:has(.ndlp){max-width:1180px;width:min(1180px,calc(100% - 28px))}.ndlp{margin:10px 0 50px;color:#183146}.ndlp h2{font-size:clamp(18px,2.2vw,22px);margin:28px 0 12px}.ndlp-crumbs{font-size:14px;color:#657687;margin:6px 0 12px}.ndlp-crumbs a{color:#007f77;font-weight:650}.ndlp-hero{background:linear-gradient(135deg,#0c3b57,#0a7f78);color:#fff;border-radius:18px;padding:24px 22px;margin-bottom:16px}.ndlp-hero h1{margin:0 0 8px;font-size:clamp(23px,3.4vw,34px);line-height:1.2;color:#fff}.ndlp-hero p{margin:0 0 14px;opacity:.93;line-height:1.6}.ndlp-search{display:flex;gap:8px;max-width:720px}.ndlp-search input{flex:1;min-width:0;border:0;border-radius:12px;padding:12px 14px;font-size:16px}.ndlp-search button{border:0;border-radius:12px;padding:0 18px;background:#ff6b3d;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.ndlp-provs,.ndlp-wards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.ndlp-prov,.ndlp-wards a,.ndlp-item{display:flex;flex-direction:column;gap:3px;border:1px solid #dfe9ec;border-radius:14px;padding:12px 14px;background:#fff;text-decoration:none;color:#183146}.ndlp-prov:hover,.ndlp-wards a:hover,.ndlp-item:hover{border-color:#0a9b90;box-shadow:0 6px 18px rgba(12,59,87,.08)}.ndlp small{color:#657687;font-size:13px;line-height:1.45}.ndlp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ndlp-item span{color:#c2410c;font-weight:800}.ndlp-doc,.ndlp-market{border:1px solid #dce9eb;background:#f3f9fa;border-radius:14px;padding:14px 16px;margin:18px 0;display:flex;flex-direction:column;gap:5px;line-height:1.55;font-size:15px}.ndlp-files a{margin-right:12px;color:#007f77;font-weight:650}.ndlp-market{background:#fff8f1;border-color:#fde2c8}.ndlp-market a{color:#007f77;font-weight:700}.ndlp-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 10px}.ndlp-ctl label{display:flex;gap:8px;align-items:center;font-weight:650;font-size:14px}.ndlp select,.ndlp input[type=number]{border:1px solid #cfdde2;border-radius:10px;padding:8px 10px;font-size:15px;background:#fff}.ndlp-filter{width:100%;max-width:520px;border:1px solid #cfdde2;border-radius:12px;padding:10px 13px;font-size:15px;margin-bottom:10px}.ndlp-tablewrap{overflow-x:auto;border:1px solid #e1eaee;border-radius:14px;background:#fff}.ndlp-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}.ndlp-table th{background:#f3f8f9;text-align:left;padding:10px 12px;font-size:13px;color:#4b5d6c;position:sticky;top:0}.ndlp-table td{padding:10px 12px;border-top:1px solid #edf2f4;vertical-align:top;line-height:1.45}.ndlp-table td[data-v]{font-weight:750;white-space:nowrap;color:#0c3b57}.ndlp-table td:nth-child(3)[data-v],.ndlp-table thead+tbody td:first-child+td+td{}.ndlp-table td a{color:#007f77;font-weight:700}.ndlp-table td small{display:block;margin-top:3px}.ndlp-head td{background:#fbfaf3;font-weight:750;color:#6b5b16}.ndlp-src{font-size:12px!important}.ndlp-calc{border:1px solid #dfe9ec;border-radius:14px;padding:6px 16px 14px;margin:18px 0;background:#fff}.ndlp-calc-row{display:flex;flex-wrap:wrap;gap:10px 16px}.ndlp-calc-row label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:650;min-width:180px;flex:1}.ndlp-calc-out{font-size:18px;font-weight:800;color:#c2410c;margin:12px 0 4px}.ndlp-chips{display:flex;flex-wrap:wrap;gap:8px}.ndlp-chips a{border:1px solid #dfe9ec;border-radius:999px;padding:6px 12px;font-size:14px;color:#0c3b57;text-decoration:none;background:#fff}.ndlp-listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.ndlp-listings a{border:1px solid #e1eaee;border-radius:14px;overflow:hidden;text-decoration:none;color:#183146;background:#fff;display:flex;flex-direction:column}.ndlp-listings img{width:100%;height:130px;object-fit:cover}.ndlp-listings b{padding:8px 10px 0;font-size:14px;line-height:1.35}.ndlp-listings span{padding:4px 10px 10px;color:#c2410c;font-weight:800}.ndlp-empty,.ndlp-note,.ndlp-soon{color:#657687;font-size:14.5px}.ndlp-rules{line-height:1.7}.ndlp-disc{margin-top:26px;font-size:13.5px;color:#657687;line-height:1.6;border-top:1px solid #e6edf0;padding-top:14px}.ndlp-disc a{color:#007f77}.ndlp-box{border:1px solid #dce9eb;background:#f3f9fa;border-radius:14px;padding:14px 16px;margin:16px 0;line-height:1.55}.ndlp-box h2{margin:0 0 6px;font-size:18px}.ndlp-box a{color:#007f77;font-weight:700}.ndlp-segm{display:none!important}.ndlp-alley{background:#fff8ec;border:1px solid #f3d9a8;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.6}.ndlp-alley ul{margin:6px 0 6px 18px;padding:0}.ndlp-alley a{color:#007f77;font-weight:700}.ndlp-item em{grid-column:1/-1;font-style:normal;font-size:13px;color:#8a5a00}@media(max-width:640px){.ndlp-table{min-width:0}.ndlp-wt .ndlp-segc{display:none}.ndlp-wt .ndlp-segm{display:block!important}.ndlp-table th,.ndlp-table td{padding:9px 8px}.ndlp-table th{font-size:12px}.ndlp-hero{padding:18px 15px;border-radius:15px}.ndlp-search button{padding:0 13px}.ndlp-table{font-size:13.5px}.ndlp-ctl label{flex-wrap:wrap}}</style>';
+  return '<style>.nd-page:has(.ndlp){max-width:1180px;width:min(1180px,calc(100% - 28px))}.ndlp{margin:10px 0 50px;color:#183146}.ndlp h2{font-size:clamp(18px,2.2vw,22px);margin:28px 0 12px}.ndlp-crumbs{font-size:14px;color:#657687;margin:6px 0 12px}.ndlp-crumbs a{color:#007f77;font-weight:650}.ndlp-hero{background:linear-gradient(135deg,#0c3b57,#0a7f78);color:#fff;border-radius:18px;padding:24px 22px;margin-bottom:16px}.ndlp-hero h1{margin:0 0 8px;font-size:clamp(23px,3.4vw,34px);line-height:1.2;color:#fff}.ndlp-hero p{margin:0 0 14px;opacity:.93;line-height:1.6}.ndlp-search{display:flex;gap:8px;max-width:720px}.ndlp-search input{flex:1;min-width:0;border:0;border-radius:12px;padding:12px 14px;font-size:16px}.ndlp-search button{border:0;border-radius:12px;padding:0 18px;background:#ff6b3d;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.ndlp-provs,.ndlp-wards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.ndlp-prov,.ndlp-wards a,.ndlp-item{display:flex;flex-direction:column;gap:3px;border:1px solid #dfe9ec;border-radius:14px;padding:12px 14px;background:#fff;text-decoration:none;color:#183146}.ndlp-prov:hover,.ndlp-wards a:hover,.ndlp-item:hover{border-color:#0a9b90;box-shadow:0 6px 18px rgba(12,59,87,.08)}.ndlp small{color:#657687;font-size:13px;line-height:1.45}.ndlp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ndlp-item span{color:#c2410c;font-weight:800}.ndlp-doc,.ndlp-market{border:1px solid #dce9eb;background:#f3f9fa;border-radius:14px;padding:14px 16px;margin:18px 0;display:flex;flex-direction:column;gap:5px;line-height:1.55;font-size:15px}.ndlp-files a{margin-right:12px;color:#007f77;font-weight:650}.ndlp-market{background:#fff8f1;border-color:#fde2c8}.ndlp-market a{color:#007f77;font-weight:700}.ndlp-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 10px}.ndlp-ctl label{display:flex;gap:8px;align-items:center;font-weight:650;font-size:14px}.ndlp select,.ndlp input[type=number]{border:1px solid #cfdde2;border-radius:10px;padding:8px 10px;font-size:15px;background:#fff}.ndlp-filter{width:100%;max-width:520px;border:1px solid #cfdde2;border-radius:12px;padding:10px 13px;font-size:15px;margin-bottom:10px}.ndlp-tablewrap{overflow-x:auto;border:1px solid #e1eaee;border-radius:14px;background:#fff}.ndlp-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}.ndlp-table th{background:#f3f8f9;text-align:left;padding:10px 12px;font-size:13px;color:#4b5d6c;position:sticky;top:0}.ndlp-table td{padding:10px 12px;border-top:1px solid #edf2f4;vertical-align:top;line-height:1.45}.ndlp-table td[data-v]{font-weight:750;white-space:nowrap;color:#0c3b57}.ndlp-table td:nth-child(3)[data-v],.ndlp-table thead+tbody td:first-child+td+td{}.ndlp-table td a{color:#007f77;font-weight:700}.ndlp-table td small{display:block;margin-top:3px}.ndlp-head td{background:#fbfaf3;font-weight:750;color:#6b5b16}.ndlp-src{font-size:12px!important}.ndlp-calc{border:1px solid #dfe9ec;border-radius:14px;padding:6px 16px 14px;margin:18px 0;background:#fff}.ndlp-calc-row{display:flex;flex-wrap:wrap;gap:10px 16px}.ndlp-calc-row label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:650;min-width:180px;flex:1}.ndlp-calc-out{font-size:18px;font-weight:800;color:#c2410c;margin:12px 0 4px}.ndlp-chips{display:flex;flex-wrap:wrap;gap:8px}.ndlp-chips a{border:1px solid #dfe9ec;border-radius:999px;padding:6px 12px;font-size:14px;color:#0c3b57;text-decoration:none;background:#fff}.ndlp-listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.ndlp-listings a{border:1px solid #e1eaee;border-radius:14px;overflow:hidden;text-decoration:none;color:#183146;background:#fff;display:flex;flex-direction:column}.ndlp-listings img{width:100%;height:130px;object-fit:cover}.ndlp-listings b{padding:8px 10px 0;font-size:14px;line-height:1.35}.ndlp-listings span{padding:4px 10px 10px;color:#c2410c;font-weight:800}.ndlp-empty,.ndlp-note,.ndlp-soon{color:#657687;font-size:14.5px}.ndlp-rules{line-height:1.7}.ndlp-disc{margin-top:26px;font-size:13.5px;color:#657687;line-height:1.6;border-top:1px solid #e6edf0;padding-top:14px}.ndlp-disc a{color:#007f77}.ndlp-box{border:1px solid #dce9eb;background:#f3f9fa;border-radius:14px;padding:14px 16px;margin:16px 0;line-height:1.55}.ndlp-box h2{margin:0 0 6px;font-size:18px}.ndlp-box a{color:#007f77;font-weight:700}.ndlp-segm{display:none!important}.ndlp-h2n{font-size:14px;font-weight:500;color:#657687;margin-left:6px}.ndlp-alley{background:#fff8ec;border:1px solid #f3d9a8;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.6}.ndlp-alley ul{margin:6px 0 6px 18px;padding:0}.ndlp-alley a{color:#007f77;font-weight:700}.ndlp-item em{grid-column:1/-1;font-style:normal;font-size:13px;color:#8a5a00}@media(max-width:640px){.ndlp-table{min-width:0}.ndlp-wt .ndlp-segc{display:none}.ndlp-wt .ndlp-segm{display:block!important}.ndlp-table th,.ndlp-table td{padding:9px 8px}.ndlp-table th{font-size:12px}.ndlp-hero{padding:18px 15px;border-radius:15px}.ndlp-search button{padding:0 13px}.ndlp-table{font-size:13.5px}.ndlp-ctl label{flex-wrap:wrap}}</style>';
  }
  private static function js(){
   return '<script>(function(){var d=document,root=d.querySelector(".ndlp");if(!root)return;var ctl=root.querySelector(".ndlp-ctl"),vt=ctl?JSON.parse(ctl.getAttribute("data-vt")||"[1,0.5,0.4,0.32]"):[1,.5,.4,.32];
@@ -457,7 +468,7 @@ root.addEventListener("input",function(e){if(e.target.matches("[data-ndlp-area]"
  static function act_review(){
   if(!current_user_can('manage_options')||!check_admin_referer('ndvn_lp','_ndlp'))wp_die('Không có quyền.');
   global $wpdb;$t=self::table();$x=$wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE id=%d",(int)($_POST['id']??0)));if(!$x)self::back('Không tìm thấy dòng.');
-  $ok=(int)!empty($_POST['ok']);$wpdb->update($t,['ok'=>$ok],['id'=>$x->id]);$m=get_option(self::OPT_OK,[]);$m[$x->ds.'|'.$x->ward_slug.'|'.$x->stt]=$ok;update_option(self::OPT_OK,$m,false);self::bump();
+  $ok=(int)!empty($_POST['ok']);$wpdb->update($t,['ok'=>$ok],['id'=>$x->id]);$m=get_option(self::OPT_OK,[]);$m[self::okkey($x->ds,$x->ward_slug,$x->stt,$x->sub??0)]=$ok;update_option(self::OPT_OK,$m,false);self::bump();
   self::back('Đã cập nhật dòng '.$x->stt.' – '.$x->ward.'.');
  }
  static function act_status(){

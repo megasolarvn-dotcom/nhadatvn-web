@@ -1,5 +1,7 @@
 import json,re,collections
-r=[x for x in json.load(open('rows.json')) if x['appx']=='IV']
+import sys
+AP=sys.argv[1] if len(sys.argv)>1 else 'IV'
+r=[x for x in json.load(open('rows.json')) if x['appx']==AP]
 ACR={'QL','TL','ĐT','KCN','KDC','HTKT','TĐC','UBND','CCN','KCX','BOT','HL','ĐH','BV','THCS','THPT','TP','TP.','KP','TTHC','CMT8','DT','XHCN','KS','NTM','HTX','DN','BQL','ĐS','II','III','IV','VI','VII','VIII','IX','XI','XII','KV','KĐT','ĐTM','TT','UB','NN','QH','QL51','BR-VT','BRVT','TX','H.','X.','P.'}
 ACR={'QL','TL','ĐT','KCN','KDC','HTKT','TĐC','UBND','CCN','BOT','THCS','THPT','KP','II','III','IV','VI','VII','VIII','IX','XI','XII','BR-VT','QH','NOXH','KĐT','TP','TP.HCM','HCM','KCX','BQL','HTX','CN','ĐH','HL','DT','BĐ','TTTM','XHCN','KS','DA','QHSỐ'}
 def tc(s):
@@ -13,6 +15,7 @@ def tc(s):
     return ' '.join(out)
 import unicodedata
 def undouble(t):
+    if len(t)>=6 and len(t)%3==0 and t[::3]==t[1::3]==t[2::3]: return t[::3]
     return t[::2] if len(t)>=4 and len(t)%2==0 and t[::2]==t[1::2] else t
 def price(v):
     toks=[undouble(t).strip(',;') for t in (v or '').split()]
@@ -34,7 +37,7 @@ def split_tok(w):
         for j in range(i+1,min(n,i+8)+1):
             if SYL.fullmatch(w[i:j]) and (best[j] is None or len(best[j])>len(best[i])+1): best[j]=best[i]+[w[i:j]]
     return ' '.join(best[n]) if best[n] else w
-FIX=[(r'\bTRÀN\b','TRẦN'),(r'\bLÊ LƠI\b','LÊ LỢI'),(r'\bNHẢ LÒNG\b','NHÀ LỒNG'),(r'\bCHÙA BẢ\b','CHÙA BÀ'),(r'\bXUẦN\b','XUÂN'),(r'\bMÁY ĐẸN\b','MÁY ĐIỆN'),(r'\bQUÔC\b','QUỐC'),(r'\bSÔ\b(?= ?\d)','SỐ'),(r'\bĐINH\'','ĐỊNH'),(r'\bGIAP RANH\b','GIÁP RANH'),(r'\bNGUUỄN\b','NGUYỄN'),(r'\bTIÊP\b','TIẾP')]
+FIX=[(r'\bTHCSQUANG\b','THCS QUANG'),(r'\bĐƯỜNNGCAO\b','ĐƯỜNG CAO'),(r'\bĐƯỜNNG\b','ĐƯỜNG'),(r'\bTRÀN\b','TRẦN'),(r'\bLÊ LƠI\b','LÊ LỢI'),(r'\bNHẢ LÒNG\b','NHÀ LỒNG'),(r'\bCHÙA BẢ\b','CHÙA BÀ'),(r'\bXUẦN\b','XUÂN'),(r'\bMÁY ĐẸN\b','MÁY ĐIỆN'),(r'\bQUÔC\b','QUỐC'),(r'\bSÔ\b(?= ?\d)','SỐ'),(r'\bĐINH\'','ĐỊNH'),(r'\bGIAP RANH\b','GIÁP RANH'),(r'\bNGUUỄN\b','NGUYỄN'),(r'\bTIÊP\b','TIẾP')]
 def fixw(s):
     for a,c in FIX: s=re.sub(a,c,s)
     return s
@@ -51,18 +54,18 @@ for x in r:
     nm=name.lstrip('-– ').strip()
     if not (o or tm or sx):
         grp=nm;grp_colon=True
-        recs.append({'w':ward,'n':x['stt'],'name':tc(nm),'raw':nm,'f':tc(c[2]),'t':tc(c[3]),'o':0,'tm':0,'sx':0,'g':'','head':1,'src':x['src'],'p':x['page']})
+        recs.append({'w':ward,'n':x['stt'],'name':tc(nm),'raw':nm,'f':tc(c[2]),'t':tc(c[3]),'o':0,'tm':0,'sx':0,'g':'','head':1,'src':x['src'],'p':x['page'],'sub':x.get('sub',0)})
         continue
     g=''
     if grp and (dash or grp_colon): g=grp
     if not dash and not name.endswith(':'): 
         if not (grp_colon and (dash)): pass
     if not dash: grp_colon=False if not (grp and recs and recs[-1].get('head')) else grp_colon
-    rec={'w':ward,'n':x['stt'],'name':tc(nm),'raw':nm,'f':tc(c[2]),'t':tc(c[3]),'o':o,'tm':tm,'sx':sx,'g':tc(g) if g else '','head':0,'src':x['src'],'p':x['page']}
+    rec={'w':ward,'n':x['stt'],'name':tc(nm),'raw':nm,'f':tc(c[2]),'t':tc(c[3]),'o':o,'tm':tm,'sx':sx,'g':tc(g) if g else '','head':0,'src':x['src'],'p':x['page'],'sub':x.get('sub',0)}
     ok=o>0 and tm>0 and sx>0 and tm<=o and sx<=tm and 0.3<=tm/o<=0.75 and 0.2<=sx/o<=0.65
     rec['ok']=1 if ok else 0
     if not ok: issues.append(rec)
     recs.append(rec)
 print('records',len(recs),'heads',sum(1 for x in recs if x['head']),'priced',sum(1 for x in recs if not x['head']),'issues',len(issues))
-for i in issues[:40]: print(i['w'],i['n'],i['raw'][:40],i['o'],i['tm'],i['sx'],i['src'],i['p'])
-json.dump(recs,open('recs.json','w'),ensure_ascii=False)
+for i in issues[:int(sys.argv[2]) if len(sys.argv)>2 else 40]: print(i['w'],i['n'],i['raw'][:40],i['o'],i['tm'],i['sx'],i['src'],i['p'])
+json.dump(recs,open('recs-%s.json'%AP if AP!='IV' else 'recs.json','w'),ensure_ascii=False)

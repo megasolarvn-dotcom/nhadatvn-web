@@ -11,8 +11,13 @@ def lines_of(page):
 MARK=re.compile(r'^\(.\)$')
 NUM=re.compile(r'^\d{1,3}(\.\d{3})*$')
 rows=[];cur=None;ward=None;appx=None;borders=None;in_table=False
+prev=None;trunc=set()
 for f in sys.argv[1:]:
     src=f.split('/')[-1].split('.')[0]
+    if prev is not None and int(src)!=prev+1:
+        if ward: trunc.add((appx,ward))
+        ward=None;cur=None;borders=None
+    prev=int(src)
     pdf=pdfplumber.open(f)
     for pi,page in enumerate(pdf.pages):
         in_table=False
@@ -37,15 +42,30 @@ for f in sys.argv[1:]:
                 if k>=4 and not re.match(r'^[\d.,]+$',w['text']): k=3
                 cols[k].append(w['text'])
             if cols[0] and re.match(r'^\d+$',cols[0][0]) and len(cols[0])==1:
-                cur={'src':src,'page':pi+1,'appx':appx,'ward':ward,'stt':int(cols[0][0]),'cols':[[] for _ in cols],'ncol':len(cols)}
+                cur={'src':src,'page':pi+1,'appx':appx,'ward':ward,'stt':int(cols[0][0]),'cols':[[] for _ in cols],'ncol':len(cols),'lines':[]}
                 rows.append(cur); cols[0]=[]
             if cur is None: 
                 sys.stderr.write(f'orphan {src} p{pi+1}: {txt}\n'); continue
             for k,c in enumerate(cols):
                 if k<len(cur['cols']) and c: cur['cols'][k].append(' '.join(c))
+            cur['lines'].append((top+pi*10000,[' '.join(c) for c in cols]))
+if len(sys.argv)>1 and ward and prev!=49002: trunc.add((appx,ward))
 out=[]
 for r in rows:
+    if r['ward'] is None or (r['appx'],r['ward']) in trunc: continue
     c=[' '.join(x).strip() for x in r['cols']]
-    out.append({'src':r['src'],'page':r['page'],'appx':r['appx'],'ward':r['ward'],'stt':r['stt'],'ncol':r['ncol'],'c':c})
+    D=re.compile(r'\b\d{1,3}(?:\.\d{3})+\b')
+    pl=[(t,cs) for t,cs in r['lines'] if len(cs)>4 and D.search(cs[4] or '')]
+    if len(D.findall(c[4] if len(c)>4 else ''))>=2 and len(pl)>=2:
+        segs=[[[] for _ in c] for _ in pl];tops=[t for t,_ in pl]
+        for t,cs in r['lines']:
+            i=min(range(len(tops)),key=lambda j:(abs(tops[j]-t),j))
+            for k,v in enumerate(cs):
+                if v and k>=2 and k<len(c): segs[i][k].append(v)
+        for i,sg in enumerate(segs):
+            cc=[c[0],c[1]]+[' '.join(v).strip() for v in sg[2:]]
+            out.append({'src':r['src'],'page':r['page'],'appx':r['appx'],'ward':r['ward'],'stt':r['stt'],'sub':i+1,'ncol':r['ncol'],'c':cc})
+        continue
+    out.append({'src':r['src'],'page':r['page'],'appx':r['appx'],'ward':r['ward'],'stt':r['stt'],'sub':0,'ncol':r['ncol'],'c':c})
 json.dump(out,open('rows.json','w'),ensure_ascii=False,indent=0)
-print(len(out))
+print(len(out),'bỏ phường thiếu trang:',sorted(w for a,w in trunc))

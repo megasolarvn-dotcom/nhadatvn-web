@@ -6,12 +6,12 @@ global $wpdb;$T=NDVN_Land_Price::table();
 delete_option('ndvn_lp_ver');NDVN_Land_Price::maybe_install();
 $sets=get_option(NDVN_Land_Price::OPT_SETS,[]);$k='hcm-nq87-2025-pl4';
 t('nạp bộ dữ liệu NQ 87/2025 (TP.HCM – BR-VT cũ)',!empty($sets[$k])&&$sets[$k]['doc']==='Nghị quyết số 87/2025/NQ-HĐND'&&(int)$sets[$k]['rows']>1900);
-t('TP.HCM: BR-VT cũ + TP.HCM cũ + Bình Dương cũ = 135 phường/xã',count(NDVN_Land_Price::wards('ho-chi-minh'))===135&&!empty($sets['hcm-nq87-2025-pl2'])&&!empty($sets['hcm-nq87-2025-pl3']));
+t('TP.HCM đủ 168 phường/xã/đặc khu (TP.HCM cũ + Bình Dương cũ + BR-VT cũ)',count(NDVN_Land_Price::wards('ho-chi-minh'))===168&&!empty($sets['hcm-nq87-2025-pl2'])&&!empty($sets['hcm-nq87-2025-pl3']));
 $dk=$wpdb->get_row("SELECT * FROM $T WHERE ds='hcm-nq87-2025-pl2' AND ward_slug='phuong-sai-gon' AND slug='dong-khoi'");t('Đồng Khởi (P. Sài Gòn) có giá, ghi trang công báo',$dk&&(int)$dk->p_o>100000&&(int)$dk->ok===1&&(int)$dk->page>0);
 $lq=$wpdb->get_results("SELECT * FROM $T WHERE ward_slug='phuong-thoi-an' AND slug='le-quang-hoa' ORDER BY sub");t('một Stt nhiều đoạn được tách đúng (Lê Quang Hòa: 33.700 / 25.000)',count($lq)===2&&(int)$lq[0]->p_o===33700&&(int)$lq[1]->p_o===25000&&$lq[1]->seg_from==='Cầu Sắt Sập');
-t('sửa tên phường in sai trong công báo (Xuân Thái Sơn → Xuân Thới Sơn)',in_array('xa-xuan-thoi-son',array_column(NDVN_Land_Price::wards('ho-chi-minh'),'ward_slug'),true));
+t('sửa tên phường in khác trong công báo (Xuân Thái Sơn → Xuân Thới Sơn, Phú Bình Mỹ → Bình Mỹ)',!array_diff(['xa-xuan-thoi-son','xa-binh-my'],array_column(NDVN_Land_Price::wards('ho-chi-minh'),'ward_slug')));
 $du=$wpdb->get_row("SELECT * FROM $T WHERE ward_slug='phuong-tan-hoa' AND slug='duy-tan'");t('dòng văn bản ghi bất thường (Duy Tân 60.800 < TMDV 77.000) đang ẩn',$du&&(int)$du->ok===0);
-t('phường bị thiếu trang do chưa tải đủ công báo không hiện (Cát Lái)',!in_array('phuong-cat-lai',array_column(NDVN_Land_Price::wards('ho-chi-minh'),'ward_slug'),true));
+t('phường nằm vắt qua 2 số công báo vẫn đủ (Cát Lái)',in_array('phuong-cat-lai',array_column(NDVN_Land_Price::wards('ho-chi-minh'),'ward_slug'),true));
 
 $hl=$wpdb->get_row("SELECT * FROM $T WHERE ds='$k' AND ward_slug='phuong-vung-tau' AND slug='ha-long'");
 t('Hạ Long (P. Vũng Tàu) đúng văn bản: 146.310 / 87.786 / 73.155',$hl&&(int)$hl->p_o===146310&&(int)$hl->p_tm===87786&&(int)$hl->p_sx===73155&&(int)$hl->page>0);

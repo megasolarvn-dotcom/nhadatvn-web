@@ -102,9 +102,10 @@ final class NDVN_Land_Price {
   global $wpdb;$t=self::table();$prov=sanitize_title($meta['prov']??'');if(!$prov)return 0;
   $wpdb->delete($t,['ds'=>$key]);$okmap=get_option(self::OPT_OK,[]);$n=0;$buf=[];
   $flush=function()use(&$buf,$wpdb,$t){if(!$buf)return;$wpdb->query("INSERT INTO $t (ds,prov,ward,ward_slug,stt,sub,name,name_key,slug,seg_from,seg_to,grp,p_o,p_tm,p_sx,head,ok,src,page) VALUES ".implode(',',$buf));$buf=[];};
-  $wsc=[];
+  $wsc=[];$taken=[];foreach($wpdb->get_results($wpdb->prepare("SELECT DISTINCT ward,ward_slug FROM $t WHERE prov=%s",$prov)) as $e)$taken[$e->ward_slug]=$e->ward;
+  $slugf=function($wn)use(&$taken){$b=self::ward_slug($wn);$s=$b;$i=2;while(isset($taken[$s])&&$taken[$s]!==$wn)$s=$b.'-'.$i++;$taken[$s]=$wn;return $s;};
   foreach($rows as $r){
-   $wn=(string)$r['ward'];$ws=$wsc[$wn]??($wsc[$wn]=self::ward_slug($wn));$name=trim(preg_replace('/\s+/u',' ',(string)$r['name']));if($name===''||$ws==='')continue;
+   $wn=(string)$r['ward'];$ws=$wsc[$wn]??($wsc[$wn]=$slugf($wn));$name=trim(preg_replace('/\s+/u',' ',(string)$r['name']));if($name===''||$ws==='')continue;
    $sub=(int)($r['sub']??0);$ok=(int)!empty($r['ok']);$ck=self::okkey($key,$ws,(int)$r['stt'],$sub);if(isset($okmap[$ck]))$ok=(int)$okmap[$ck];
    if(empty($r['o'])&&empty($r['tm'])&&empty($r['sx']))$ok=0;
    $buf[]=$wpdb->prepare('(%s,%s,%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%s,%d)',$key,$prov,mb_substr($wn,0,120),$ws,(int)$r['stt'],$sub,mb_substr($name,0,255),mb_substr(self::fold($name),0,255),self::street_slug($name),mb_substr((string)$r['from'],0,255),mb_substr((string)$r['to'],0,255),mb_substr((string)$r['grp'],0,255),max(0,(int)$r['o']),max(0,(int)$r['tm']),max(0,(int)$r['sx']),(int)!empty($r['head']),$ok,mb_substr((string)($r['src']??''),0,40),(int)($r['page']??0));
@@ -122,6 +123,8 @@ final class NDVN_Land_Price {
  /* ---------- Tiện ích ---------- */
  static function fold($s){$s=remove_accents(str_replace(['Đ','đ'],['D','d'],(string)$s));$s=strtolower($s);$s=preg_replace('/[^a-z0-9\/]+/',' ',$s);return trim(preg_replace('/\s+/',' ',$s));}
  static function ward_slug($w){return sanitize_title(self::fold($w));}
+ /** Slug phường đã lưu (phân biệt tên chỉ khác dấu, VD Xã Thạnh An / Xã Thanh An). */
+ static function ward_slug_for($prov,$name){global $wpdb;$t=self::table();$v=$wpdb->get_var($wpdb->prepare("SELECT ward_slug FROM $t WHERE prov=%s AND BINARY ward=BINARY %s LIMIT 1",$prov,$name));return $v?:self::ward_slug($name);}
  static function street_slug($name){
   $n=preg_replace('/^(đường|duong)\s+/iu','',trim($name));
   if($n===''||preg_match('/^\d/u',$n)||mb_strlen($n)<3)$n=$name;
@@ -425,7 +428,7 @@ root.addEventListener("input",function(e){if(e.target.matches("[data-ndlp-area]"
   foreach($terms as $t){if((int)$t->parent===0)$prov=$t;else $ward=$t;}
   if(!$ward){return null;}if(!$prov)$prov=get_term((int)$ward->parent,'nd_location');
   if(!$prov||is_wp_error($prov))return null;$pv=self::provs();if(empty($pv[$prov->slug]))return null;
-  $ws=self::ward_slug($ward->name);$rows=array_values(array_filter(self::rows($prov->slug,$ws),function($x){return !$x->head&&$x->p_o;}));
+  $ws=self::ward_slug_for($prov->slug,$ward->name);$rows=array_values(array_filter(self::rows($prov->slug,$ws),function($x){return !$x->head&&$x->p_o;}));
   if(!$rows)return null;
   $hay=' '.self::fold(get_post_meta($id,'_nd_address',true).' '.get_the_title($id)).' ';$best=null;$bl=0;
   foreach($rows as $x){if(!self::street_page($x))continue;$k=self::fold(preg_replace('/^(đường)\s+/iu','',$x->name));$k=trim(preg_replace('/\s*\(.*$/','',$k));if(mb_strlen($k)<4)continue;

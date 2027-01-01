@@ -15,7 +15,8 @@ def tc(s):
     return ' '.join(out)
 import unicodedata
 def undouble(t):
-    if len(t)>=6 and len(t)%3==0 and t[::3]==t[1::3]==t[2::3]: return t[::3]
+    for k in (4,3):
+        if len(t)>=2*k and len(t)%k==0 and all(t[i::k]==t[::k] for i in range(1,k)): return t[::k]
     return t[::2] if len(t)>=4 and len(t)%2==0 and t[::2]==t[1::2] else t
 def price(v):
     toks=[undouble(t).strip(',;') for t in (v or '').split()]
@@ -37,7 +38,7 @@ def split_tok(w):
         for j in range(i+1,min(n,i+8)+1):
             if SYL.fullmatch(w[i:j]) and (best[j] is None or len(best[j])>len(best[i])+1): best[j]=best[i]+[w[i:j]]
     return ' '.join(best[n]) if best[n] else w
-FIX=[(r'\bTHCSQUANG\b','THCS QUANG'),(r'\bĐƯỜNNGCAO\b','ĐƯỜNG CAO'),(r'\bĐƯỜNNG\b','ĐƯỜNG'),(r'\bTRÀN\b','TRẦN'),(r'\bLÊ LƠI\b','LÊ LỢI'),(r'\bNHẢ LÒNG\b','NHÀ LỒNG'),(r'\bCHÙA BẢ\b','CHÙA BÀ'),(r'\bXUẦN\b','XUÂN'),(r'\bMÁY ĐẸN\b','MÁY ĐIỆN'),(r'\bQUÔC\b','QUỐC'),(r'\bSÔ\b(?= ?\d)','SỐ'),(r'\bĐINH\'','ĐỊNH'),(r'\bGIAP RANH\b','GIÁP RANH'),(r'\bNGUUỄN\b','NGUYỄN'),(r'\bTIÊP\b','TIẾP')]
+FIX=[(r'\bALEXANDREDE\b','ALEXANDRE DE'),(r'\bTNHHTRUNG\b','TNHH TRUNG'),(r'\bĐƯỜNGQHSỐ\b','ĐƯỜNG QH SỐ'),(r'\bĐƯỜNGLÔBC\b','ĐƯỜNG LÔ BC'),(r'\bTĐCPHƯỜNG\b','TĐC PHƯỜNG'),(r'\bTHCSQUANG\b','THCS QUANG'),(r'\bĐƯỜNNGCAO\b','ĐƯỜNG CAO'),(r'\bĐƯỜNNG\b','ĐƯỜNG'),(r'\bTRÀN\b','TRẦN'),(r'\bLÊ LƠI\b','LÊ LỢI'),(r'\bNHẢ LÒNG\b','NHÀ LỒNG'),(r'\bCHÙA BẢ\b','CHÙA BÀ'),(r'\bXUẦN\b','XUÂN'),(r'\bMÁY ĐẸN\b','MÁY ĐIỆN'),(r'\bQUÔC\b','QUỐC'),(r'\bSÔ\b(?= ?\d)','SỐ'),(r'\bĐINH\'','ĐỊNH'),(r'\bGIAP RANH\b','GIÁP RANH'),(r'\bNGUUỄN\b','NGUYỄN'),(r'\bTIÊP\b','TIẾP')]
 def fixw(s):
     for a,c in FIX: s=re.sub(a,c,s)
     return s

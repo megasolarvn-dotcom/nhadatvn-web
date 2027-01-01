@@ -125,10 +125,10 @@ add_action('wp_head',function(){
  if($canonical)echo '<link rel="canonical" href="'.esc_url($canonical).'">'."\n";
  // Core đã in description cho tin, dự án và trang môi giới.
  $core_handles=is_singular(['nd_property','nd_project'])||(is_page('moi-gioi')&&!empty($_GET['agent']));
- $desc=$core_handles?'':ndvn_seo_description();
+ $desc=(string)apply_filters('ndvn_seo_description',$core_handles?'':ndvn_seo_description()); // 3.3.20: trang ảo (VD bảng giá đất) tự đặt mô tả
  if($desc)echo '<meta name="description" content="'.esc_attr($desc).'">'."\n";
  $title=wp_get_document_title();
- $url=$canonical?:(is_singular()?get_permalink(get_queried_object_id()):home_url(add_query_arg([])));
+ $url=(string)apply_filters('ndvn_seo_og_url',$canonical?:(is_singular()?get_permalink(get_queried_object_id()):home_url(add_query_arg([]))));
  $ogdesc=$desc?:(is_singular()?wp_trim_words(wp_strip_all_tags(get_the_excerpt(get_queried_object_id())),30,'…'):'');
  $tags=['og:locale'=>'vi_VN','og:site_name'=>ndvn_seo_brand(),'og:type'=>is_singular(['nd_property','nd_project','post'])?'article':'website','og:title'=>$title,'og:description'=>$ogdesc,'og:url'=>$url,'og:image'=>ndvn_seo_image()];
  foreach($tags as $k=>$v)if($v!=='')echo '<meta property="'.esc_attr($k).'" content="'.esc_attr($v).'">'."\n";

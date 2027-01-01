@@ -39,6 +39,7 @@ final class NhaDep_AI_Site_Pages {
   'tin-yeu-thich'=>['Tin đã lưu','[nd_favorites]'],
   'huong-dan'=>['Hướng dẫn sử dụng','[ndvn_user_guide]'],
   'thi-truong-bat-dong-san'=>['Giá thị trường & định giá tham khảo','[nd_market_insights]'],
+  'bang-gia-dat'=>['Bảng giá đất nhà nước','[nd_land_price]'],
   'thong-bao'=>['Thông báo của tôi','[nd_notifications]'],
   'tin-nhan'=>['Tin nhắn','[ndvn_inbox]'],
   'dang-ho'=>['NHADATVN đăng tin hộ môi giới','[ndvn_post_consent]'],

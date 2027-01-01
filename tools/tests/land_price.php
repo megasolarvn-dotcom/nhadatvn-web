@@ -1,0 +1,48 @@
+<?php
+// Bảng giá đất: nạp dữ liệu gốc, tính vị trí, ẩn dòng bất thường, trang/SEO/sitemap, ô giá trên tin, nhập CSV nháp. php tools/tests/land_price.php /duong/dan/wordpress
+define('WP_USE_THEMES',false);require rtrim($argv[1],'/').'/wp-load.php';
+$ok=0;$bad=0;function t($n,$c){global $ok,$bad;echo ($c?'PASS':'FAIL')." $n\n";$c?$ok++:$bad++;}
+global $wpdb;$T=NDVN_Land_Price::table();
+delete_option('ndvn_lp_ver');NDVN_Land_Price::maybe_install();
+$sets=get_option(NDVN_Land_Price::OPT_SETS,[]);$k='hcm-nq87-2025-pl4';
+t('nạp bộ dữ liệu NQ 87/2025 (TP.HCM – BR-VT cũ)',!empty($sets[$k])&&$sets[$k]['doc']==='Nghị quyết số 87/2025/NQ-HĐND'&&(int)$sets[$k]['rows']>1900);
+t('30 phường/xã/đặc khu',count(NDVN_Land_Price::wards('ho-chi-minh'))===30);
+$hl=$wpdb->get_row("SELECT * FROM $T WHERE ds='$k' AND ward_slug='phuong-vung-tau' AND slug='ha-long'");
+t('Hạ Long (P. Vũng Tàu) đúng văn bản: 146.310 / 87.786 / 73.155',$hl&&(int)$hl->p_o===146310&&(int)$hl->p_tm===87786&&(int)$hl->p_sx===73155&&(int)$hl->page>0);
+$tt=$wpdb->get_row("SELECT * FROM $T WHERE ds='$k' AND ward_slug='phuong-tam-thang' AND stt=4");
+t('dòng bất thường trong văn bản (Tam Thắng dòng 4) đang ẩn chờ đối chiếu',$tt&&(int)$tt->ok===0);
+$nop=(int)$wpdb->get_var("SELECT COUNT(*) FROM $T WHERE ds='$k' AND ok=1 AND (p_o=0 OR p_tm=0 OR p_sx=0)");
+t('không hiện dòng thiếu giá',$nop===0);
+t('không còn lỗi chữ TRÀN/QUÔC',!(int)$wpdb->get_var("SELECT COUNT(*) FROM $T WHERE BINARY name LIKE BINARY '%Tràn %' OR BINARY seg_from LIKE BINARY '%Quôc%' OR BINARY seg_to LIKE BINARY '%Quôc%'"));
+t('tiền tệ: 146.310 nghìn → "146 tr", 405 → "405 nghìn"',NDVN_Land_Price::money(146310)==='146 tr'&&NDVN_Land_Price::money(405)==='405 nghìn'&&NDVN_Land_Price::money(2149)==='2,15 tr');
+t('slug đường: "Đường 30/4" giữ chữ đường, "Đường Bình Giã" bỏ',NDVN_Land_Price::street_slug('Đường 30/4')==='duong-30-4'&&NDVN_Land_Price::street_slug('Đường Bình Giã')==='binh-gia');
+t('dòng mô tả chung không có trang riêng',!NDVN_Land_Price::street_page(['name'=>'Các tuyến đường còn lại đã láng nhựa'])&&NDVN_Land_Price::street_page(['name'=>'Hạ Long']));
+$s=NDVN_Land_Price::search('ha long');t('tìm "ha long" (không dấu) ra Hạ Long',$s&&$s[0]->name==='Hạ Long');
+// Trang công khai
+function lp_go($path){global $wp,$wp_query,$wp_the_query;$_SERVER['REQUEST_URI']=$path;$wp=new WP();$wp->main();$wp_the_query=$wp_query;$r=new ReflectionProperty('NDVN_Land_Price','route');$r->setAccessible(true);$r->setValue(null,null);return NDVN_Land_Price::route();}
+flush_rewrite_rules(false);
+$r=lp_go('/bang-gia-dat/ho-chi-minh/phuong-vung-tau/ha-long/');t('đường dẫn đường hợp lệ',!empty($r['ok'])&&$r['street_name']==='Hạ Long');
+$parts=NDVN_Land_Price::title(['title'=>'x']);t('tiêu đề SEO có tên đường, phường, năm',strpos($parts['title'],'Bảng giá đất đường Hạ Long, Phường Vũng Tàu')===0&&strpos($parts['title'],'2026')!==false);
+$post=get_page_by_path('bang-gia-dat');t('canonical trỏ đúng trang đường',NDVN_Land_Price::canonical('x',$post)===home_url('/bang-gia-dat/ho-chi-minh/phuong-vung-tau/ha-long/'));
+$html=do_shortcode('[nd_land_price]');t('trang đường có bảng giá + nguồn văn bản + máy tính',strpos($html,'146 tr')!==false&&strpos($html,'Nghị quyết số 87/2025/NQ-HĐND')!==false&&strpos($html,'data-ndlp-calc')!==false&&strpos($html,'trang '.$hl->page)!==false);
+$r=lp_go('/bang-gia-dat/ho-chi-minh/phuong-vung-tau/');$html=do_shortcode('[nd_land_price]');t('trang phường liệt kê các đường',!empty($r['ok'])&&substr_count($html,'<tr id="ndlp-')>100);
+$r=lp_go('/bang-gia-dat/ho-chi-minh/khong-co-phuong/');t('phường không có → 404',empty($r['ok']));
+$r=lp_go('/bang-gia-dat/ha-noi/');t('tỉnh chưa có dữ liệu → 404',empty($r['ok']));
+$urls=NDVN_Land_Price::sitemap_urls(0);t('sitemap có trang tỉnh, phường, đường',count($urls)>1000&&in_array(home_url('/bang-gia-dat/ho-chi-minh/phuong-vung-tau/ha-long/'),array_column($urls,'loc'),true));
+// Ô giá trên tin
+$p=term_exists('ho-chi-minh','nd_location')?:wp_insert_term('Hồ Chí Minh','nd_location',['slug'=>'ho-chi-minh']);$pid=(int)(is_array($p)?$p['term_id']:$p);
+$w=term_exists('Phường Vũng Tàu','nd_location',$pid)?:wp_insert_term('Phường Vũng Tàu','nd_location',['parent'=>$pid]);$wid=(int)(is_array($w)?$w['term_id']:$w);
+$id=wp_insert_post(['post_type'=>'nd_property','post_status'=>'publish','post_title'=>'Test bán nhà Hạ Long','post_content'=>'Liên hệ 0909 000 111']);
+update_post_meta($id,'_nd_address','12 Hạ Long, Phường Vũng Tàu');wp_set_object_terms($id,[$pid,$wid],'nd_location');
+$m=NDVN_Land_Price::match_listing($id);t('tin ở đường Hạ Long → khớp đúng đường',$m&&$m['street']&&$m['street']->slug==='ha-long');
+ob_start();NDVN_Land_Price::property_box($id);$box=ob_get_clean();t('ô giá nhà nước hiện trên tin',strpos($box,'Giá đất nhà nước khu vực này')!==false&&strpos($box,'146 tr')!==false);
+update_post_meta($id,'_nd_address','Hẻm nhỏ, Phường Vũng Tàu');wp_update_post(['ID'=>$id,'post_title'=>'Test bán nhà hẻm']);$m=NDVN_Land_Price::match_listing($id);t('không rõ đường → chỉ gợi ý bảng giá phường',$m&&!$m['street']);
+wp_delete_post($id,true);
+// Điều hành: nhập CSV thành nháp, không hiện công khai
+$n=NDVN_Land_Price::store('test-csv',['key'=>'test-csv','prov'=>'ho-chi-minh','prov_name'=>'TP. Hồ Chí Minh','status'=>'draft','doc'=>'QĐ thử','issuer'=>'x','signed'=>'','effective'=>'','year'=>'2026','appendix'=>'','area'=>'thử','files'=>[],'rules'=>['vt'=>[1,.5,.4,.32]]],[['ward'=>'Phường Thử Nghiệm','stt'=>1,'name'=>'Đường Thử','from'=>'','to'=>'','o'=>1000,'tm'=>500,'sx'=>400,'grp'=>'','head'=>0,'ok'=>1,'src'=>'csv','page'=>1]]);
+t('CSV lưu nháp, chưa hiện công khai',$n===1&&!in_array('phuong-thu-nghiem',array_column(NDVN_Land_Price::wards('ho-chi-minh'),'ward_slug'),true));
+$wpdb->delete($T,['ds'=>'test-csv']);$sets=get_option(NDVN_Land_Price::OPT_SETS,[]);unset($sets['test-csv']);update_option(NDVN_Land_Price::OPT_SETS,$sets,false);NDVN_Land_Price::bump();
+$admin=get_users(['role'=>'administrator','number'=>1,'fields'=>'ID']);wp_set_current_user((int)$admin[0]);
+ob_start();NDVN_Land_Price::tab();$tab=ob_get_clean();t('tab Điều hành có danh sách dòng cần đối chiếu',strpos($tab,'cần đối chiếu')!==false&&strpos($tab,'Đúng văn bản – Hiện')!==false);
+wp_set_current_user(0);
+echo "Kết quả: $ok PASS, $bad FAIL\n";

@@ -29,6 +29,15 @@ $sm=NDVN_Land_Price::smart('tl52 tam long');t('viết tắt "tl52" = tỉnh lộ
 $sm=NDVN_Land_Price::smart('123 Hạ Long');t('bỏ số nhà ở đầu, xếp đúng đường Hạ Long lên trước',$sm['rows']&&$sm['rows'][0]->name==='Hạ Long');
 $sm=NDVN_Land_Price::smart('đường 48 tam long');$h=(function($sm){$m=new ReflectionMethod('NDVN_Land_Price','results');$m->setAccessible(true);return $m->invoke(null,$sm['rows'],'x',$sm);})($sm);t('đường không có trong bảng → chỉ về bảng giá phường',strpos($h,'phuong-tam-long')!==false);
 $sm=NDVN_Land_Price::smart('hẻm 48 tỉnh lộ 52 tam long');$h=(function($sm){$m=new ReflectionMethod('NDVN_Land_Price','results');$m->setAccessible(true);return $m->invoke(null,$sm['rows'],'x',$sm);})($sm);t('kết quả hẻm có hướng dẫn vị trí 2–4 + giá hẻm + link ?vt=2',strpos($h,'Nhà trong hẻm 48')!==false&&strpos($h,'Hẻm ≥5m 3,9 tr')!==false&&strpos($h,'vt=2')!==false);
+// Cần Thơ (NQ 41/2025): quy tắc vị trí riêng, hẻm có tên riêng
+$C='ct-nq41-2025';$sets=get_option(NDVN_Land_Price::OPT_SETS,[]);
+t('nạp bảng giá Cần Thơ NQ 41/2025, đủ 103 phường/xã',!empty($sets[$C])&&$sets[$C]['doc']==='Nghị quyết số 41/2025/NQ-HĐND'&&count(NDVN_Land_Price::wards('can-tho'))===103);
+$hb=$wpdb->get_row("SELECT * FROM $T WHERE ds='$C' AND ward_slug='phuong-ninh-kieu' AND slug='hoa-binh'");
+t('Cần Thơ: đường Hòa Bình (P. Ninh Kiều) đúng văn bản 177.800 / 142.240 / 124.460',$hb&&(int)$hb->p_o===177800&&(int)$hb->p_tm===142240&&(int)$hb->p_sx===124460&&(int)$hb->ok===1);
+t('Cần Thơ: không hiện dòng thiếu giá thương mại/sản xuất',!(int)$wpdb->get_var("SELECT COUNT(*) FROM $T WHERE ds='$C' AND ok=1 AND (p_o=0 OR p_tm=0 OR p_sx=0)"));
+t('Cần Thơ: hẻm có tên riêng trong bảng giá được giữ (VD Hẻm … – Đường …)',(int)$wpdb->get_var("SELECT COUNT(*) FROM $T WHERE ds='$C' AND ok=1 AND name LIKE 'Hẻm % – Đường %'")>100);
+$sm=NDVN_Land_Price::smart('hẻm 5 đường hòa bình ninh kiều cần thơ');$h=(function($sm){$m=new ReflectionMethod('NDVN_Land_Price','results');$m->setAccessible(true);return $m->invoke(null,$sm['rows'],'x',$sm);})($sm);
+t('Cần Thơ: gõ "hẻm 5 đường hòa bình ninh kiều" → đúng đường, tỷ lệ hẻm 30%/20%',($sm['ward']['ward_slug']??'')==='phuong-ninh-kieu'&&$sm['rows']&&$sm['rows'][0]->slug==='hoa-binh'&&strpos($h,'= 30% giá mặt tiền')!==false&&strpos($h,'= 20% giá mặt tiền')!==false&&strpos($h,'Hẻm ≥3m 53,3 tr')!==false);
 // Trang công khai
 function lp_go($path){global $wp,$wp_query,$wp_the_query;$_SERVER['REQUEST_URI']=$path;$wp=new WP();$wp->main();$wp_the_query=$wp_query;$r=new ReflectionProperty('NDVN_Land_Price','route');$r->setAccessible(true);$r->setValue(null,null);return NDVN_Land_Price::route();}
 flush_rewrite_rules(false);
@@ -39,6 +48,12 @@ $html=do_shortcode('[nd_land_price]');t('trang đường có bảng giá + ngu�
 $r=lp_go('/bang-gia-dat/ho-chi-minh/phuong-vung-tau/');$html=do_shortcode('[nd_land_price]');t('trang phường liệt kê các đường',!empty($r['ok'])&&substr_count($html,'<tr id="ndlp-')>100);
 $r=lp_go('/bang-gia-dat/ho-chi-minh/khong-co-phuong/');t('phường không có → 404',empty($r['ok']));
 $r=lp_go('/bang-gia-dat/ha-noi/');t('tỉnh chưa có dữ liệu → 404',empty($r['ok']));
+$r=lp_go('/bang-gia-dat/can-tho/phuong-ninh-kieu/');$html=do_shortcode('[nd_land_price]');
+t('trang phường Cần Thơ: giá vị trí 4 cố định, chọn chiều sâu, ghi chú NQ 57/2026',!empty($r['ok'])&&strpos($html,'data-floor="[2000,1600,1400]"')!==false&&strpos($html,'data-ndlp-depth')!==false&&strpos($html,'57/2026')!==false&&strpos($html,'type="checkbox" data-ndlp-deep')===false);
+$r=lp_go('/bang-gia-dat/can-tho/phuong-ninh-kieu/hoa-binh/');$html=do_shortcode('[nd_land_price]');
+t('trang đường Cần Thơ ghi đúng số dòng văn bản (1.19) và phụ lục',!empty($r['ok'])&&strpos($html,'dòng số 1.19')!==false&&strpos($html,'Phụ lục V – Giá đất ở tại đô thị')!==false);
+$r=lp_go('/bang-gia-dat/ho-chi-minh/phuong-vung-tau/');$html=do_shortcode('[nd_land_price]');
+t('TP.HCM giữ quy tắc cũ (hẻm ≥5m, sâu 100m giảm 10%, không có giá sàn)',strpos($html,'type="checkbox" data-ndlp-deep')!==false&&strpos($html,'data-floor="')===false&&strpos($html,'hẻm rộng từ 5m')!==false);
 $urls=NDVN_Land_Price::sitemap_urls(0);t('sitemap có trang tỉnh, phường, đường',count($urls)>1000&&in_array(home_url('/bang-gia-dat/ho-chi-minh/phuong-vung-tau/ha-long/'),array_column($urls,'loc'),true));
 // Ô giá trên tin
 $p=term_exists('ho-chi-minh','nd_location')?:wp_insert_term('Hồ Chí Minh','nd_location',['slug'=>'ho-chi-minh']);$pid=(int)(is_array($p)?$p['term_id']:$p);

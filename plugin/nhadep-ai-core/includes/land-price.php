@@ -149,12 +149,45 @@ final class NDVN_Land_Price {
   if($street!==''){$sql.=" AND slug=%s AND head=0";$a[]=$street;}
   return $wpdb->get_results($wpdb->prepare($sql." ORDER BY ds,stt",$a))?:[];
  }
- static function search($q,$prov=''){
+ static function search($q,$prov='',$ward=''){
   global $wpdb;$t=self::table();$f=self::fold($q);if(mb_strlen($f)<2)return [];
   $provs=$prov?[$prov]:array_keys(self::provs());if(!$provs)return [];$parts=[];
   foreach($provs as $p)$parts[]="(prov='".esc_sql($p)."' AND ds IN (".self::ds_in($p)."))";
+  $where="(".implode(' OR ',$parts).") AND ok=1 AND head=0".($ward?$wpdb->prepare(" AND ward_slug=%s",$ward):'');
   $like='%'.$wpdb->esc_like($f).'%';
-  return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE (".implode(' OR ',$parts).") AND ok=1 AND head=0 AND (name_key LIKE %s OR ward_slug LIKE %s) ORDER BY (name_key LIKE %s) DESC, p_o DESC LIMIT 60",$like,'%'.$wpdb->esc_like(sanitize_title($f)).'%',$wpdb->esc_like($f).'%'))?:[];
+  $rows=$wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE $where AND (name_key LIKE %s OR ward_slug LIKE %s) ORDER BY (name_key LIKE %s) DESC, (CONCAT(' ',name_key,' ') LIKE %s) DESC, p_o DESC LIMIT 60",$like,'%'.$wpdb->esc_like(sanitize_title($f)).'%',$wpdb->esc_like($f).'%','% '.$wpdb->esc_like($f).' %'))?:[];
+  if($rows||strpos($f,' ')===false)return $rows;
+  // Không khớp nguyên cụm → mọi từ đều phải có trong tên đường (VD "duong tinh lo 52" ↔ "tinh lo 52")
+  $w=[];foreach(explode(' ',$f) as $tk)if($tk!=='')$w[]=$wpdb->prepare("CONCAT(' ',name_key,' ') LIKE %s",'% '.$wpdb->esc_like($tk).' %');
+  return $wpdb->get_results("SELECT * FROM $t WHERE $where AND ".implode(' AND ',$w)." ORDER BY p_o DESC LIMIT 60")?:[];
+ }
+ /** Hiểu câu gõ tự nhiên: "hẻm 48 tỉnh lộ 52 tam long tphcm" → đường Tỉnh lộ 52, phường Tam Long, nhà trong hẻm 48. */
+ static function smart($q,$prov=''){
+  $f=' '.self::fold($q).' ';$out=['rows'=>[],'alley'=>null,'ward'=>null,'street_q'=>trim($f)];
+  $rows=self::search($q,$prov);if($rows){$out['rows']=$rows;}
+  // hẻm / kiệt / ngõ / ngách + số
+  if(preg_match('/ (?:hem|kiet|ngo|ngach|hxh|hem xe hoi)\s*(?:so\s*)?([0-9][0-9a-z\/]*)? /',$f,$m)){$out['alley']=isset($m[1])&&$m[1]!==''?$m[1]:'';$f=str_replace($m[0],' ',$f);}
+  // phường/xã: lấy tên dài nhất xuất hiện trong câu
+  $best=null;$bl=0;foreach(($prov?[$prov]:array_keys(self::provs())) as $pv)foreach(self::wards($pv) as $w){
+   $core=preg_replace('/^(phuong|xa|dac khu|thi tran) /','',self::fold($w['ward']));
+   if($core!==''&&strpos($f,' '.$core.' ')!==false&&strlen($core)>$bl){$bl=strlen($core);$best=$w+['prov'=>$pv,'core'=>$core];}}
+  if($best){$out['ward']=$best;$f=preg_replace('/ (?:phuong|xa|p|dac khu) '.preg_quote($best['core'],'/').' /',' ',$f);$f=str_replace(' '.$best['core'].' ',' ',$f);}
+  // bỏ chữ thừa: tp hcm, thành phố, quận/huyện cũ, dấu phẩy…
+  $f=' '.preg_replace('/\s+/',' ',$f).' ';
+  foreach(['tphcm','tp hcm','hcm','tp ho chi minh','thanh pho ho chi minh','ho chi minh','sai gon','thanh pho','tp','ba ria vung tau','brvt','vn','viet nam','so nha','nha so','nha toi','nha'] as $n)$f=str_replace(' '.$n.' ',' ',$f);
+  $f=' '.preg_replace('/\s+/',' ',$f).' ';
+  $f=strtr($f,[' tl '=>' tinh lo ',' ql '=>' quoc lo ',' hl '=>' huong lo ',' dt '=>' duong tinh ']);
+  $f=preg_replace('/ (tl|ql|hl)(\d+) /',' $1 $2 ',$f);$f=strtr($f,[' tl '=>' tinh lo ',' ql '=>' quoc lo ',' hl '=>' huong lo ']);
+  $f=trim(preg_replace('/\s+/',' ',$f));
+  // Bỏ số nhà ở đầu (VD "123 ha long")
+  $f2=preg_replace('/^[0-9]+[a-z]?(\/[0-9a-z]+)*\s+(?=\D)/','',$f);
+  if($out['rows']&&!$out['alley']&&!$out['ward'])return $out;
+  $wslug=$out['ward']['ward_slug']??'';$pv=$out['ward']['prov']??$prov;
+  foreach(array_unique([$f,$f2,preg_replace('/^duong /','',$f2)]) as $try){
+   if(mb_strlen($try)<2)continue;$r=self::search($try,$pv,$wslug);
+   if($r){$out['rows']=$r;$out['street_q']=$try;break;}
+  }
+  return $out;
  }
 
  /* ---------- Điều hướng trang ---------- */
@@ -246,25 +279,34 @@ final class NDVN_Land_Price {
   return count($b)>1?'<nav class="ndlp-crumbs" aria-label="Đường dẫn">'.implode(' › ',$b).'</nav>':'';
  }
  private static function search_form($prov='',$q=''){
-  return '<form class="ndlp-search" method="get" action="'.esc_url(self::url($prov)).'" role="search"><input type="search" name="q" value="'.esc_attr($q).'" placeholder="Gõ tên đường hoặc phường/xã, VD: Hạ Long, Bà Rịa…" aria-label="Tên đường hoặc phường"><button type="submit">Tra cứu</button></form>';
+  return '<form class="ndlp-search" method="get" action="'.esc_url(self::url($prov)).'" role="search"><input type="search" name="q" value="'.esc_attr($q).'" placeholder="VD: Hạ Long · tỉnh lộ 52 tam long · hẻm 48 tỉnh lộ 52" aria-label="Tên đường hoặc phường"><button type="submit">Tra cứu</button></form>';
  }
  private static function doc_card($set){
   if(!$set)return '';
   $files='';foreach((array)($set['files']??[]) as $f)$files.='<a href="'.esc_url($f[1]).'" target="_blank" rel="nofollow noopener">'.esc_html($f[0]).'</a>';
   return '<div class="ndlp-doc"><strong>Nguồn: '.esc_html($set['doc']).'</strong><span>'.esc_html($set['issuer']).' ban hành ngày '.esc_html($set['signed']).', áp dụng từ '.esc_html($set['effective']).' – '.esc_html($set['appendix'].' ('.$set['area'].')').'.</span>'.($files?'<div class="ndlp-files">Văn bản gốc: '.$files.'</div>':'').'</div>';
  }
- private static function results($rows,$title){
-  if(!$rows)return '<div class="ndlp-empty">Không tìm thấy đoạn đường phù hợp. Thử gõ ngắn hơn, VD chỉ tên đường "Hạ Long".</div>';
-  $o='<h2>'.esc_html($title).'</h2><div class="ndlp-list">';
+ private static function results($rows,$title,$sm=null){
+  $alley=$sm?$sm['alley']:null;$ward=$sm?$sm['ward']:null;$o='';
+  if(!$rows){
+   if($ward)return '<div class="ndlp-empty">Chưa thấy tên đường này trong bảng giá '.esc_html($ward['ward']).'. Bảng giá chỉ ghi đường chính; nhà trong hẻm lấy giá đường chính mà hẻm thông ra. <a href="'.esc_url(self::url($ward['prov'],$ward['ward_slug'])).'">Xem toàn bộ bảng giá '.esc_html($ward['ward']).' →</a></div>';
+   return '<div class="ndlp-empty">Không tìm thấy đoạn đường phù hợp. Thử gõ tên đường chính kèm phường, VD "tỉnh lộ 52 tam long" hoặc "hẻm 48 tỉnh lộ 52".</div>';
+  }
+  $vt=[1,0.5,0.4,0.32];$set=self::first_set($rows[0]->prov);if($set&&!empty($set['rules']['vt']))$vt=$set['rules']['vt'];
+  if($alley!==null){
+   $o.='<div class="ndlp-alley"><b>Nhà trong hẻm'.($alley!==''?' '.esc_html($alley):'').'?</b> Bảng giá nhà nước không ghi riêng từng hẻm. Giá đất trong hẻm = giá đoạn đường chính mà hẻm thông ra × tỷ lệ theo bề rộng hẻm:<ul><li>Hẻm rộng <b>từ 5m</b>: vị trí 2 = '.round($vt[1]*100).'% giá mặt tiền</li><li>Hẻm rộng <b>3m đến dưới 5m</b>: vị trí 3 = '.round($vt[2]*100).'%</li><li>Hẻm <b>dưới 3m</b> (còn lại): vị trí 4 = '.round($vt[3]*100).'%</li></ul>Chọn đúng <b>đoạn có đầu hẻm</b> bên dưới, bấm vào để tính tiền theo diện tích.'.($ward?' Nếu hẻm là đường có tên riêng hoặc đường đất, xem thêm các dòng "Các tuyến đường…" trong <a href="'.esc_url(self::url($ward['prov'],$ward['ward_slug'])).'">bảng giá '.esc_html($ward['ward']).'</a>.':'').'</div>';
+  }
+  $o.='<h2>'.esc_html($title).'</h2><div class="ndlp-list">';
   foreach($rows as $x){$link=self::street_page($x)?self::url($x->prov,$x->ward_slug,$x->slug):self::url($x->prov,$x->ward_slug).'#ndlp-'.$x->id;
-   $o.='<a class="ndlp-item" href="'.esc_url($link).'"><b>'.esc_html($x->name).'</b><small>'.esc_html($x->ward.self::seg($x,' · ')).'</small><span>'.esc_html(self::money($x->p_o)).'/m²</span></a>';}
+   $sub='';if($alley!==null){$link=add_query_arg('vt',2,$link);$sub='<em>Hẻm ≥5m '.esc_html(self::money($x->p_o*$vt[1])).' · 3–5m '.esc_html(self::money($x->p_o*$vt[2])).' · &lt;3m '.esc_html(self::money($x->p_o*$vt[3])).'</em>';}
+   $o.='<a class="ndlp-item" href="'.esc_url($link).'"><b>'.esc_html($x->name).'</b><small>'.esc_html($x->ward.self::seg($x,' · ')).'</small><span>'.($alley!==null?'Mặt tiền ':'').esc_html(self::money($x->p_o)).'/m²</span>'.$sub.'</a>';}
   return $o.'</div>';
  }
  private static function seg($x,$pre=''){$f=trim($x->seg_from);$t=trim($x->seg_to);if(!$f&&!$t)return '';if(!$t||preg_match('/^trọn|^đoạn còn lại/iu',$f))return $pre.$f;return $pre.$f.' → '.$t;}
  private static function view_home(){
   $q=isset($_GET['q'])?sanitize_text_field(wp_unslash($_GET['q'])):'';
   $o='<header class="ndlp-hero"><h1>Tra cứu bảng giá đất nhà nước</h1><p>Giá đất do HĐND/UBND tỉnh ban hành, dùng để tính thuế, phí, tiền sử dụng đất, bồi thường. Số liệu trích nguyên văn từ văn bản chính thức, có ghi số văn bản và trang công báo.</p>'.self::search_form('',$q).'</header>';
-  if($q!=='')$o.=self::results(self::search($q),'Kết quả cho “'.$q.'”');
+  if($q!==''){$sm=self::smart($q);$o.=self::results($sm['rows'],'Kết quả cho “'.$q.'”',$sm);}
   $pv=self::provs();
   $o.='<h2>Chọn tỉnh, thành phố</h2><div class="ndlp-provs">';
   foreach($pv as $slug=>$p){$n=0;foreach(self::wards($slug) as $w)$n+=$w['n'];$areas=implode(', ',array_unique(array_map(function($m){return $m['area'];},$p['sets'])));
@@ -276,7 +318,7 @@ final class NDVN_Land_Price {
  private static function view_prov($r){
   $q=isset($_GET['q'])?sanitize_text_field(wp_unslash($_GET['q'])):'';$set=self::first_set($r['prov']);
   $o='<header class="ndlp-hero"><h1>Bảng giá đất '.esc_html($r['prov_name'].' '.self::year($r)).'</h1><p>Chọn phường, xã hoặc gõ tên đường để xem giá đất ở, đất thương mại dịch vụ và đất sản xuất kinh doanh theo từng đoạn đường.</p>'.self::search_form($r['prov'],$q).'</header>';
-  if($q!=='')$o.=self::results(self::search($q,$r['prov']),'Kết quả cho “'.$q.'”');
+  if($q!==''){$sm=self::smart($q,$r['prov']);$o.=self::results($sm['rows'],'Kết quả cho “'.$q.'”',$sm);}
   $o.=self::doc_card($set).'<h2>Phường, xã, đặc khu có dữ liệu</h2><div class="ndlp-wards">';
   foreach(self::wards($r['prov']) as $w)$o.='<a href="'.esc_url(self::url($r['prov'],$w['ward_slug'])).'"><b>'.esc_html($w['ward']).'</b><small>'.(int)$w['n'].' đoạn · cao nhất '.esc_html(self::money($w['mx'])).'/m²</small></a>';
   return $o.'</div>';
@@ -353,7 +395,7 @@ final class NDVN_Land_Price {
  private static function disclaimer(){return '<p class="ndlp-disc">Lưu ý: bảng giá đất nhà nước dùng để tính thuế, phí, lệ phí, tiền sử dụng đất, bồi thường… không phải giá mua bán thực tế trên thị trường. NHADATVN.VN trích nguyên văn số liệu từ văn bản gốc để tra cứu nhanh; khi làm thủ tục, vui lòng đối chiếu văn bản gốc hoặc hỏi cơ quan thuế, văn phòng đăng ký đất đai. Thấy số liệu sai khác văn bản? <a href="'.esc_url(home_url('/gop-y-bao-loi/')).'">Báo cho chúng tôi</a>.</p>';}
  private static function css(){
   static $done=false;if($done)return '';$done=true;
-  return '<style>.nd-page:has(.ndlp){max-width:1180px;width:min(1180px,calc(100% - 28px))}.ndlp{margin:10px 0 50px;color:#183146}.ndlp h2{font-size:clamp(18px,2.2vw,22px);margin:28px 0 12px}.ndlp-crumbs{font-size:14px;color:#657687;margin:6px 0 12px}.ndlp-crumbs a{color:#007f77;font-weight:650}.ndlp-hero{background:linear-gradient(135deg,#0c3b57,#0a7f78);color:#fff;border-radius:18px;padding:24px 22px;margin-bottom:16px}.ndlp-hero h1{margin:0 0 8px;font-size:clamp(23px,3.4vw,34px);line-height:1.2;color:#fff}.ndlp-hero p{margin:0 0 14px;opacity:.93;line-height:1.6}.ndlp-search{display:flex;gap:8px;max-width:720px}.ndlp-search input{flex:1;min-width:0;border:0;border-radius:12px;padding:12px 14px;font-size:16px}.ndlp-search button{border:0;border-radius:12px;padding:0 18px;background:#ff6b3d;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.ndlp-provs,.ndlp-wards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.ndlp-prov,.ndlp-wards a,.ndlp-item{display:flex;flex-direction:column;gap:3px;border:1px solid #dfe9ec;border-radius:14px;padding:12px 14px;background:#fff;text-decoration:none;color:#183146}.ndlp-prov:hover,.ndlp-wards a:hover,.ndlp-item:hover{border-color:#0a9b90;box-shadow:0 6px 18px rgba(12,59,87,.08)}.ndlp small{color:#657687;font-size:13px;line-height:1.45}.ndlp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ndlp-item span{color:#c2410c;font-weight:800}.ndlp-doc,.ndlp-market{border:1px solid #dce9eb;background:#f3f9fa;border-radius:14px;padding:14px 16px;margin:18px 0;display:flex;flex-direction:column;gap:5px;line-height:1.55;font-size:15px}.ndlp-files a{margin-right:12px;color:#007f77;font-weight:650}.ndlp-market{background:#fff8f1;border-color:#fde2c8}.ndlp-market a{color:#007f77;font-weight:700}.ndlp-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 10px}.ndlp-ctl label{display:flex;gap:8px;align-items:center;font-weight:650;font-size:14px}.ndlp select,.ndlp input[type=number]{border:1px solid #cfdde2;border-radius:10px;padding:8px 10px;font-size:15px;background:#fff}.ndlp-filter{width:100%;max-width:520px;border:1px solid #cfdde2;border-radius:12px;padding:10px 13px;font-size:15px;margin-bottom:10px}.ndlp-tablewrap{overflow-x:auto;border:1px solid #e1eaee;border-radius:14px;background:#fff}.ndlp-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}.ndlp-table th{background:#f3f8f9;text-align:left;padding:10px 12px;font-size:13px;color:#4b5d6c;position:sticky;top:0}.ndlp-table td{padding:10px 12px;border-top:1px solid #edf2f4;vertical-align:top;line-height:1.45}.ndlp-table td[data-v]{font-weight:750;white-space:nowrap;color:#0c3b57}.ndlp-table td:nth-child(3)[data-v],.ndlp-table thead+tbody td:first-child+td+td{}.ndlp-table td a{color:#007f77;font-weight:700}.ndlp-table td small{display:block;margin-top:3px}.ndlp-head td{background:#fbfaf3;font-weight:750;color:#6b5b16}.ndlp-src{font-size:12px!important}.ndlp-calc{border:1px solid #dfe9ec;border-radius:14px;padding:6px 16px 14px;margin:18px 0;background:#fff}.ndlp-calc-row{display:flex;flex-wrap:wrap;gap:10px 16px}.ndlp-calc-row label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:650;min-width:180px;flex:1}.ndlp-calc-out{font-size:18px;font-weight:800;color:#c2410c;margin:12px 0 4px}.ndlp-chips{display:flex;flex-wrap:wrap;gap:8px}.ndlp-chips a{border:1px solid #dfe9ec;border-radius:999px;padding:6px 12px;font-size:14px;color:#0c3b57;text-decoration:none;background:#fff}.ndlp-listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.ndlp-listings a{border:1px solid #e1eaee;border-radius:14px;overflow:hidden;text-decoration:none;color:#183146;background:#fff;display:flex;flex-direction:column}.ndlp-listings img{width:100%;height:130px;object-fit:cover}.ndlp-listings b{padding:8px 10px 0;font-size:14px;line-height:1.35}.ndlp-listings span{padding:4px 10px 10px;color:#c2410c;font-weight:800}.ndlp-empty,.ndlp-note,.ndlp-soon{color:#657687;font-size:14.5px}.ndlp-rules{line-height:1.7}.ndlp-disc{margin-top:26px;font-size:13.5px;color:#657687;line-height:1.6;border-top:1px solid #e6edf0;padding-top:14px}.ndlp-disc a{color:#007f77}.ndlp-box{border:1px solid #dce9eb;background:#f3f9fa;border-radius:14px;padding:14px 16px;margin:16px 0;line-height:1.55}.ndlp-box h2{margin:0 0 6px;font-size:18px}.ndlp-box a{color:#007f77;font-weight:700}.ndlp-segm{display:none!important}@media(max-width:640px){.ndlp-table{min-width:0}.ndlp-wt .ndlp-segc{display:none}.ndlp-wt .ndlp-segm{display:block!important}.ndlp-table th,.ndlp-table td{padding:9px 8px}.ndlp-table th{font-size:12px}.ndlp-hero{padding:18px 15px;border-radius:15px}.ndlp-search button{padding:0 13px}.ndlp-table{font-size:13.5px}.ndlp-ctl label{flex-wrap:wrap}}</style>';
+  return '<style>.nd-page:has(.ndlp){max-width:1180px;width:min(1180px,calc(100% - 28px))}.ndlp{margin:10px 0 50px;color:#183146}.ndlp h2{font-size:clamp(18px,2.2vw,22px);margin:28px 0 12px}.ndlp-crumbs{font-size:14px;color:#657687;margin:6px 0 12px}.ndlp-crumbs a{color:#007f77;font-weight:650}.ndlp-hero{background:linear-gradient(135deg,#0c3b57,#0a7f78);color:#fff;border-radius:18px;padding:24px 22px;margin-bottom:16px}.ndlp-hero h1{margin:0 0 8px;font-size:clamp(23px,3.4vw,34px);line-height:1.2;color:#fff}.ndlp-hero p{margin:0 0 14px;opacity:.93;line-height:1.6}.ndlp-search{display:flex;gap:8px;max-width:720px}.ndlp-search input{flex:1;min-width:0;border:0;border-radius:12px;padding:12px 14px;font-size:16px}.ndlp-search button{border:0;border-radius:12px;padding:0 18px;background:#ff6b3d;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.ndlp-provs,.ndlp-wards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.ndlp-prov,.ndlp-wards a,.ndlp-item{display:flex;flex-direction:column;gap:3px;border:1px solid #dfe9ec;border-radius:14px;padding:12px 14px;background:#fff;text-decoration:none;color:#183146}.ndlp-prov:hover,.ndlp-wards a:hover,.ndlp-item:hover{border-color:#0a9b90;box-shadow:0 6px 18px rgba(12,59,87,.08)}.ndlp small{color:#657687;font-size:13px;line-height:1.45}.ndlp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ndlp-item span{color:#c2410c;font-weight:800}.ndlp-doc,.ndlp-market{border:1px solid #dce9eb;background:#f3f9fa;border-radius:14px;padding:14px 16px;margin:18px 0;display:flex;flex-direction:column;gap:5px;line-height:1.55;font-size:15px}.ndlp-files a{margin-right:12px;color:#007f77;font-weight:650}.ndlp-market{background:#fff8f1;border-color:#fde2c8}.ndlp-market a{color:#007f77;font-weight:700}.ndlp-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 10px}.ndlp-ctl label{display:flex;gap:8px;align-items:center;font-weight:650;font-size:14px}.ndlp select,.ndlp input[type=number]{border:1px solid #cfdde2;border-radius:10px;padding:8px 10px;font-size:15px;background:#fff}.ndlp-filter{width:100%;max-width:520px;border:1px solid #cfdde2;border-radius:12px;padding:10px 13px;font-size:15px;margin-bottom:10px}.ndlp-tablewrap{overflow-x:auto;border:1px solid #e1eaee;border-radius:14px;background:#fff}.ndlp-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}.ndlp-table th{background:#f3f8f9;text-align:left;padding:10px 12px;font-size:13px;color:#4b5d6c;position:sticky;top:0}.ndlp-table td{padding:10px 12px;border-top:1px solid #edf2f4;vertical-align:top;line-height:1.45}.ndlp-table td[data-v]{font-weight:750;white-space:nowrap;color:#0c3b57}.ndlp-table td:nth-child(3)[data-v],.ndlp-table thead+tbody td:first-child+td+td{}.ndlp-table td a{color:#007f77;font-weight:700}.ndlp-table td small{display:block;margin-top:3px}.ndlp-head td{background:#fbfaf3;font-weight:750;color:#6b5b16}.ndlp-src{font-size:12px!important}.ndlp-calc{border:1px solid #dfe9ec;border-radius:14px;padding:6px 16px 14px;margin:18px 0;background:#fff}.ndlp-calc-row{display:flex;flex-wrap:wrap;gap:10px 16px}.ndlp-calc-row label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:650;min-width:180px;flex:1}.ndlp-calc-out{font-size:18px;font-weight:800;color:#c2410c;margin:12px 0 4px}.ndlp-chips{display:flex;flex-wrap:wrap;gap:8px}.ndlp-chips a{border:1px solid #dfe9ec;border-radius:999px;padding:6px 12px;font-size:14px;color:#0c3b57;text-decoration:none;background:#fff}.ndlp-listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.ndlp-listings a{border:1px solid #e1eaee;border-radius:14px;overflow:hidden;text-decoration:none;color:#183146;background:#fff;display:flex;flex-direction:column}.ndlp-listings img{width:100%;height:130px;object-fit:cover}.ndlp-listings b{padding:8px 10px 0;font-size:14px;line-height:1.35}.ndlp-listings span{padding:4px 10px 10px;color:#c2410c;font-weight:800}.ndlp-empty,.ndlp-note,.ndlp-soon{color:#657687;font-size:14.5px}.ndlp-rules{line-height:1.7}.ndlp-disc{margin-top:26px;font-size:13.5px;color:#657687;line-height:1.6;border-top:1px solid #e6edf0;padding-top:14px}.ndlp-disc a{color:#007f77}.ndlp-box{border:1px solid #dce9eb;background:#f3f9fa;border-radius:14px;padding:14px 16px;margin:16px 0;line-height:1.55}.ndlp-box h2{margin:0 0 6px;font-size:18px}.ndlp-box a{color:#007f77;font-weight:700}.ndlp-segm{display:none!important}.ndlp-alley{background:#fff8ec;border:1px solid #f3d9a8;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.6}.ndlp-alley ul{margin:6px 0 6px 18px;padding:0}.ndlp-alley a{color:#007f77;font-weight:700}.ndlp-item em{grid-column:1/-1;font-style:normal;font-size:13px;color:#8a5a00}@media(max-width:640px){.ndlp-table{min-width:0}.ndlp-wt .ndlp-segc{display:none}.ndlp-wt .ndlp-segm{display:block!important}.ndlp-table th,.ndlp-table td{padding:9px 8px}.ndlp-table th{font-size:12px}.ndlp-hero{padding:18px 15px;border-radius:15px}.ndlp-search button{padding:0 13px}.ndlp-table{font-size:13.5px}.ndlp-ctl label{flex-wrap:wrap}}</style>';
  }
  private static function js(){
   return '<script>(function(){var d=document,root=d.querySelector(".ndlp");if(!root)return;var ctl=root.querySelector(".ndlp-ctl"),vt=ctl?JSON.parse(ctl.getAttribute("data-vt")||"[1,0.5,0.4,0.32]"):[1,.5,.4,.32];
@@ -363,7 +405,7 @@ function paint(){var f=factor();root.querySelectorAll("td[data-v]").forEach(func
 function calc(){var c=root.querySelector("[data-ndlp-calc]");if(!c)return;var seg=c.querySelector("[data-ndlp-seg]").value.split("|"),ty=+c.querySelector("[data-ndlp-type]").value,a=parseFloat(c.querySelector("[data-ndlp-area]").value)||0,p=(+seg[ty]||0)*factor()*1000;c.querySelector("[data-ndlp-out]").textContent=a>0&&p>0?("≈ "+Math.round(p*a).toLocaleString("vi-VN")+" đồng ("+Math.round(p).toLocaleString("vi-VN")+" đ/m² × "+a.toLocaleString("vi-VN")+" m²)"):"";}
 root.addEventListener("change",function(e){if(e.target.matches("[data-ndlp-vt],[data-ndlp-deep]"))paint();else if(e.target.closest("[data-ndlp-calc]"))calc();});
 root.addEventListener("input",function(e){if(e.target.matches("[data-ndlp-area]"))calc();if(e.target.matches("[data-ndlp-filter]")){var q=e.target.value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase().trim();root.querySelectorAll("tr[data-k]").forEach(function(tr){tr.style.display=!q||tr.getAttribute("data-k").indexOf(q)>-1?"":"none";});}});
-calc();})();</script>';
+(function(){var u=+(new URLSearchParams(location.search).get("vt")||0),sel=root.querySelector("[data-ndlp-vt]");if(sel&&u>=2&&u<=4)sel.value=String(u-1);paint();})();})();</script>';
  }
 
  /* ---------- Ô giá nhà nước trên trang tin ---------- */

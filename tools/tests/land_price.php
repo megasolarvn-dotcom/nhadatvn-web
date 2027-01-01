@@ -18,6 +18,11 @@ t('tiền tệ: 146.310 nghìn → "146 tr", 405 → "405 nghìn"',NDVN_Land_Pri
 t('slug đường: "Đường 30/4" giữ chữ đường, "Đường Bình Giã" bỏ',NDVN_Land_Price::street_slug('Đường 30/4')==='duong-30-4'&&NDVN_Land_Price::street_slug('Đường Bình Giã')==='binh-gia');
 t('dòng mô tả chung không có trang riêng',!NDVN_Land_Price::street_page(['name'=>'Các tuyến đường còn lại đã láng nhựa'])&&NDVN_Land_Price::street_page(['name'=>'Hạ Long']));
 $s=NDVN_Land_Price::search('ha long');t('tìm "ha long" (không dấu) ra Hạ Long',$s&&$s[0]->name==='Hạ Long');
+$sm=NDVN_Land_Price::smart('Tam Long, đường tỉnh lộ 52, tphcm, hẻm 48');t('gõ tự nhiên "hẻm 48 tỉnh lộ 52 Tam Long" → Tỉnh lộ 52 ở Tam Long, nhận biết hẻm',$sm['alley']==='48'&&($sm['ward']['ward_slug']??'')==='phuong-tam-long'&&$sm['rows']&&$sm['rows'][0]->slug==='tinh-lo-52'&&count(array_unique(array_column($sm['rows'],'ward_slug')))===1);
+$sm=NDVN_Land_Price::smart('tl52 tam long');t('viết tắt "tl52" = tỉnh lộ 52',$sm['rows']&&$sm['rows'][0]->slug==='tinh-lo-52'&&$sm['alley']===null);
+$sm=NDVN_Land_Price::smart('123 Hạ Long');t('bỏ số nhà ở đầu, xếp đúng đường Hạ Long lên trước',$sm['rows']&&$sm['rows'][0]->name==='Hạ Long');
+$sm=NDVN_Land_Price::smart('đường 48 tam long');$h=(function($sm){$m=new ReflectionMethod('NDVN_Land_Price','results');$m->setAccessible(true);return $m->invoke(null,$sm['rows'],'x',$sm);})($sm);t('đường không có trong bảng → chỉ về bảng giá phường',strpos($h,'phuong-tam-long')!==false);
+$sm=NDVN_Land_Price::smart('hẻm 48 tỉnh lộ 52 tam long');$h=(function($sm){$m=new ReflectionMethod('NDVN_Land_Price','results');$m->setAccessible(true);return $m->invoke(null,$sm['rows'],'x',$sm);})($sm);t('kết quả hẻm có hướng dẫn vị trí 2–4 + giá hẻm + link ?vt=2',strpos($h,'Nhà trong hẻm 48')!==false&&strpos($h,'Hẻm ≥5m 3,9 tr')!==false&&strpos($h,'vt=2')!==false);
 // Trang công khai
 function lp_go($path){global $wp,$wp_query,$wp_the_query;$_SERVER['REQUEST_URI']=$path;$wp=new WP();$wp->main();$wp_the_query=$wp_query;$r=new ReflectionProperty('NDVN_Land_Price','route');$r->setAccessible(true);$r->setValue(null,null);return NDVN_Land_Price::route();}
 flush_rewrite_rules(false);

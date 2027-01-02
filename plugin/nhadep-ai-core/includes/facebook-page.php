@@ -29,7 +29,27 @@ final class NDVN_FB_Page {
   // migrate 3.24 single page
   if(!empty($o['page_id'])&&!empty($o['token'])&&!isset($o['pages'][$o['page_id']])){$o['pages'][$o['page_id']]=['name'=>$o['page_name']??'Fanpage','token'=>$o['token'],'auto'=>(int)($o['auto']??0),'per_day'=>(int)($o['per_day']??3),'hour'=>10,'area'=>0,'last'=>'','legacy'=>1];unset($o['page_id'],$o['page_name'],$o['token'],$o['auto'],$o['per_day']);update_option(self::OPT,$o,false);}
   if(($o['v']??0)<2){foreach($o['pages'] as $k=>$pg){$o['pages'][$k]['hour']=0;$o['pages'][$k]['news']=1;}$o['v']=2;update_option(self::OPT,$o,false);}
+  // 3.51: Trang "Nhà Đất Bà Rịa Vũng Tàu" chỉ đăng tin/bài của vùng Bà Rịa – Vũng Tàu cũ (chủ web yêu cầu 02/01/2027)
+  if(($o['v']??0)<3){foreach($o['pages'] as $k=>$pg)if(empty($pg['area'])&&preg_match('/b(à|a)\s*r(ị|i)a.*v(ũ|u)ng\s*t(à|a)u/iu',(string)($pg['name']??'')))$o['pages'][$k]['area']='brvt';$o['v']=3;update_option(self::OPT,$o,false);}
   return $o;}
+ /* ---------- 3.51: vùng Bà Rịa – Vũng Tàu cũ (nay thuộc TP.HCM) ---------- */
+ const BRVT=['Phường Bà Rịa','Phường Long Hương','Phường Phú Mỹ','Phường Phước Thắng','Phường Rạch Dừa','Phường Tam Long','Phường Tam Thắng','Phường Tân Hải','Phường Tân Phước','Phường Tân Thành','Phường Vũng Tàu','Xã Bàu Lâm','Xã Bình Châu','Xã Bình Giã','Xã Châu Pha','Xã Châu Đức','Xã Hòa Hiệp','Xã Hòa Hội','Xã Hồ Tràm','Xã Kim Long','Xã Long Hải','Xã Long Sơn','Xã Long Điền','Xã Nghĩa Thành','Xã Ngãi Giao','Xã Phước Hải','Xã Xuyên Mộc','Xã Xuân Sơn','Xã Đất Đỏ','Đặc khu Côn Đảo'];
+ /** term_id các phường/xã BR-VT cũ (con của TP.HCM). */
+ static function brvt_terms(){static $c=null;if($c!==null)return $c;$c=[];$hcm=get_term_by('slug','ho-chi-minh','nd_location');
+  $ts=get_terms(['taxonomy'=>'nd_location','hide_empty'=>false,'parent'=>$hcm?(int)$hcm->term_id:0,'number'=>400]);
+  if(!is_wp_error($ts)){$want=array_map(function($n){return mb_strtolower($n,'UTF-8');},self::BRVT);foreach($ts as $t)if(in_array(mb_strtolower($t->name,'UTF-8'),$want,true))$c[]=(int)$t->term_id;}
+  return $c;}
+ /** Giá trị khu vực của Trang: 0 = mọi nơi, 'brvt' = BR-VT cũ, số = term nd_location. */
+ static function area_val($v){if($v==='brvt')return 'brvt';$v=absint($v);return ($v&&get_term($v,'nd_location'))?$v:0;}
+ static function area_terms($a){if($a==='brvt')return self::brvt_terms()?:[-1];return $a?[(int)$a]:[];}
+ static function area_name($a){if($a==='brvt')return 'Bà Rịa – Vũng Tàu cũ';if(!$a)return '';$t=get_term((int)$a,'nd_location');return ($t&&!is_wp_error($t))?$t->name:'';}
+ /** Từ khóa để biết bài Tin tức có nói về khu vực của Trang không. */
+ static function area_words($a){if(!$a)return [];
+  if($a==='brvt'){$w=['vũng tàu','bà rịa','brvt','br-vt','phú mỹ','long điền','đất đỏ','xuyên mộc','châu đức','côn đảo','long hải','hồ tràm','phước hải','tam long','long hương','rạch dừa','long sơn','ngãi giao','bình châu','tân thành'];return $w;}
+  $n=self::area_name($a);$n=trim(preg_replace('/^(phường|xã|đặc khu|thành phố|tỉnh)\s+/iu','',$n));return $n?[mb_strtolower($n,'UTF-8')]:[];}
+ static function news_fits($pid,$id){$o=self::o();$a=$o['pages'][$pid]['area']??0;$w=self::area_words($a);if(!$w)return true;
+  $tags=wp_get_post_terms($id,'post_tag',['fields'=>'names']);$t=mb_strtolower(get_the_title($id).' '.get_post_field('post_excerpt',$id).' '.(is_wp_error($tags)?'':implode(' ',$tags)),'UTF-8');
+  foreach($w as $x)if(mb_strpos($t,$x)!==false)return true;return false;}
  const GOLD=[12,20,9,17,15];
  /** Hours of the day this Page posts listings. hour=0 → golden hours (lunch 12h, evening 20h…), staggered by Page. */
  static function slots($pid,$pg){$n=max(1,min(5,(int)($pg['per_day']??3)));$o=self::o();$i=array_search((string)$pid,array_map('strval',array_keys($o['pages'])),true);$off=((int)$i)%2;
@@ -78,7 +98,7 @@ final class NDVN_FB_Page {
   self::put($o);self::back($n?'added':'nopage');}
  static function act_pset(){self::guard('ndvn_fb_pset');$o=self::o();$id=self::pid();if(!isset($o['pages'][$id]))self::back('nopage');
   $o['pages'][$id]['auto']=!empty($_POST['auto'])?1:0;$o['pages'][$id]['per_day']=max(1,min(5,(int)($_POST['per_day']??3)));$hr=(int)($_POST['hour']??0);$o['pages'][$id]['hour']=$hr?max(6,min(22,$hr)):0;$o['pages'][$id]['news']=!empty($_POST['news'])?1:0;
-  $a=absint($_POST['area']??0);$o['pages'][$id]['area']=($a&&get_term($a,'nd_location'))?$a:0;self::put($o);self::back('saved');}
+  $o['pages'][$id]['area']=self::area_val(sanitize_key(wp_unslash($_POST['area']??'0')));self::put($o);self::back('saved');}
  static function act_remove(){self::guard('ndvn_fb_remove');$o=self::o();unset($o['pages'][self::pid()]);self::put($o);self::back('removed');}
  static function act_forget(){self::guard('ndvn_fb_forget');$o=self::o();$o['user_token']='';self::put($o);self::back('saved');}
  static function act_test(){self::guard('ndvn_fb_test');$id=self::pid();$ids=self::pick($id,1);if(!$ids)self::back('none');$r=self::post($id,$ids[0]);self::back(is_wp_error($r)?'err:'.$r->get_error_message():'posted');}
@@ -87,8 +107,8 @@ final class NDVN_FB_Page {
  static function posted($pid,$id){$o=self::o();if(get_post_meta($id,'_ndvn_fb_p_'.$pid,true))return true;return !empty($o['pages'][$pid]['legacy'])&&get_post_meta($id,'_ndvn_fb_posted',true);}
  static function pick($pid,$n){
   $o=self::o();$pg=$o['pages'][$pid]??null;if(!$pg)return [];
-  $q=['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>80,'fields'=>'ids','no_found_rows'=>true,'date_query'=>[['after'=>gmdate('Y-m-d H:i:s',time()-4*DAY_IN_SECONDS),'column'=>'post_date_gmt']]];
-  if(!empty($pg['area']))$q['tax_query']=[['taxonomy'=>'nd_location','field'=>'term_id','terms'=>[(int)$pg['area']],'include_children'=>true]];
+  $q=['post_type'=>'nd_property','post_status'=>'publish','posts_per_page'=>80,'fields'=>'ids','no_found_rows'=>true,'date_query'=>[['after'=>gmdate('Y-m-d H:i:s',time()-(empty($pg['area'])?4:30)*DAY_IN_SECONDS),'column'=>'post_date_gmt']]]; // Trang theo khu vực ít tin → lấy tin 30 ngày (mỗi tin vẫn chỉ đăng 1 lần)
+  if(!empty($pg['area']))$q['tax_query']=[['taxonomy'=>'nd_location','field'=>'term_id','terms'=>self::area_terms($pg['area']),'include_children'=>true]];
   $sc=[];foreach(get_posts($q) as $id){if(self::posted($pid,$id))continue;
    $imgs=array_filter(array_unique(array_merge([(int)get_post_thumbnail_id($id)],array_map('intval',(array)(get_post_meta($id,'_nd_gallery',true)?:[])))));
    if(count($imgs)<2||(float)get_post_meta($id,'_nd_price',true)<=0||get_post_meta($id,'_nd_price_display',true)==='negotiable')continue;
@@ -165,7 +185,7 @@ final class NDVN_FB_Page {
  /** Tình trạng Trang cho trợ lý: không có token. */
  static function agent_status(){
   $o=self::o();$pages=[];
-  foreach($o['pages'] as $pid=>$pg){$pages[]=['id'=>(string)$pid,'name'=>(string)($pg['name']??''),'connected'=>!empty($pg['token']),'auto'=>!empty($pg['auto']),'area'=>(int)($pg['area']??0),'listing_hours'=>self::slots((string)$pid,$pg),'news_time'=>!empty($pg['news'])?self::news_label():'','ai_today'=>self::ai_count((string)$pid)];}
+  foreach($o['pages'] as $pid=>$pg){$pages[]=['id'=>(string)$pid,'name'=>(string)($pg['name']??''),'connected'=>!empty($pg['token']),'auto'=>!empty($pg['auto']),'area'=>($pg['area']??0)==='brvt'?'brvt':(int)($pg['area']??0),'area_name'=>self::area_name($pg['area']??0),'listing_hours'=>self::slots((string)$pid,$pg),'news_time'=>!empty($pg['news'])?self::news_label():'','ai_today'=>self::ai_count((string)$pid)];}
   $recent=[];foreach(array_reverse(array_slice($o['log'],-25)) as $l){$id=(int)($l['id']??0);$recent[]=['at'=>wp_date('Y-m-d H:i',(int)$l['at']),'page'=>(string)($l['pid']??''),'kind'=>!empty($l['ai'])?'ai':($id&&get_post_type($id)==='post'?'tin-tuc':'tin-dang'),'ok'=>!empty($l['ok']),'text'=>!empty($l['ai'])?(string)($l['text']??''):($id?html_entity_decode(wp_strip_all_tags(get_the_title($id)),ENT_QUOTES,'UTF-8'):''),'scheduled'=>(string)($l['sched']??''),'error'=>empty($l['ok'])?(string)($l['msg']??''):''];}
   return ['connected'=>(bool)array_filter($pages,function($x){return $x['connected'];}),'pages'=>$pages,'ai_max_per_page_day'=>self::AI_MAX,'recent'=>$recent,'retidy'=>class_exists('NDVN_Retidy')?NDVN_Retidy::status():null];
  }
@@ -210,9 +230,9 @@ final class NDVN_FB_Page {
  }
  static function save_done($pid,$d){$o=self::o();if(isset($o['pages'][$pid])){$o['pages'][$pid]['done']=$d;$o['pages'][$pid]['last']=$d['d'];self::put($o);}}
  /** Newest Tin tức article (≤36h) not yet shared on this Page. */
- static function news_pick($pid){if(!class_exists('NDVN_News'))return 0;foreach(get_posts(['post_type'=>'post','post_status'=>'publish','category_name'=>NDVN_News::CAT,'numberposts'=>3,'fields'=>'ids','date_query'=>[['after'=>gmdate('Y-m-d H:i:s',time()-36*HOUR_IN_SECONDS),'column'=>'post_date_gmt']]]) as $id)if(!get_post_meta($id,'_ndvn_fb_p_'.$pid,true))return (int)$id;return 0;}
+ static function news_pick($pid){if(!class_exists('NDVN_News'))return 0;foreach(get_posts(['post_type'=>'post','post_status'=>'publish','category_name'=>NDVN_News::CAT,'numberposts'=>3,'fields'=>'ids','date_query'=>[['after'=>gmdate('Y-m-d H:i:s',time()-36*HOUR_IN_SECONDS),'column'=>'post_date_gmt']]]) as $id)if(!get_post_meta($id,'_ndvn_fb_p_'.$pid,true)&&self::news_fits($pid,$id))return (int)$id;return 0;}
  /* ---------- tab ---------- */
- static function area_options($sel){$o='<option value="0">Mọi khu vực</option>';$prov=get_terms(['taxonomy'=>'nd_location','hide_empty'=>true,'parent'=>0]);
+ static function area_options($sel){$o='<option value="0">Mọi khu vực</option><option value="brvt"'.selected($sel==='brvt',true,false).'>Bà Rịa – Vũng Tàu cũ (30 phường/xã)</option>';$sel=is_numeric($sel)?(int)$sel:-1;$prov=get_terms(['taxonomy'=>'nd_location','hide_empty'=>true,'parent'=>0]);
   if(!is_wp_error($prov))foreach($prov as $p){$o.='<option value="'.(int)$p->term_id.'"'.selected($sel,$p->term_id,false).'>'.esc_html($p->name).' (toàn tỉnh/thành)</option>';
    $w=get_terms(['taxonomy'=>'nd_location','hide_empty'=>true,'parent'=>$p->term_id]);if(!is_wp_error($w))foreach($w as $x)$o.='<option value="'.(int)$x->term_id.'"'.selected($sel,$x->term_id,false).'>— '.esc_html($x->name).' ('.(int)$x->count.')</option>';}
   return $o;}
@@ -229,7 +249,7 @@ final class NDVN_FB_Page {
     echo '<li><div class="ndfb-ph"><b>'.esc_html($pg['name']).'</b><small>'.(!empty($pg['auto'])?'Đang tự đăng · '.(int)$pg['per_day'].' tin/ngày lúc '.implode('h, ',self::slots($pid,$pg)).'h'.(!empty($pg['news'])?' · tin tức '.self::news_label().' sáng':''):'Đang tắt').' · '.$n.' bài/7 ngày</small></div>'
      .'<details><summary>Cài đặt</summary><form class="ndfb-form" method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_pset').$hid('pid',$pid).$nf('ndvn_fb_pset')
      .'<label class="ndfb-chk"><input type="checkbox" name="auto" value="1"'.checked(!empty($pg['auto']),true,false).'> Tự đăng mỗi ngày</label>'
-     .'<label>Khu vực tin<select name="area">'.self::area_options((int)$pg['area']).'</select></label><label class="ndfb-chk"><input type="checkbox" name="news" value="1"'.checked(!empty($pg['news']),true,false).'> Chia sẻ bài Tin tức mới lúc 6:10 sáng</label><label>Giờ đăng tin<select name="hour">';$hs='<option value="0"'.selected((int)$pg['hour'],0,false).'>Tự động: 9h, 12h, 20h</option>';for($i=6;$i<=22;$i++)$hs.='<option value="'.$i.'"'.selected((int)$pg['hour'],$i,false).'>Bắt đầu từ '.$i.'h (cách nhau 3 tiếng)</option>';
+     .'<label>Khu vực tin<select name="area">'.self::area_options($pg['area']??0).'</select></label><label class="ndfb-chk"><input type="checkbox" name="news" value="1"'.checked(!empty($pg['news']),true,false).'> Chia sẻ bài Tin tức mới lúc 6:10 sáng (Trang có chọn khu vực: chỉ bài nói về khu vực đó)</label><label>Giờ đăng tin<select name="hour">';$hs='<option value="0"'.selected((int)$pg['hour'],0,false).'>Tự động: 9h, 12h, 20h</option>';for($i=6;$i<=22;$i++)$hs.='<option value="'.$i.'"'.selected((int)$pg['hour'],$i,false).'>Bắt đầu từ '.$i.'h (cách nhau 3 tiếng)</option>';
     echo $hs.'</select></label><label>Số tin mỗi ngày<select name="per_day">';for($i=1;$i<=5;$i++)echo '<option'.selected((int)$pg['per_day'],$i,false).'>'.$i.'</option>';
     echo '</select></label><button class="ndvn-app-primary">Lưu</button></form><div class="ndfb-row"><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_test').$hid('pid',$pid).$nf('ndvn_fb_test').'<button>Đăng thử 1 tin</button></form><form method="post" action="'.esc_url($b).'">'.$hid('action','ndvn_fb_remove').$hid('pid',$pid).$nf('ndvn_fb_remove').'<button onclick="return confirm(\'Gỡ trang này?\')">Gỡ trang</button></form></div></details></li>';}
    echo '</ul>';}

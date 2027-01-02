@@ -70,7 +70,7 @@ final class NDVN_Agent_API {
    $tx=wp_get_post_terms($id,'nd_transaction',['fields'=>'names']);$ty=wp_get_post_terms($id,'nd_type',['fields'=>'names']);$lo=wp_get_post_terms($id,'nd_location',['fields'=>'names']);
    $out[]=['id'=>$id,'status'=>get_post_status($id),'url'=>get_permalink($id),'title'=>get_the_title($id),'excerpt'=>mb_substr(trim(wp_strip_all_tags((string)get_post_field('post_content',$id))),0,400),
     'transaction'=>is_wp_error($tx)?[]:$tx,'type'=>is_wp_error($ty)?[]:$ty,'location'=>is_wp_error($lo)?[]:$lo,'price'=>$price,'area'=>$area,'price_per_m2'=>$area>0?round($price/$area):0,
-    'images'=>count($imgs),'author_id'=>(int)get_post_field('post_author',$id),'author'=>get_the_author_meta('display_name',(int)get_post_field('post_author',$id)),
+    'images'=>count($imgs),'image'=>get_post_status($id)==='publish'&&get_post_thumbnail_id($id)?(string)wp_get_attachment_image_url((int)get_post_thumbnail_id($id),'large'):'','brvt'=>class_exists('NDVN_FB_Page')&&($bt=NDVN_FB_Page::brvt_terms())&&has_term($bt,'nd_location',$id),'author_id'=>(int)get_post_field('post_author',$id),'author'=>get_the_author_meta('display_name',(int)get_post_field('post_author',$id)),
     'published'=>get_post_field('post_date',$id),'market_diff_pct'=>class_exists('NDVN_Valuation')?NDVN_Valuation::verdict($id):null,
     'auto_review'=>json_decode((string)get_post_meta($id,'_nd_auto_review',true),true),'consign'=>class_exists('NDVN_Consign')&&NDVN_Consign::get($id)?NDVN_Consign::get($id)['stage']:null];}
   return ['hours'=>$h,'count'=>count($out),'listings'=>$out];
